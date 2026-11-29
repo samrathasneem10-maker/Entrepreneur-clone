@@ -122,11 +122,11 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
             >
               <div className="flex flex-col">
                 {/* Large Featured Image */}
-                <figure className="relative w-full aspect-[16/9.2] overflow-hidden rounded-xs mb-3.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/9.2] overflow-hidden rounded-none mb-3.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-xs"
+                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
                   />
                 </figure>
 
@@ -190,11 +190,11 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
                     </span>
 
                     {/* Balanced Thumbnail matching Image 3 */}
-                    <figure className="relative w-32 sm:w-36 md:w-40 lg:w-40 xl:w-44 aspect-[16/9] rounded-xs overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                    <figure className="relative w-32 sm:w-36 md:w-40 lg:w-40 xl:w-44 aspect-[16/9] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
                       <img
                         src={item.imageUrl}
                         alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-xs"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
                       />
                     </figure>
 
