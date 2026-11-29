@@ -116,7 +116,7 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-3.5 sm:mb-4.5 gap-3">
         <div>
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-        <span className="inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-[#c61830] rounded-2xs mr-2 -translate-y-0.5 shrink-0" aria-hidden="true" />
+            <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
             <Link href="/topic/technology-super-intelligence" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
               Technology &amp; Super Intelligence
             </Link>
@@ -160,11 +160,11 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                 aria-label={item.title}
               >
                 {/* Properly sized thumbnail to keep left height balanced */}
-                <figure className="relative w-24 sm:w-26 md:w-28 xl:w-28 aspect-[16/10.5] rounded-xs overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                <figure className="relative w-24 sm:w-26 md:w-28 xl:w-28 aspect-[16/10.5] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
                   <img
                     src={item.imageUrl}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-xs"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
                   />
                 </figure>
                 <div className="flex-1 min-w-0">
@@ -203,11 +203,11 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
             >
               <div className="flex flex-col">
                 {/* Large Featured Robot Image */}
-                <figure className="relative w-full aspect-[16/9.5] overflow-hidden rounded-xs mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/9.5] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-xs"
+                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
                   />
                 </figure>
 
@@ -279,11 +279,11 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
               >
                 <div>
                   {/* Large Proportional Image on Top */}
-                  <figure className="relative w-full aspect-[16/6.2] overflow-hidden rounded-xs mb-1.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                  <figure className="relative w-full aspect-[16/6.2] overflow-hidden rounded-none mb-1.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                     <img
                       src={card.imageUrl}
                       alt={card.title}
-                      className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-xs"
+                      className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-none"
                     />
                   </figure>
 

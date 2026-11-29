@@ -53,10 +53,10 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
   }, []);
 
   return (
-    <section className="bg-white pt-3 sm:pt-4 pb-2 sm:pb-3 w-full">
+    <section className="bg-white pt-4 pb-8 w-full border-b border-slate-200/80 mb-8">
       <div className="w-full">
-        {/* 4 Dedicated Slots Grid: Tight clean gap (gap-3.5 sm:gap-4 md:gap-4.5 lg:gap-5) matching Entrepreneur */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 md:gap-4.5 lg:gap-5 items-stretch">
+        {/* 4 Dedicated Slots Grid: Exact Reference Image 2 Layout */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch">
           {gridArticles.slice(0, 4).map((article, idx) => {
             const articleUrl = getArticleUrl(article);
             const authorSlug = (article.author?.name || 'author')
@@ -67,9 +67,9 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
             return (
               <article key={article.id || `grid-${idx}`} className="group flex flex-col justify-between w-full h-full">
                 <div className="flex flex-col justify-between h-full no-underline text-inherit">
-                  {/* Card Image: Aspect ratio 16/10 with sharp edges, tight gap between cards */}
+                  {/* Card Image: Sharp square/rectangular corners matching Reference Image 2 */}
                   <figure
-                    className="relative w-full aspect-[16/10] max-h-[195px] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0"
+                    className="relative w-full aspect-[16/10] max-h-[195px] overflow-hidden rounded-none mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0"
                     style={{ aspectRatio: '16 / 10' }}
                   >
                     <Link href={articleUrl} className="block w-full h-full cursor-pointer">
@@ -89,17 +89,17 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                     </Link>
                   </figure>
 
-                  {/* Text Content */}
+                  {/* Text Content matching Reference Image 2 */}
                   <div className="flex flex-col justify-between flex-1 min-w-0 text-center px-1">
                     <div>
                       {/* Category Badge - Centered */}
-                      <span className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1 text-center block no-underline hover:no-underline active:no-underline focus:no-underline truncate h-4 leading-4">
+                      <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#1642D0] mb-1.5 text-center block no-underline hover:no-underline active:no-underline focus:no-underline truncate h-4 leading-4">
                         {article.category}
                       </span>
 
-                      {/* Title - Line clamp 3, slightly smaller font as requested */}
+                      {/* Title - Line clamp 3, font-serif bold matching Reference Image 2 */}
                       <h3
-                        className="text-[14.5px] sm:text-[15px] lg:text-[15.5px] font-serif font-bold text-[#020618] leading-[1.26] tracking-tight mb-2 text-center group-hover:underline decoration-[#020618] decoration-1 underline-offset-2 transition-all line-clamp-3 px-1"
+                        className="text-[16px] sm:text-[17px] font-serif font-bold text-[#020618] leading-[1.26] tracking-tight mb-2 text-center group-hover:underline decoration-[#020618] decoration-1 underline-offset-2 transition-all line-clamp-3 px-1"
                         style={{
                           display: '-webkit-box',
                           WebkitLineClamp: 3,
@@ -107,14 +107,14 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                           overflow: 'hidden',
                         }}
                       >
-                        <Link href={articleUrl} className="hover:text-[#c61830] transition-colors">
+                        <Link href={articleUrl} className="hover:text-[#1642D0] transition-colors">
                           {article.title}
                         </Link>
                       </h3>
 
-                      {/* Excerpt / Description - Line clamp 3, Centered */}
+                      {/* Excerpt / Description - Normal font, line-clamp-3 */}
                       <p
-                        className="text-xs sm:text-[12.5px] text-slate-600 font-serif font-normal leading-relaxed mb-3 line-clamp-3 text-center px-1"
+                        className="text-xs sm:text-[13px] text-slate-600 font-serif font-normal leading-relaxed mb-3 line-clamp-3 text-center px-1"
                         style={{
                           display: '-webkit-box',
                           WebkitLineClamp: 3,
@@ -126,14 +126,14 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                       </p>
                     </div>
 
-                    {/* Author Line: Centered BY AUTHOR NAME */}
-                    <div className="mt-auto pt-2 border-t border-slate-100/70 flex items-center justify-center gap-1.5 text-[10.5px] sm:text-[11px] font-sans uppercase tracking-wider text-center min-h-[26px]">
+                    {/* Author Line: BY AUTHOR NAME matching Reference Image 2 */}
+                    <div className="mt-auto pt-2 flex items-center justify-center gap-1 text-[11px] font-sans uppercase tracking-wider text-center min-h-[26px]">
                       <span className="text-slate-500 font-medium">BY</span>
                       <Link
                         href={`/author/${authorSlug}`}
-                        className="text-[#c61830] font-bold hover:underline underline-offset-2 transition-colors truncate"
+                        className="text-[#1642D0] font-bold hover:underline underline-offset-2 transition-colors truncate"
                       >
-                        {article.author?.name || 'United States Today Staff'}
+                        {article.author?.name || 'Sherin Shibu'}
                       </Link>
                     </div>
                   </div>

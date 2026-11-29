@@ -121,7 +121,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
       {/* Section Header */}
       <div className="flex items-center justify-between mb-3.5 sm:mb-4.5">
         <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-        <span className="inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-[#c61830] rounded-2xs mr-2 -translate-y-0.5 shrink-0" aria-hidden="true" />
+          <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/global-business" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
             Global Business
           </Link>
@@ -153,7 +153,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
         {/* Left Column: Big Lead Story with Pure Photograph Background & HTML Text Overlay matching Image 4 */}
         <div className="lg:col-span-6 flex flex-col justify-between h-full lg:pr-6 xl:pr-8 lg:border-r lg:border-slate-200">
           <article className="group flex flex-col justify-between w-full h-full">
-            <div className="relative h-full flex-1 w-full rounded-xs overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[460px] sm:min-h-[500px] shadow-sm">
+            <div className="relative h-full flex-1 w-full rounded-none overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[460px] sm:min-h-[500px] shadow-sm">
               {/* Clean Photo Background - strictly no embedded text */}
               <img
                 src={featured.imageUrl}
@@ -237,11 +237,11 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                   aria-label={card.title}
                 >
                   <div>
-                    <figure className="relative w-full aspect-[16/9.5] overflow-hidden rounded-xs mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                    <figure className="relative w-full aspect-[16/9.5] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                       <img
                         src={card.imageUrl}
                         alt={card.title}
-                        className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-xs"
+                        className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-none"
                       />
                     </figure>
                     <span className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-1 block">
@@ -279,11 +279,11 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                   aria-label={item.title}
                 >
                   {/* Thumbnail (Enlarged and crisp) */}
-                  <figure className="relative w-40 sm:w-48 md:w-52 lg:w-48 xl:w-56 aspect-[16/9.5] rounded-xs overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                  <figure className="relative w-40 sm:w-48 md:w-52 lg:w-48 xl:w-56 aspect-[16/9.5] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
                     <img
                       src={item.imageUrl}
                       alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-xs"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
                     />
                   </figure>
 

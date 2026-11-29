@@ -136,11 +136,11 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
   return (
     <section className="bg-white pb-10 md:pb-12 w-full">
       <div className="w-full">
-        {/* Top line with SMALL DECREASED GAP above section heading matching Image 2 */}
+        {/* Top line with category heading matching Reference Images */}
         <div className="border-t border-slate-200 pt-2.5 sm:pt-3 pb-2 mb-5">
           <div className="flex items-center justify-between">
             <h2 className="my-0 text-[#020618] font-bold text-2xl sm:text-3xl font-serif leading-none tracking-tight flex items-center">
-              <span className="inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-[#c61830] rounded-2xs mr-2 -translate-y-0.5 shrink-0" aria-hidden="true" />
+              <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
               <Link
                 href="/topic/startups-entrepreneurship"
                 className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[4px] transition-all"
@@ -173,13 +173,13 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
           {/* Left Column: Lead Story ending on the same baseline */}
           <div className="group flex flex-col justify-between h-full">
             <div>
-              {/* Lead Image: matching aspect-[16/10] rounded-xl from Image 2 */}
+              {/* Lead Image: sharp rectangular corners matching user requirement */}
               <Link href={getArticleUrl(featured)} className="block">
-                <div className="relative w-full aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/90 shadow-2xs">
+                <div className="relative w-full aspect-[16/10] overflow-hidden rounded-none border border-slate-200/90 shadow-2xs">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300 rounded-none"
                     onError={(e) => {
                       const target = e.currentTarget;
                       if (!target.dataset.fallback) {
@@ -256,16 +256,16 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
                     </div>
                   </div>
 
-                  {/* Right Square Thumbnail: 125x125 to 150x150 rounded-xl matching Image 2 */}
+                  {/* Right Square Thumbnail: sharp corners matching user requirement */}
                   {item.imageUrl && (
                     <Link
                       href={itemUrl}
-                      className="w-[125px] h-[125px] sm:w-[140px] sm:h-[140px] lg:w-[150px] lg:h-[150px] flex-shrink-0 overflow-hidden rounded-xl border border-slate-200/90 shadow-2xs block"
+                      className="w-[125px] h-[125px] sm:w-[140px] sm:h-[140px] lg:w-[150px] lg:h-[150px] flex-shrink-0 overflow-hidden rounded-none border border-slate-200/90 shadow-2xs block"
                     >
                       <img
                         src={item.imageUrl}
                         alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
                         onError={(e) => {
                           const target = e.currentTarget;
                           if (!target.dataset.fallback) {

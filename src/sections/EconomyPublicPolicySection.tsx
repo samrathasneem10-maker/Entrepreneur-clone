@@ -85,7 +85,7 @@ export const EconomyPublicPolicySection: React.FC<EconomySectionProps> = ({ init
       {/* Section Header */}
       <div className="flex items-center justify-between mb-3.5 sm:mb-4.5">
         <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-        <span className="inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-[#c61830] rounded-2xs mr-2 -translate-y-0.5 shrink-0" aria-hidden="true" />
+          <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/economy-policy" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
             Economy &amp; Public Policy
           </Link>
@@ -124,13 +124,13 @@ export const EconomyPublicPolicySection: React.FC<EconomySectionProps> = ({ init
               >
                 {/* Card Image: All 4 images exact same 16:9 size as 1st image */}
                 <figure
-                  className="relative w-full aspect-video overflow-hidden rounded-xs mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0"
+                  className="relative w-full aspect-video overflow-hidden rounded-none mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0"
                   style={{ aspectRatio: '16 / 9' }}
                 >
                   <img
                     src={article.imageUrl || '/images/economy/global-resilience.png'}
                     alt={article.title}
-                    className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-xs"
+                    className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-none"
                     onError={(e) => {
                       const target = e.currentTarget;
                       if (!target.dataset.fallback) {
