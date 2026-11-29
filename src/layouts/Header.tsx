@@ -338,7 +338,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
         <div className="border-t border-slate-200 bg-white">
           <div className="w-full max-w-[1400px] 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
             <nav className="overflow-x-auto no-scrollbar font-sans py-2 sm:py-2.5">
-              <ul className="flex items-center justify-between gap-2 md:gap-1.5 lg:gap-2 xl:gap-3 2xl:gap-5 whitespace-nowrap min-w-max md:min-w-0 w-full">
+              <ul className="flex items-center justify-between gap-1.5 sm:gap-2 md:gap-1 lg:gap-1.5 xl:gap-2 2xl:gap-3.5 whitespace-nowrap min-w-max md:min-w-0 w-full">
                 {NAVIGATION_STRUCTURE.primary.map((item) => {
                   const isActive = activeCategory.toLowerCase() === item.label.toLowerCase();
                   return (
@@ -351,7 +351,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             sessionStorage.setItem('activeNavCategory', item.label);
                           } catch (_) {}
                         }}
-                        className={`relative pb-2.5 pt-1 text-[9.5px] sm:text-[10px] md:text-[9.5px] lg:text-[10px] xl:text-[11px] 2xl:text-[12px] font-bold uppercase tracking-tight md:tracking-tighter lg:tracking-tight xl:tracking-normal 2xl:tracking-wider transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline visited:text-[#020618] ${
+                        className={`relative pb-2.5 pt-1 text-[9px] sm:text-[9.5px] md:text-[9px] lg:text-[9.5px] xl:text-[10.5px] 2xl:text-[11px] font-bold uppercase tracking-tight md:tracking-tighter lg:tracking-tight xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline visited:text-[#020618] ${
                           isActive ? 'text-[#020618]' : 'text-[#020618] hover:text-[#c61830]'
                         }`}
                       >
