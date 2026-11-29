@@ -352,15 +352,15 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           </div>
 
           {/* ========================================================= */}
-          {/* 3. RIGHT COLUMN: Top Card (Slot 5) + Bottom Card (Slot 6) matching Reference Image 1 & 6 */}
+          {/* 3. RIGHT COLUMN: Top Card (Slot 5) + 3 Articles (Slots 6-8) */}
           {/* ========================================================= */}
-          <div className="order-3 lg:order-3 flex flex-col justify-between h-full gap-5">
+          <div className="order-3 lg:order-3 flex flex-col justify-between h-full">
             
             {/* Top Featured Card: Hero Slot 5 */}
-            <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col">
+            <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col shadow-xs flex-shrink-0 mb-3 border border-slate-200/80">
               <Link
                 href={`/article/${rightCard.slug || rightCard.id}`}
-                className="w-full aspect-[16/10] max-h-[175px] sm:max-h-[185px] lg:max-h-[195px] overflow-hidden bg-slate-100 block mb-2 border border-slate-200/80 rounded-none"
+                className="w-full aspect-[16/9] max-h-[155px] lg:max-h-[170px] xl:max-h-[185px] 2xl:max-h-[225px] overflow-hidden bg-slate-100 block"
               >
                 <img
                   src={rightCard.imageUrl}
@@ -368,15 +368,15 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
                 />
               </Link>
-              <div className="pt-1">
-                <span className="text-[11px] font-bold text-[#1642D0] uppercase tracking-wider block font-sans mb-1 no-underline">
+              <div className="p-3 sm:p-3.5">
+                <span className="text-[10px] sm:text-[10.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-1 no-underline">
                   {rightCard.category}
                 </span>
                 <h3
-                  className="font-serif font-bold text-[16px] sm:text-[17px] lg:text-[18px] leading-[1.28] text-[#020618] group-hover:underline my-0 line-clamp-3"
+                  className="font-serif font-bold text-[15px] sm:text-[16px] 2xl:text-[17.5px] leading-snug text-[#020618] group-hover:underline mt-0.5 my-0 line-clamp-2"
                   style={{
                     display: '-webkit-box',
-                    WebkitLineClamp: 3,
+                    WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden',
                   }}
@@ -385,42 +385,54 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                     {rightCard.title}
                   </Link>
                 </h3>
+                <span className="text-[10px] text-slate-400 font-sans block mt-1">
+                  {rightCard.date} • {rightCard.readTime || '5 min read'}
+                </span>
               </div>
             </article>
 
-            {/* Bottom Card: Matching 2nd card in Reference Image 1 & 6 */}
-            {rightStream[0] && (
-              <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col">
-                <Link
-                  href={`/article/${rightStream[0].slug || rightStream[0].id}`}
-                  className="w-full aspect-[16/10] max-h-[175px] sm:max-h-[185px] lg:max-h-[195px] overflow-hidden bg-slate-100 block mb-2 border border-slate-200/80 rounded-none"
+            {/* Bottom 3 Horizontal Articles: Hero Slots 6, 7, 8 */}
+            <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between pt-0.5">
+              {rightStream.map((art, idx) => (
+                <article
+                  key={`${art.id || art.slug || 'right'}-${idx}`}
+                  className="py-1.5 first:pt-0 last:pb-0 lg:py-2 xl:py-2.5 2xl:py-3.5 flex items-center justify-between gap-3 xl:gap-4 group"
                 >
-                  <img
-                    src={rightStream[0].imageUrl}
-                    alt={rightStream[0].title}
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
-                  />
-                </Link>
-                <div className="pt-1">
-                  <span className="text-[11px] font-bold text-[#1642D0] uppercase tracking-wider block font-sans mb-1 no-underline">
-                    {rightStream[0].category}
-                  </span>
-                  <h3
-                    className="font-serif font-bold text-[16px] sm:text-[17px] lg:text-[18px] leading-[1.28] text-[#020618] group-hover:underline my-0 line-clamp-3"
-                    style={{
-                      display: '-webkit-box',
-                      WebkitLineClamp: 3,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                    }}
+                  <div className="flex-1 min-w-0 pr-1">
+                    <span className="text-[9.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">
+                      {art.category}
+                    </span>
+                    <h4
+                      className="font-serif font-bold text-[12.5px] sm:text-[13px] 2xl:text-[14px] leading-snug text-[#020618] group-hover:underline line-clamp-3 my-0"
+                      style={{
+                        display: '-webkit-box',
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <Link href={`/article/${art.slug || art.id}`}>
+                        {art.title}
+                      </Link>
+                    </h4>
+                    <span className="text-[10px] text-slate-400 font-sans block mt-0.5">
+                      {art.date} • {art.readTime}
+                    </span>
+                  </div>
+
+                  <Link
+                    href={`/article/${art.slug || art.id}`}
+                    className="w-[110px] h-[74px] sm:w-[118px] sm:h-[78px] lg:w-[120px] lg:h-[82px] xl:w-[124px] xl:h-[86px] 2xl:w-[144px] 2xl:h-[94px] shrink-0 rounded-none overflow-hidden bg-slate-100 block cursor-pointer"
                   >
-                    <Link href={`/article/${rightStream[0].slug || rightStream[0].id}`} className="hover:underline text-[#020618] no-underline">
-                      {rightStream[0].title}
-                    </Link>
-                  </h3>
-                </div>
-              </article>
-            )}
+                    <img
+                      src={art.imageUrl}
+                      alt={art.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
+                    />
+                  </Link>
+                </article>
+              ))}
+            </div>
 
           </div>
 
