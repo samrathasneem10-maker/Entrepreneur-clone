@@ -202,7 +202,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
     <section className="bg-white pt-2.5 sm:pt-3 lg:pt-3.5 pb-6 sm:pb-8 2xl:pb-10 w-full border-b border-slate-200/80 mb-6 sm:mb-8">
       <div className="w-full">
         {/* Main 3-Column Layout: balanced gap between columns exactly matching reference */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1.75fr_1.22fr] xl:grid-cols-[1.15fr_1.85fr_1.25fr] gap-6 sm:gap-7 xl:gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1.82fr_1.2fr] xl:grid-cols-[1.12fr_1.92fr_1.22fr] gap-6 sm:gap-7 xl:gap-8 items-stretch">
           
           {/* ========================================================= */}
           {/* 1. LEFT COLUMN: Latest (Mobile: order-2, Desktop: order-1) */}

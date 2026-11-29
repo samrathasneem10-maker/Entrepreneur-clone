@@ -202,8 +202,8 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
               aria-label={featured.title}
             >
               <div className="flex flex-col">
-                {/* Large Featured Robot Image */}
-                <figure className="relative w-full aspect-[16/10] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                {/* Large Featured Robot Image: slightly increased aspect to perfectly match side heights */}
+                <figure className="relative w-full aspect-[16/10.8] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
@@ -229,7 +229,7 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                 </h3>
 
                 <p
-                  className="text-xs sm:text-[13.5px] text-slate-600 font-serif leading-relaxed mb-2 line-clamp-3"
+                  className="text-xs sm:text-[13.5px] text-slate-600 font-serif leading-relaxed mb-2.5 line-clamp-3"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -241,7 +241,7 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                 </p>
 
                 {/* Author byline directly on next line */}
-                <div className="flex items-center gap-1.5 text-xs font-sans text-slate-500 pt-0.5">
+                <div className="flex items-center gap-1.5 text-xs font-sans text-slate-500 pt-1">
                   {featured.author?.avatar && (
                     <img
                       src={featured.author.avatar}
