@@ -199,17 +199,17 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
   const currentHero = heroSlides[activeSlide] || heroSlides[0] || HERO_GROWTH_DECISION_ARTICLE;
 
   return (
-    <section className="bg-white pt-5 sm:pt-6 lg:pt-7 pb-6 sm:pb-8 2xl:pb-10 w-full border-b border-slate-200/80 mb-6 sm:mb-8">
+    <section className="bg-white pt-3 sm:pt-3.5 lg:pt-4 pb-6 sm:pb-8 2xl:pb-10 w-full border-b border-slate-200/80 mb-6 sm:mb-8">
       <div className="w-full">
-        {/* Main 3-Column Layout: increased gap between columns for spacious editorial look */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1.65fr_1.25fr] xl:grid-cols-[1.2fr_1.75fr_1.3fr] gap-6 sm:gap-7 xl:gap-8 items-stretch">
+        {/* Main 3-Column Layout: balanced gap between columns exactly matching reference */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1.75fr_1.22fr] xl:grid-cols-[1.15fr_1.85fr_1.25fr] gap-6 sm:gap-7 xl:gap-8 items-stretch">
           
           {/* ========================================================= */}
           {/* 1. LEFT COLUMN: Latest (Mobile: order-2, Desktop: order-1) */}
           {/* ========================================================= */}
           <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-0.5">
             {/* Header: Latest + See All [->] */}
-            <div className="flex items-center justify-between pb-2 mb-1.5 flex-shrink-0">
+            <div className="flex items-center justify-between pb-1.5 mb-1 flex-shrink-0">
               <h2 className="font-serif font-black text-xl sm:text-2xl text-[#020618] leading-none my-0">
                 <Link href="/latest" className="no-underline hover:no-underline active:no-underline focus:no-underline">
                   Latest
@@ -229,14 +229,14 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
             </div>
 
             {/* List of 5 Balanced Articles matching vertical height of center & right */}
-            <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between pt-1">
+            <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between pt-0.5">
               {latestArticles.slice(0, 5).map((art, idx) => (
                 <article
                   key={`${art.id || art.slug || 'art'}-${idx}`}
-                  className="py-1.5 first:pt-1 last:pb-0 lg:py-1 xl:py-1.5 2xl:py-2.5 flex items-center justify-between gap-3 xl:gap-4 group"
+                  className="py-1.5 first:pt-0.5 last:pb-0 lg:py-1 xl:py-1.5 2xl:py-2.5 flex items-center justify-between gap-3 xl:gap-4 group"
                 >
                   <div className="flex-1 min-w-0 pr-1">
-                    <span className="text-[9.5px] sm:text-[10px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-1 no-underline hover:no-underline active:no-underline focus:no-underline">
+                    <span className="text-[9.5px] sm:text-[10px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">
                       {art.category}
                     </span>
                     <h3
@@ -252,7 +252,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                         {art.title}
                       </Link>
                     </h3>
-                    <span className="text-[10px] sm:text-[10.5px] text-slate-400 font-sans block mt-1">
+                    <span className="text-[10px] sm:text-[10.5px] text-slate-400 font-sans block mt-0.5">
                       {art.date}
                     </span>
                   </div>
@@ -353,10 +353,10 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           {/* ========================================================= */}
           {/* 3. RIGHT COLUMN: Top Card (Slot 5) + 3 Articles (Slots 6-8) */}
           {/* ========================================================= */}
-          <div className="order-3 lg:order-3 flex flex-col justify-between h-full pt-1">
+          <div className="order-3 lg:order-3 flex flex-col justify-between h-full pt-0.5">
             
             {/* Top Featured Card: Hero Slot 5 */}
-            <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col shadow-xs flex-shrink-0 mb-3 border border-slate-200/80">
+            <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col shadow-xs flex-shrink-0 mb-2 border border-slate-200/80">
               <Link
                 href={`/article/${rightCard.slug || rightCard.id}`}
                 className="w-full aspect-[16/9] max-h-[155px] lg:max-h-[170px] xl:max-h-[185px] 2xl:max-h-[225px] overflow-hidden bg-slate-100 block"
@@ -367,12 +367,12 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
                 />
               </Link>
-              <div className="p-3 sm:p-3.5">
-                <span className="text-[10px] sm:text-[10.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-1 no-underline">
+              <div className="p-2.5 sm:p-3">
+                <span className="text-[10px] sm:text-[10.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline">
                   {rightCard.category}
                 </span>
                 <h3
-                  className="font-serif font-bold text-[15px] sm:text-[16px] 2xl:text-[17.5px] leading-snug text-[#020618] group-hover:underline mt-0.5 my-0 line-clamp-2"
+                  className="font-serif font-bold text-[14.5px] sm:text-[15.5px] 2xl:text-[17px] leading-snug text-[#020618] group-hover:underline mt-0.5 my-0 line-clamp-2"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
@@ -384,7 +384,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                     {rightCard.title}
                   </Link>
                 </h3>
-                <span className="text-[10px] text-slate-400 font-sans block mt-1">
+                <span className="text-[10px] text-slate-400 font-sans block mt-0.5">
                   {rightCard.date} • {rightCard.readTime || '5 min read'}
                 </span>
               </div>

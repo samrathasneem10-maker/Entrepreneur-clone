@@ -1069,7 +1069,7 @@ export default function DynamicTopicPage() {
             </article>
 
             {/* Right Column: 2 Stacked Articles */}
-            <div className="flex flex-col justify-start w-full gap-5">
+            <div className="flex flex-col justify-start w-full gap-2.5 sm:gap-3">
               
               {/* Right Column - Article 1 */}
               <article className="group flex flex-col sm:flex-row gap-4 items-start text-left w-full">
