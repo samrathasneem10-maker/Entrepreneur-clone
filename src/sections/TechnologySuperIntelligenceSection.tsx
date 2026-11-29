@@ -148,12 +148,12 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
       </div>
 
       {/* 3-Column Responsive Grid: Left, Middle, and Right perfectly aligned horizontally with zero unwanted gaps */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_1.6fr_1.08fr] gap-4 sm:gap-5 xl:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.08fr_1.6fr_1.08fr] gap-4 sm:gap-5 xl:gap-6 items-stretch">
         
         {/* Left Column: 5 Stacked Tech Items with Equal Vertical Rhythm */}
-        <div className="flex flex-col divide-y divide-slate-100 order-2 lg:order-1">
+        <div className="flex flex-col justify-between h-full divide-y divide-slate-100 order-2 lg:order-1">
           {leftItems.map((item) => (
-            <article key={item.id} className="group flex items-center py-2 sm:py-2.5 first:pt-0 last:pb-0">
+            <article key={item.id} className="group flex-1 flex items-center py-1.5 sm:py-2 first:pt-0 last:pb-0">
               <Link
                 href={getArticleUrl(item)}
                 className="flex items-center gap-3 sm:gap-3.5 w-full no-underline text-inherit cursor-pointer"
@@ -194,16 +194,16 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
         </div>
 
         {/* Center Column: Big AI Robot Lead Story - Clean contiguous layout with NO gap */}
-        <div className="flex flex-col order-1 lg:order-2">
-          <article className="group flex flex-col">
+        <div className="flex flex-col justify-between h-full order-1 lg:order-2">
+          <article className="group flex flex-col justify-between h-full">
             <Link
               href={getArticleUrl(featured)}
-              className="flex flex-col no-underline text-inherit cursor-pointer"
+              className="flex flex-col justify-between h-full no-underline text-inherit cursor-pointer"
               aria-label={featured.title}
             >
               <div className="flex flex-col">
                 {/* Large Featured Robot Image */}
-                <figure className="relative w-full aspect-[16/9.5] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/10] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
@@ -264,20 +264,20 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
         </div>
 
         {/* Right Column: 2 Cards (AI Startups & Semiconductors) - Sized to match left and center height */}
-        <div className="flex flex-col gap-3 sm:gap-3.5 order-3">
+        <div className="flex flex-col justify-between h-full gap-3 sm:gap-3.5 order-3">
           {rightCards.map((card) => (
             <article
               key={card.id}
-              className="group flex flex-col"
+              className="group flex-1 flex flex-col justify-between"
             >
               <Link
                 href={getArticleUrl(card)}
-                className="flex flex-col no-underline text-inherit cursor-pointer"
+                className="flex flex-col justify-between h-full no-underline text-inherit cursor-pointer"
                 aria-label={card.title}
               >
                 <div>
                   {/* Large Proportional Image on Top */}
-                  <figure className="relative w-full aspect-[16/6.2] overflow-hidden rounded-none mb-1.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                  <figure className="relative w-full aspect-[16/7.5] overflow-hidden rounded-none mb-1.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                     <img
                       src={card.imageUrl}
                       alt={card.title}
@@ -303,10 +303,10 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                   </h4>
 
                   <p
-                    className="text-[11.5px] sm:text-xs text-slate-600 font-serif leading-relaxed line-clamp-3 mb-1"
+                    className="text-[11.5px] sm:text-xs text-slate-600 font-serif leading-relaxed line-clamp-2 mb-1"
                     style={{
                       display: '-webkit-box',
-                      WebkitLineClamp: 3,
+                      WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden',
                     }}
