@@ -199,7 +199,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
   const currentHero = heroSlides[activeSlide] || heroSlides[0] || HERO_GROWTH_DECISION_ARTICLE;
 
   return (
-    <section className="bg-white pt-3 sm:pt-3.5 lg:pt-4 pb-6 sm:pb-8 2xl:pb-10 w-full border-b border-slate-200/80 mb-6 sm:mb-8">
+    <section className="bg-white pt-2.5 sm:pt-3 lg:pt-3.5 pb-6 sm:pb-8 2xl:pb-10 w-full border-b border-slate-200/80 mb-6 sm:mb-8">
       <div className="w-full">
         {/* Main 3-Column Layout: balanced gap between columns exactly matching reference */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1.75fr_1.22fr] xl:grid-cols-[1.15fr_1.85fr_1.25fr] gap-6 sm:gap-7 xl:gap-8 items-stretch">
@@ -207,7 +207,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           {/* ========================================================= */}
           {/* 1. LEFT COLUMN: Latest (Mobile: order-2, Desktop: order-1) */}
           {/* ========================================================= */}
-          <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-0.5">
+          <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-0">
             {/* Header: Latest + See All [->] */}
             <div className="flex items-center justify-between pb-1.5 mb-1.5 flex-shrink-0">
               <h2 className="font-serif font-black text-2xl sm:text-[28px] lg:text-[30px] xl:text-[32px] text-[#020618] leading-none my-0 flex items-center">
@@ -283,14 +283,14 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 {/* Category Link */}
                 <Link
                   href="/topic/startups-entrepreneurship"
-                  className="text-[11px] sm:text-[12px] font-sans font-bold uppercase tracking-wider text-[#c61830] hover:underline mb-1.5 inline-block text-center"
+                  className="text-[11px] sm:text-[12px] font-sans font-bold uppercase tracking-wider text-[#c61830] hover:underline mb-1 inline-block text-center"
                 >
                   {currentHero.category}
                 </Link>
 
                 {/* Main Headline: Exactly matches font-serif, bold, leading, tracking and spacing of Reference Image */}
                 <h1
-                  className="font-serif font-bold text-2xl sm:text-[28px] lg:text-[32px] xl:text-[35px] leading-[1.16] tracking-tight text-[#020618] my-1.5 group-hover:underline text-center line-clamp-3 max-w-[98%] mx-auto"
+                  className="font-serif font-bold text-2xl sm:text-[28px] lg:text-[32px] xl:text-[35px] leading-[1.15] tracking-tight text-[#020618] my-1 group-hover:underline text-center line-clamp-3 max-w-[98%] mx-auto"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -307,7 +307,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 </h1>
 
                 {/* Author Byline: BY AUTHOR NAME */}
-                <div className="text-center mt-1.5 mb-1.5 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
+                <div className="text-center mt-1 mb-1 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
                   <span className="text-slate-500 font-medium">BY </span>
                   <span className="text-[#c61830] font-bold hover:underline">
                     {currentHero.author?.name || 'Sherin Shibu'}
@@ -316,7 +316,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               </div>
 
               {/* Center Image: Crisp photo with sharp corners aligned with right top card bottom and left articles */}
-              <div className="relative w-full aspect-[16/11.5] sm:aspect-[4/3] lg:aspect-[16/11.5] max-h-[385px] lg:max-h-[425px] mt-1.5 mb-2 overflow-hidden rounded-none border border-slate-200/80 bg-slate-100 flex-1 min-h-0">
+              <div className="relative w-full aspect-[16/11.5] sm:aspect-[4/3] lg:aspect-[16/11.5] max-h-[385px] lg:max-h-[425px] mt-1 mb-2 overflow-hidden rounded-none border border-slate-200/80 bg-slate-100 flex-1 min-h-0">
                 <Link
                   href={`/article/${currentHero.slug || currentHero.id}`}
                   className="block w-full h-full cursor-pointer"
@@ -330,7 +330,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               </div>
 
               {/* Bottom Carousel Controls: 4 Slot Bars Centered in the Middle */}
-              <div className="flex items-center justify-center pt-1.5 pb-0.5 px-1 flex-shrink-0">
+              <div className="flex items-center justify-center pt-1 pb-0.5 px-1 flex-shrink-0">
                 {/* 4 Dedicated Slot Indicator Bars centered */}
                 <div className="flex items-center justify-center gap-2">
                   {heroSlides.slice(0, 4).map((_, idx) => (
@@ -354,7 +354,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           {/* ========================================================= */}
           {/* 3. RIGHT COLUMN: Top Card (Slot 5) + 3 Articles (Slots 6-8) */}
           {/* ========================================================= */}
-          <div className="order-3 lg:order-3 flex flex-col justify-between h-full pt-0.5">
+          <div className="order-3 lg:order-3 flex flex-col justify-between h-full pt-0">
             
             {/* Top Featured Card: Hero Slot 5 */}
             <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col shadow-xs flex-shrink-0 mb-2 border border-slate-200/80">
@@ -368,7 +368,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                   className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
                 />
               </Link>
-              <div className="p-2.5 sm:p-3">
+              <div className="p-2 sm:p-2.5">
                 <span className="text-[10px] sm:text-[10.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline">
                   {rightCard.category}
                 </span>
