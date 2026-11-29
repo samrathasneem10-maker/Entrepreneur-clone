@@ -276,21 +276,21 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           {/* ========================================================= */}
           {/* 2. CENTER COLUMN: Main Featured Hero Card (Mobile: order-1, Desktop: order-2) */}
           {/* ========================================================= */}
-          <div className="order-1 lg:order-2 flex flex-col justify-between h-full bg-white px-1 sm:px-2 pt-1">
+          <div className="order-1 lg:order-2 flex flex-col justify-between h-full bg-white rounded-none border border-slate-200/90 shadow-sm p-4 sm:p-5 lg:p-6">
             <div className="flex flex-col justify-between h-full group">
               {/* Top Text Content: Aligned horizontally with left column category line */}
-              <div className="text-center pt-0 pb-1">
+              <div className="text-center pt-1 pb-2">
                 {/* Category Link */}
                 <Link
                   href="/topic/startups-entrepreneurship"
-                  className="text-[11px] sm:text-[11.5px] font-sans font-bold uppercase tracking-wider text-[#1642D0] hover:underline mb-1 inline-block text-center"
+                  className="text-[11px] sm:text-[12px] font-sans font-bold uppercase tracking-wider text-[#1642D0] hover:underline mb-2 inline-block text-center"
                 >
                   {currentHero.category}
                 </Link>
 
                 {/* Main Headline: Exactly matches font-serif, bold, leading, tracking and spacing of Reference Image */}
                 <h1
-                  className="font-serif font-bold text-2xl sm:text-[27px] lg:text-[31px] xl:text-[33px] leading-[1.18] tracking-tight text-[#020618] my-1 group-hover:underline text-center line-clamp-3 max-w-[96%] mx-auto"
+                  className="font-serif font-bold text-2xl sm:text-[28px] lg:text-[32px] xl:text-[34px] leading-[1.18] tracking-tight text-[#020618] my-2 group-hover:underline text-center line-clamp-3 max-w-[98%] mx-auto"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -307,7 +307,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 </h1>
 
                 {/* Author Byline: BY AUTHOR NAME */}
-                <div className="text-center mt-1.5 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
+                <div className="text-center mt-2 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
                   <span className="text-slate-500 font-medium">BY </span>
                   <span className="text-[#1642D0] font-bold hover:underline">
                     {currentHero.author?.name || 'Sherin Shibu'}
@@ -316,7 +316,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               </div>
 
               {/* Center Image: Crisp photo with sharp corners aligned with right top card bottom and left articles */}
-              <div className="relative w-full aspect-[16/11] sm:aspect-[4/3] lg:aspect-[16/11.5] max-h-[350px] lg:max-h-[380px] mt-1.5 mb-2 overflow-hidden rounded-none border border-slate-200/80 bg-slate-100 flex-shrink-0">
+              <div className="relative w-full aspect-[16/11] sm:aspect-[4/3] lg:aspect-[16/11] max-h-[360px] lg:max-h-[390px] mt-2 mb-3 overflow-hidden rounded-none border border-slate-200/80 bg-slate-100 flex-shrink-0">
                 <Link
                   href={`/article/${currentHero.slug || currentHero.id}`}
                   className="block w-full h-full cursor-pointer"
@@ -330,7 +330,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               </div>
 
               {/* Bottom Carousel Controls: 4 Slot Bars Centered in the Middle */}
-              <div className="flex items-center justify-center pt-1 px-1 flex-shrink-0">
+              <div className="flex items-center justify-center pt-2 px-1 flex-shrink-0">
                 {/* 4 Dedicated Slot Indicator Bars centered */}
                 <div className="flex items-center justify-center gap-2">
                   {heroSlides.slice(0, 4).map((_, idx) => (

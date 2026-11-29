@@ -34,7 +34,7 @@ export default async function Home() {
       <Header />
 
       {/* Main Page Body: aligned with navigation bar bounds, consistent padding between laptop and desktop */}
-      <main className="flex-1 w-full max-w-[1400px] 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16">
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* 1. Hero News Section */}
         <HeroNewsSection
           initialLatest={data.heroLatest}

@@ -651,7 +651,7 @@ export default function ArticleDetailPage() {
       {!isPreview && <Header showProgressBar={true} />}
 
       {/* Main Article Container trimmed to match homepage layout */}
-      <main className="flex-1 w-full max-w-[1400px] 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 pt-4 pb-12">
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-12">
         
         {/* Top < BACK TO HOME bar + horizontal line matching reference image 1 */}
         <div className="w-full mb-6">
