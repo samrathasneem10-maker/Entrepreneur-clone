@@ -175,11 +175,11 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
   const leadUrl = getArticleUrl(lead);
 
   return (
-    <section className="bg-white pt-5 sm:pt-6 pb-5 sm:pb-6 w-full">
+    <section className="bg-white pt-3 sm:pt-4 pb-3 sm:pb-4 w-full">
       {/* Section Header */}
-      <div className="flex items-center justify-between mb-3.5 sm:mb-4.5">
+      <div className="flex items-center justify-between mb-2.5 sm:mb-3">
         <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-        <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+          <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/energy-commodities" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
             Energy &amp; Commodities
           </Link>
@@ -205,7 +205,7 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
         </Link>
       </div>
 
-      {/* 3-Column Composite Grid matching Reference Image 3: Left Lead (38%), Middle 2 Cards (35%), Right 4 Stories (27%) */}
+      {/* 3-Column Composite Grid matching Reference Image 2 & 3: Left Lead (38%), Middle 2 Cards (35%), Right 4 Stories (27%) */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.38fr_1.34fr_1.08fr] gap-4 sm:gap-5 xl:gap-6 items-stretch w-full">
         
         {/* Left Column: Big Lead Story with Oil Pumpjack & Refinery Image */}
@@ -213,11 +213,11 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
           <article className="group flex flex-col justify-between h-full">
             <Link href={leadUrl} className="flex flex-col justify-between h-full no-underline text-inherit cursor-pointer">
               <div className="flex flex-col">
-                <figure className="relative w-full aspect-[16/10] overflow-hidden rounded-xs mb-3.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/9.5] overflow-hidden rounded-none mb-2 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                   <img
                     src={lead.imageUrl}
                     alt={lead.title}
-                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500 rounded-xs"
+                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500 rounded-none"
                     onError={(e) => {
                       const target = e.currentTarget;
                       if (!target.dataset.fallback) {
@@ -228,11 +228,11 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
                   />
                 </figure>
 
-                <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1.5 block">
+                <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1 block">
                   {lead.category}
                 </span>
 
-                <h3 className="text-[17px] sm:text-[18px] lg:text-[18.5px] xl:text-[19.5px] 2xl:text-[20.5px] font-serif font-bold text-slate-900 leading-[1.24] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
+                <h3 className="text-[16px] sm:text-[17px] lg:text-[17.5px] xl:text-[18.5px] font-serif font-bold text-slate-900 leading-[1.24] tracking-tight mb-1.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
                   {lead.id === 'energy-oil-markets-geopolitical' ? (
                     ENERGY_LEAD_LINES.title.map((line, idx) => (
                       <span key={idx} className="block whitespace-nowrap">{line}</span>
@@ -242,7 +242,7 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
                   )}
                 </h3>
 
-                <div className="text-[11.5px] sm:text-[12px] lg:text-[12.5px] text-slate-600 font-serif leading-[1.42] mb-3">
+                <div className="text-[11px] sm:text-[11.5px] text-slate-600 font-serif leading-[1.4] mb-2">
                   {lead.id === 'energy-oil-markets-geopolitical' ? (
                     ENERGY_LEAD_LINES.excerpt.map((line, idx) => (
                       <span key={idx} className="block">{line}</span>
@@ -253,7 +253,7 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
                 </div>
               </div>
 
-              <div className="mt-auto pt-2 text-xs font-sans text-slate-500 flex items-center gap-2">
+              <div className="mt-auto pt-1 text-[10.5px] font-sans text-slate-500 flex items-center gap-2">
                 <span>{lead.date}</span>
                 <span className="text-slate-300">•</span>
                 <span>{lead.readTime}</span>
@@ -262,19 +262,19 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
           </article>
         </div>
 
-        {/* Middle Column: Two Stacked Stories with Large Images matching Reference Image 3 */}
-        <div className="flex flex-col justify-between h-full gap-5 sm:gap-6">
+        {/* Middle Column: Two Stacked Stories with Large Images */}
+        <div className="flex flex-col justify-between h-full gap-3 sm:gap-4">
           {middle.map((item) => {
             const itemUrl = getArticleUrl(item);
             return (
               <article key={item.id} className="group flex-1 flex flex-col justify-between">
-                <Link href={itemUrl} className="flex flex-row gap-3.5 sm:gap-4 items-stretch h-full no-underline text-inherit cursor-pointer">
+                <Link href={itemUrl} className="flex flex-row gap-3 sm:gap-3.5 items-stretch h-full no-underline text-inherit cursor-pointer">
                   {/* Large Proportional Image */}
-                  <figure className="relative w-[48%] sm:w-[50%] aspect-[16/10.5] rounded-xs overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                  <figure className="relative w-[48%] sm:w-[50%] aspect-[16/10.5] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
                     <img
                       src={item.imageUrl}
                       alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-xs"
+                      className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-none"
                       onError={(e) => {
                         const target = e.currentTarget;
                         if (!target.dataset.fallback) {
@@ -288,11 +288,11 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
                   {/* Story Details on Right */}
                   <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                     <div>
-                      <span className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-1 block">
+                      <span className="text-[9.5px] sm:text-[10px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
                         {item.category}
                       </span>
 
-                      <h3 className="text-[13.5px] sm:text-[14.5px] xl:text-[15.5px] font-serif font-bold text-slate-900 leading-[1.26] tracking-tight mb-1.5 group-hover:underline underline-offset-2 transition-all">
+                      <h3 className="text-[13px] sm:text-[13.5px] xl:text-[14.5px] font-serif font-bold text-slate-900 leading-[1.24] tracking-tight mb-1 group-hover:underline underline-offset-2 transition-all">
                         {ENERGY_MIDDLE_LINES[item.id] ? (
                           ENERGY_MIDDLE_LINES[item.id].title.map((line, idx) => (
                             <span key={idx} className="block">{line}</span>
@@ -303,21 +303,21 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
                       </h3>
 
                       {ENERGY_MIDDLE_LINES[item.id] ? (
-                        <p className="text-[11px] sm:text-[11.5px] text-slate-600 font-serif leading-[1.4] mb-1.5">
+                        <p className="text-[10.5px] sm:text-[11px] text-slate-600 font-serif leading-[1.38] mb-1">
                           {ENERGY_MIDDLE_LINES[item.id].excerpt.map((line, idx) => (
                             <span key={idx} className="block">{line}</span>
                           ))}
                         </p>
                       ) : (
                         item.excerpt && (
-                          <p className="text-[11px] sm:text-[11.5px] text-slate-600 font-serif leading-[1.4] mb-1.5 line-clamp-2">
+                          <p className="text-[10.5px] sm:text-[11px] text-slate-600 font-serif leading-[1.38] mb-1 line-clamp-2">
                             {item.excerpt}
                           </p>
                         )
                       )}
                     </div>
 
-                    <div className="mt-auto text-[10.5px] sm:text-[11px] font-sans text-slate-500 pt-1">
+                    <div className="mt-auto text-[10px] sm:text-[10.5px] font-sans text-slate-500 pt-0.5">
                       <span>{item.date}</span>
                       <span className="mx-1 text-slate-300">•</span>
                       <span>{item.readTime}</span>
@@ -329,19 +329,19 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
           })}
         </div>
 
-        {/* Right Column: 4 Compact News Items with Full-Width Alignment matching Reference Image 3 */}
-        <div className="flex flex-col justify-between h-full gap-3 sm:gap-3.5 xl:gap-4">
+        {/* Right Column: 4 Compact News Items with Full-Width Alignment */}
+        <div className="flex flex-col justify-between h-full gap-2 sm:gap-2.5">
           {right.map((item) => {
             const itemUrl = getArticleUrl(item);
             return (
               <article key={item.id} className="group flex-1 flex items-stretch">
-                <Link href={itemUrl} className="flex items-center gap-3 sm:gap-3.5 w-full no-underline text-inherit cursor-pointer">
-                  {/* Scaled Thumbnail matching Reference Image 3 */}
-                  <figure className="relative w-[34%] sm:w-[36%] max-w-[125px] aspect-[16/10] flex-shrink-0 overflow-hidden rounded-xs bg-slate-100 border border-slate-200/90">
+                <Link href={itemUrl} className="flex items-center gap-2.5 sm:gap-3 w-full no-underline text-inherit cursor-pointer">
+                  {/* Scaled Thumbnail */}
+                  <figure className="relative w-[34%] sm:w-[36%] max-w-[115px] aspect-[16/10] flex-shrink-0 overflow-hidden rounded-none bg-slate-100 border border-slate-200/90">
                     <img
                       src={item.imageUrl}
                       alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-xs"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
                       onError={(e) => {
                         const target = e.currentTarget;
                         if (!target.dataset.fallback) {
@@ -355,10 +355,10 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
                   {/* Thumbnail Details */}
                   <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                     <div>
-                      <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-0.5 block">
+                      <span className="text-[9.5px] sm:text-[10px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-0.5 block">
                         {item.category}
                       </span>
-                      <h4 className="text-[12px] sm:text-[12.5px] xl:text-[13px] font-serif font-bold text-slate-900 leading-[1.24] group-hover:underline underline-offset-2 transition-all">
+                      <h4 className="text-[11.5px] sm:text-[12px] xl:text-[12.5px] font-serif font-bold text-slate-900 leading-[1.22] group-hover:underline underline-offset-2 transition-all">
                         {ENERGY_RIGHT_LINES[item.id] ? (
                           ENERGY_RIGHT_LINES[item.id].map((line, idx) => (
                             <span key={idx} className="block whitespace-nowrap">{line}</span>
@@ -368,7 +368,7 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
                         )}
                       </h4>
                     </div>
-                    <div className="text-[10px] sm:text-[10.5px] font-sans text-slate-500 mt-auto pt-0.5">
+                    <div className="text-[10px] font-sans text-slate-500 mt-auto pt-0.5">
                       <span>{item.date}</span>
                       <span className="mx-1 text-slate-300">•</span>
                       <span>{item.readTime}</span>
