@@ -341,7 +341,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search articles, authors, topics..."
-                className="w-full pl-12 pr-20 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#1642D0] focus:ring-1 focus:ring-[#1642D0] transition-all"
+                className="w-full pl-12 pr-20 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#c61830] focus:ring-1 focus:ring-[#c61830] transition-all"
               />
               {query && (
                 <button
@@ -471,7 +471,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                               </span>
 
                               {/* Headline */}
-                              <h4 className="font-serif font-bold text-sm sm:text-[15px] text-gray-900 group-hover:text-[#1642D0] line-clamp-2 leading-snug transition-colors my-0">
+                              <h4 className="font-serif font-bold text-sm sm:text-[15px] text-gray-900 group-hover:text-[#c61830] line-clamp-2 leading-snug transition-colors my-0">
                                 {art.title}
                               </h4>
 
@@ -482,7 +482,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                             </div>
 
                             {/* Right Hover Arrow */}
-                            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1642D0] group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
+                            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#c61830] group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
                           </Link>
                         );
                       })}
@@ -530,13 +530,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                                   onError={(e) => {
                                     const parent = (e.currentTarget as HTMLElement).parentElement;
                                     if (parent) {
-                                      parent.innerHTML = `<span class="w-full h-full bg-[#1642D0] text-white flex items-center justify-center font-bold text-base sm:text-lg select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
+                                      parent.innerHTML = `<span class="w-full h-full bg-[#c61830] text-white flex items-center justify-center font-bold text-base sm:text-lg select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
                                     }
                                   }}
                                 />
                               </div>
                             ) : (
-                              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#1642D0] text-white flex items-center justify-center font-serif font-black text-base sm:text-lg shrink-0 border border-blue-900/10 select-none shadow-2xs">
+                              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#c61830] text-white flex items-center justify-center font-serif font-black text-base sm:text-lg shrink-0 border border-blue-900/10 select-none shadow-2xs">
                                 {(author.name || 'A').trim().charAt(0).toUpperCase()}
                               </div>
                             )}
@@ -544,11 +544,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                             {/* Content */}
                             <div className="flex-1 min-w-0 pr-2">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="font-bold text-sm sm:text-[15px] text-gray-900 group-hover:text-[#1642D0] transition-colors my-0">
+                                <h4 className="font-bold text-sm sm:text-[15px] text-gray-900 group-hover:text-[#c61830] transition-colors my-0">
                                   {author.name}
                                 </h4>
                                 {/* Dark Blue Role Badge */}
-                                <span className="inline-block bg-[#1642D0] text-white text-[9px] font-bold uppercase px-2 py-0.5 rounded tracking-wider">
+                                <span className="inline-block bg-[#c61830] text-white text-[9px] font-bold uppercase px-2 py-0.5 rounded tracking-wider">
                                   {author.role === 'Administrator' ||
                                   author.role === 'Editorial Director'
                                     ? 'ADMIN'
@@ -565,7 +565,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                             </div>
 
                             {/* Right Hover Arrow */}
-                            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1642D0] group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
+                            <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#c61830] group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
                           </Link>
                         );
                       })}

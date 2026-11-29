@@ -90,7 +90,7 @@ export const EntrepreneursSection: React.FC = () => {
               <svg
                 aria-hidden="true"
                 fill="currentColor"
-                className="w-5 h-5 fill-current ml-1 text-[#1642D0] group-hover:scale-105 transition-transform"
+                className="w-5 h-5 fill-current ml-1 text-[#c61830] group-hover:scale-105 transition-transform"
                 viewBox="0 0 24 24"
               >
                 <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12s4.48 10 10 10 10-4.48 10-10m-10 1H8v-2h4V8l4 4-4 4z" />
@@ -125,7 +125,7 @@ export const EntrepreneursSection: React.FC = () => {
 
               {/* Lead Story Details */}
               <div className="pt-3.5 space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1642D0] font-sans block">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#c61830] font-sans block">
                   {leadArticle.category}
                 </span>
 
@@ -150,7 +150,7 @@ export const EntrepreneursSection: React.FC = () => {
               <span className="text-slate-500 font-semibold">BY</span>
               <Link
                 href={`/author/${leadArticle.authorSlug}`}
-                className="text-[#1642D0] font-bold underline decoration-[#1642D0] underline-offset-2 hover:text-blue-800 transition-colors"
+                className="text-[#c61830] font-bold underline decoration-[#c61830] underline-offset-2 hover:text-[#a51226] transition-colors"
               >
                 {leadArticle.author}
               </Link>
@@ -166,7 +166,7 @@ export const EntrepreneursSection: React.FC = () => {
               >
                 {/* Left Text Block */}
                 <div className="flex-1 space-y-1.5 pr-1 sm:pr-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#1642D0] font-sans block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#c61830] font-sans block">
                     {art.category}
                   </span>
 
@@ -184,7 +184,7 @@ export const EntrepreneursSection: React.FC = () => {
                     <span className="text-slate-500 font-semibold">BY</span>
                     <Link
                       href={`/author/${art.authorSlug}`}
-                      className="text-[#1642D0] font-bold underline decoration-[#1642D0] underline-offset-2 hover:text-blue-800 transition-colors"
+                      className="text-[#c61830] font-bold underline decoration-[#c61830] underline-offset-2 hover:text-[#a51226] transition-colors"
                     >
                       {art.author}
                     </Link>

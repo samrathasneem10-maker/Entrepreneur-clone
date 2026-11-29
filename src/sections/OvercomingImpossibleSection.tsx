@@ -87,7 +87,7 @@ export const OvercomingImpossibleSection: React.FC = () => {
             <div className="pt-6 sm:pt-8">
               <a
                 href="#reserve"
-                className="inline-block bg-[#1642D0] hover:bg-[#143094] text-white text-sm sm:text-base font-bold px-7 py-3.5 rounded-lg shadow-sm transition-colors cursor-pointer"
+                className="inline-block bg-[#c61830] hover:bg-[#a51226] text-white text-sm sm:text-base font-bold px-7 py-3.5 rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 Reserve Your Spot
               </a>

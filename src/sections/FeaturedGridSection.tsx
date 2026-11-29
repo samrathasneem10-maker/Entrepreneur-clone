@@ -93,7 +93,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                   <div className="flex flex-col justify-between flex-1 min-w-0 text-center px-1">
                     <div>
                       {/* Category Badge - Centered */}
-                      <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#1642D0] mb-1.5 text-center block no-underline hover:no-underline active:no-underline focus:no-underline truncate h-4 leading-4">
+                      <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1.5 text-center block no-underline hover:no-underline active:no-underline focus:no-underline truncate h-4 leading-4">
                         {article.category}
                       </span>
 
@@ -107,7 +107,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                           overflow: 'hidden',
                         }}
                       >
-                        <Link href={articleUrl} className="hover:text-[#1642D0] transition-colors">
+                        <Link href={articleUrl} className="hover:text-[#c61830] transition-colors">
                           {article.title}
                         </Link>
                       </h3>
@@ -131,7 +131,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                       <span className="text-slate-500 font-medium">BY</span>
                       <Link
                         href={`/author/${authorSlug}`}
-                        className="text-[#1642D0] font-bold hover:underline underline-offset-2 transition-colors truncate"
+                        className="text-[#c61830] font-bold hover:underline underline-offset-2 transition-colors truncate"
                       >
                         {article.author?.name || 'Sherin Shibu'}
                       </Link>

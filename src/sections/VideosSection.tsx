@@ -104,17 +104,17 @@ export const VideosSection: React.FC = () => {
         {/* Section Header */}
         <div className="flex items-center justify-between mb-5 sm:mb-6">
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight">
-            <Link href="/videos" className="hover:text-[#1642D0] transition-colors">
+            <Link href="/videos" className="hover:text-[#c61830] transition-colors">
               Latest Videos
             </Link>
           </h2>
 
           <Link
             href="/videos"
-            className="inline-flex items-center gap-2 group text-xs sm:text-sm font-sans font-bold tracking-wider uppercase text-slate-800 hover:text-[#1642D0] transition-colors"
+            className="inline-flex items-center gap-2 group text-xs sm:text-sm font-sans font-bold tracking-wider uppercase text-slate-800 hover:text-[#c61830] transition-colors"
           >
             <span>SEE ALL</span>
-            <span className="w-5 h-5 sm:w-6 sm:h-6 bg-[#1642D0] group-hover:bg-[#1235a8] text-white flex items-center justify-center rounded transition-colors shadow-sm">
+            <span className="w-5 h-5 sm:w-6 sm:h-6 bg-[#c61830] group-hover:bg-[#a51226] text-white flex items-center justify-center rounded transition-colors shadow-sm">
               <svg
                 className="w-3 h-3 sm:w-3.5 sm:h-3.5"
                 fill="none"
@@ -150,7 +150,7 @@ export const VideosSection: React.FC = () => {
                 <h3 className="font-serif font-bold text-base sm:text-[17px] text-[#020618] leading-[1.3] m-0">
                   <Link
                     href={`/article/${vid.id}`}
-                    className="text-[#020618] hover:text-[#1642D0] hover:underline transition-colors block"
+                    className="text-[#020618] hover:text-[#c61830] hover:underline transition-colors block"
                   >
                     {vid.titleJsx}
                   </Link>

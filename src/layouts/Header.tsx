@@ -155,7 +155,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
               {/* 1. NEWSLETTERS Link */}
               <Link
                 href="/newsletters"
-                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900 hover:text-[#1642D0] transition-colors whitespace-nowrap py-1"
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900 hover:text-[#c61830] transition-colors whitespace-nowrap py-1"
               >
                 <Mail className="w-4 h-4 stroke-[2.2]" />
                 <span className="hidden sm:inline">Newsletters</span>
@@ -165,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
-                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900 hover:text-[#1642D0] transition-colors cursor-pointer py-1 bg-transparent border-0"
+                className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900 hover:text-[#c61830] transition-colors cursor-pointer py-1 bg-transparent border-0"
                 aria-label="Search"
               >
                 <Search className="w-4 h-4 stroke-[2.2]" />
@@ -178,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                 <div className="relative" ref={accountDropdownRef}>
                   <button
                     onClick={() => setShowAccountDropdown((prev) => !prev)}
-                    className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300 hover:ring-2 hover:ring-[#1642D0]/40 transition-all cursor-pointer select-none flex items-center justify-center shrink-0"
+                    className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300 hover:ring-2 hover:ring-[#c61830]/40 transition-all cursor-pointer select-none flex items-center justify-center shrink-0"
                     aria-label="User Account Menu"
                     title={user.name || user.writerName || 'User Account'}
                   >
@@ -194,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                         }}
                       />
                     ) : (
-                      <div className="w-full h-full bg-[#1642D0] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center uppercase">
+                      <div className="w-full h-full bg-[#c61830] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center uppercase">
                         {(user.name || user.writerName || 'U').charAt(0)}
                       </div>
                     )}
@@ -207,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                         <p className="text-xs font-bold text-slate-900 truncate">{user.name || user.writerName}</p>
                         <p className="text-[11px] text-slate-500 truncate">{user.email || 'user@unitedstatestoday.com'}</p>
                         {user.role !== 'writer' && (
-                          <span className="inline-block mt-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-[#1642D0] border border-blue-100">
+                          <span className="inline-block mt-1 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-red-50 text-[#c61830] border border-red-100">
                             {user.role === 'admin' ? 'Administrator' : 'Reader Member'}
                           </span>
                         )}
@@ -220,7 +220,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             <Link
                               href="/dashboard/writer"
                               onClick={() => setShowAccountDropdown(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1642D0] transition-colors"
+                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-[#c61830] transition-colors"
                             >
                               <LayoutDashboard className="w-3.5 h-3.5 text-slate-400" />
                               <span>Writer Dashboard</span>
@@ -230,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             <Link
                               href={`/author/${encodeURIComponent((user.writerName || user.name || 'fathima').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-'))}`}
                               onClick={() => setShowAccountDropdown(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1642D0] transition-colors"
+                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-[#c61830] transition-colors"
                             >
                               <User className="w-3.5 h-3.5 text-slate-400" />
                               <span>Writer Page</span>
@@ -243,7 +243,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                                 setShowAccountDropdown(false);
                                 setShowWriterProfileModal(true);
                               }}
-                              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1642D0] transition-colors text-left cursor-pointer"
+                              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-[#c61830] transition-colors text-left cursor-pointer"
                             >
                               <Settings className="w-3.5 h-3.5 text-slate-400" />
                               <span>Profile Settings</span>
@@ -255,7 +255,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             <Link
                               href="/admin"
                               onClick={() => setShowAccountDropdown(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1642D0] transition-colors"
+                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-[#c61830] transition-colors"
                             >
                               <LayoutDashboard className="w-3.5 h-3.5 text-slate-400" />
                               <span>Admin Dashboard</span>
@@ -268,7 +268,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                                 setShowAccountDropdown(false);
                                 setShowWriterProfileModal(true);
                               }}
-                              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1642D0] transition-colors text-left cursor-pointer"
+                              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-[#c61830] transition-colors text-left cursor-pointer"
                             >
                               <Settings className="w-3.5 h-3.5 text-slate-400" />
                               <span>Profile Settings</span>
@@ -280,7 +280,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             <Link
                               href="/dashboard/reader?tab=saved"
                               onClick={() => setShowAccountDropdown(false)}
-                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1642D0] transition-colors"
+                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-[#c61830] transition-colors"
                             >
                               <LayoutDashboard className="w-3.5 h-3.5 text-slate-400" />
                               <span>Reader Dashboard</span>
@@ -293,7 +293,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                                 setShowAccountDropdown(false);
                                 setShowWriterProfileModal(true);
                               }}
-                              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1642D0] transition-colors text-left cursor-pointer"
+                              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-red-50 hover:text-[#c61830] transition-colors text-left cursor-pointer"
                             >
                               <Settings className="w-3.5 h-3.5 text-slate-400" />
                               <span>Profile Settings</span>
@@ -322,7 +322,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                 /* Guest Sign In Button matching Reference Image 1 */
                 <button
                   onClick={openLogin}
-                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900 hover:text-[#1642D0] transition-colors cursor-pointer py-1"
+                  className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-900 hover:text-[#c61830] transition-colors cursor-pointer py-1"
                 >
                   <User className="w-4 h-4 stroke-[2.2]" />
                   <span>Sign In</span>

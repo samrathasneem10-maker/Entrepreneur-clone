@@ -159,7 +159,7 @@ export const FranchiseSection: React.FC = () => {
               <h3 className="text-base sm:text-[17px] font-serif font-bold text-[#020618] leading-snug">
                 <Link
                   href="/topic/franchises"
-                  className={`text-[#020618] hover:text-[#1642D0] transition-colors inline-flex items-center ${
+                  className={`text-[#020618] hover:text-[#c61830] transition-colors inline-flex items-center ${
                     item.underlined
                       ? 'underline decoration-[#020618] decoration-1 underline-offset-[3px]'
                       : 'hover:underline'
@@ -264,7 +264,7 @@ export const FranchiseSection: React.FC = () => {
                 <h3 className="font-serif font-bold text-base sm:text-[17px] text-[#020618] leading-[1.3] m-0">
                   <Link
                     href={`/article/${art.id}`}
-                    className={`text-[#020618] hover:text-[#1642D0] transition-colors ${
+                    className={`text-[#020618] hover:text-[#c61830] transition-colors ${
                       art.underlined
                         ? 'underline decoration-[#020618] decoration-1 underline-offset-[3px]'
                         : 'hover:underline'

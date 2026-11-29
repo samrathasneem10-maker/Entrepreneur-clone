@@ -103,11 +103,11 @@ export const Footer: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
               required
-              className="bg-[#111827] text-white placeholder:text-slate-400 border border-slate-700 px-4 h-10 rounded-[3px] text-xs sm:text-[13px] w-full sm:w-[240px] md:w-[280px] focus:outline-none focus:ring-1 focus:ring-[#1642D0] shadow-2xs font-sans"
+              className="bg-[#111827] text-white placeholder:text-slate-400 border border-slate-700 px-4 h-10 rounded-[3px] text-xs sm:text-[13px] w-full sm:w-[240px] md:w-[280px] focus:outline-none focus:ring-1 focus:ring-[#c61830] shadow-2xs font-sans"
             />
             <button
               type="submit"
-              className="bg-[#1642D0] hover:bg-blue-600 text-white font-bold text-xs sm:text-[13px] px-6 h-10 rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shadow-xs font-sans"
+              className="bg-[#c61830] hover:bg-blue-600 text-white font-bold text-xs sm:text-[13px] px-6 h-10 rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shadow-xs font-sans"
             >
               {subscribed ? 'Subscribed!' : 'Subscribe'}
             </button>
@@ -132,7 +132,7 @@ export const Footer: React.FC = () => {
               <Link
                 key={cat.slug}
                 href={`/topic/${cat.slug}`}
-                className="text-xs text-slate-200 hover:text-white bg-[#111827] hover:bg-[#1642D0] px-3 py-1.5 rounded-sm border border-slate-800 transition-colors"
+                className="text-xs text-slate-200 hover:text-white bg-[#111827] hover:bg-[#c61830] px-3 py-1.5 rounded-sm border border-slate-800 transition-colors"
               >
                 {cat.name}
               </Link>

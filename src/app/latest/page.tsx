@@ -105,7 +105,7 @@ export default function LatestArticlesPage() {
         {/* Page Header */}
         <div className="border-b border-slate-200 pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1642D0] mb-2">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#c61830] mb-2">
               <Sparkles className="w-4 h-4" />
               <span>Real-Time Editorial Stream</span>
             </div>
@@ -148,7 +148,7 @@ export default function LatestArticlesPage() {
         {/* Articles Grid (Responsive cards) */}
         {loading ? (
           <div className="py-24 text-center">
-            <div className="w-10 h-10 border-3 border-[#1642D0] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-10 h-10 border-3 border-[#c61830] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-sm font-semibold text-slate-600">Loading published articles from database...</p>
           </div>
         ) : articles.length === 0 ? (
@@ -159,7 +159,7 @@ export default function LatestArticlesPage() {
             </p>
             <button
               onClick={() => setSelectedCategory('All')}
-              className="px-5 py-2.5 bg-[#1642D0] text-white text-xs font-bold rounded-lg hover:bg-blue-800 transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-[#c61830] text-white text-xs font-bold rounded-lg hover:bg-[#a51226] transition-colors cursor-pointer"
             >
               View All Categories
             </button>
@@ -185,14 +185,14 @@ export default function LatestArticlesPage() {
                       }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-3 left-3 bg-[#1642D0] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded shadow-xs font-sans">
+                    <div className="absolute top-3 left-3 bg-[#c61830] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded shadow-xs font-sans">
                       {art.category}
                     </div>
                   </Link>
 
                   {/* Card Content */}
                   <div className="p-5 flex flex-col gap-2.5">
-                    <h2 className="font-serif font-bold text-lg sm:text-xl text-slate-900 leading-snug group-hover:text-[#1642D0] transition-colors line-clamp-2">
+                    <h2 className="font-serif font-bold text-lg sm:text-xl text-slate-900 leading-snug group-hover:text-[#c61830] transition-colors line-clamp-2">
                       <Link href={`/article/${art.slug || art.id}`}>
                         {art.title}
                       </Link>
@@ -244,7 +244,7 @@ export default function LatestArticlesPage() {
                   type="button"
                   onClick={handleLoadMore}
                   disabled={loadingMore}
-                  className="px-6 py-2.5 bg-[#1642D0] hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-md cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                  className="px-6 py-2.5 bg-[#c61830] hover:bg-[#a51226] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-md cursor-pointer disabled:opacity-50 flex items-center gap-2"
                 >
                   {loadingMore && <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
                   <span>{loadingMore ? 'Loading Articles...' : 'Load More Articles'}</span>
@@ -272,7 +272,7 @@ export default function LatestArticlesPage() {
                           onClick={() => handlePageChange(pageNum)}
                           className={`w-8 h-8 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                             pageNum === page
-                              ? 'bg-[#1642D0] text-white shadow-2xs'
+                              ? 'bg-[#c61830] text-white shadow-2xs'
                               : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                           }`}
                         >

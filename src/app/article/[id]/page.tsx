@@ -675,7 +675,7 @@ export default function ArticleDetailPage() {
             <div className="mb-2">
               <Link
                 href={`/topic/${slugifyTitle(article.category || 'finance-economics')}`}
-                className="text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-[#1642D0] hover:underline"
+                className="text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-[#c61830] hover:underline"
               >
                 {article.category || 'FINANCE & ECONOMICS'}
               </Link>
@@ -685,13 +685,13 @@ export default function ArticleDetailPage() {
             </div>
 
             {/* Main Headline (H1): Bold, Colored Text */}
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-serif font-bold text-[#1642D0] leading-[1.14] tracking-tight my-0">
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-serif font-bold text-[#c61830] leading-[1.14] tracking-tight my-0">
               {article.title}
             </h1>
 
             {/* Subtitle / Excerpt: Bold, Colored Text */}
             {article.excerpt && (
-              <p className="text-[#0f2b82] text-base sm:text-lg lg:text-[18.5px] font-serif font-bold leading-relaxed my-0 pt-1">
+              <p className="text-[#8f1222] text-base sm:text-lg lg:text-[18.5px] font-serif font-bold leading-relaxed my-0 pt-1">
                 {article.excerpt}
               </p>
             )}
@@ -704,7 +704,7 @@ export default function ArticleDetailPage() {
               <span className="text-slate-600 font-bold">BY</span>
               <Link
                 href={`/author/${(article.author?.name || 'sherin-shibu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                className="text-[#1642D0] hover:underline font-bold"
+                className="text-[#c61830] hover:underline font-bold"
               >
                 {article.author?.name || 'SHERIN SHIBU'}
               </Link>
@@ -728,11 +728,11 @@ export default function ArticleDetailPage() {
               <button
                 type="button"
                 onClick={handleBookmarkClick}
-                className="text-slate-700 hover:text-[#1642D0] transition-colors cursor-pointer p-0.5 ml-1 flex items-center"
+                className="text-slate-700 hover:text-[#c61830] transition-colors cursor-pointer p-0.5 ml-1 flex items-center"
                 title={bookmarked ? 'Saved to bookmarks' : 'Bookmark article'}
                 aria-label="Bookmark article"
               >
-                <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-[#1642D0] text-[#1642D0]' : 'text-slate-700'}`} />
+                <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-[#c61830] text-[#c61830]' : 'text-slate-700'}`} />
               </button>
             </div>
 
@@ -748,14 +748,14 @@ export default function ArticleDetailPage() {
                       className="flex items-center gap-2.5 group cursor-pointer text-left focus:outline-hidden"
                       aria-label={isPlaying && !isPaused ? 'Pause audio' : 'Listen to this post'}
                     >
-                      <div className="w-5.5 h-5.5 rounded-full bg-[#10182b] group-hover:bg-[#1642D0] transition-colors flex items-center justify-center shrink-0">
+                      <div className="w-5.5 h-5.5 rounded-full bg-[#10182b] group-hover:bg-[#c61830] transition-colors flex items-center justify-center shrink-0">
                         {isPlaying && !isPaused ? (
                           <Pause className="w-2.5 h-2.5 fill-white text-white" />
                         ) : (
                           <Play className="w-2.5 h-2.5 fill-white text-white ml-0.5" />
                         )}
                       </div>
-                      <span className="font-sans font-semibold text-xs sm:text-[13px] text-[#10182b] group-hover:text-[#1642D0] transition-colors">
+                      <span className="font-sans font-semibold text-xs sm:text-[13px] text-[#10182b] group-hover:text-[#c61830] transition-colors">
                         {isPlaying && !isPaused ? 'Pause listening' : isPaused ? 'Resume listening' : 'Listen to this post'}
                       </span>
                     </button>
@@ -765,14 +765,14 @@ export default function ArticleDetailPage() {
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-slate-700 hover:text-[#1642D0] tracking-wider font-sans uppercase transition-colors cursor-pointer py-1.5 px-2.5 rounded-md hover:bg-slate-100"
+                    className="flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-slate-700 hover:text-[#c61830] tracking-wider font-sans uppercase transition-colors cursor-pointer py-1.5 px-2.5 rounded-md hover:bg-slate-100"
                     aria-label="Share article"
                   >
                     <span>{copied ? 'COPIED!' : 'SHARE'}</span>
                     {copied ? (
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5 text-slate-700 hover:text-[#1642D0]" />
+                      <Copy className="w-3.5 h-3.5 text-slate-700 hover:text-[#c61830]" />
                     )}
                   </button>
                 </div>
@@ -781,10 +781,10 @@ export default function ArticleDetailPage() {
                 <button
                   type="button"
                   onClick={handleCommentIconClick}
-                  className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#1642D0] tracking-wider font-sans uppercase transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#c61830] tracking-wider font-sans uppercase transition-colors cursor-pointer"
                   aria-label="Comment"
                 >
-                  <svg className="w-3.5 h-3.5 fill-slate-600 hover:fill-[#1642D0] shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 fill-slate-600 hover:fill-[#c61830] shrink-0" viewBox="0 0 24 24">
                     <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
                   </svg>
                   <span>COMMENT</span>
@@ -797,7 +797,7 @@ export default function ArticleDetailPage() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={handleTogglePlay}
-                      className="w-8 h-8 rounded-full bg-[#1642D0] hover:bg-blue-800 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-8 h-8 rounded-full bg-[#c61830] hover:bg-[#a51226] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       aria-label={isPaused ? 'Resume' : 'Pause'}
                     >
                       {isPaused ? <Play className="w-3.5 h-3.5 fill-white ml-0.5" /> : <Pause className="w-3.5 h-3.5 fill-white" />}
@@ -805,14 +805,14 @@ export default function ArticleDetailPage() {
 
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-[#1642D0] uppercase tracking-wider font-sans">
+                        <span className="text-xs font-bold text-[#c61830] uppercase tracking-wider font-sans">
                           {isPaused ? 'Audio Paused' : 'Playing Article Audio'}
                         </span>
                         {!isPaused && (
                           <span className="flex items-center gap-0.5 h-3">
-                            <span className="w-0.5 h-2.5 bg-[#1642D0] animate-bounce" />
-                            <span className="w-0.5 h-1.5 bg-[#1642D0] animate-pulse" />
-                            <span className="w-0.5 h-3 bg-[#1642D0] animate-bounce delay-75" />
+                            <span className="w-0.5 h-2.5 bg-[#c61830] animate-bounce" />
+                            <span className="w-0.5 h-1.5 bg-[#c61830] animate-pulse" />
+                            <span className="w-0.5 h-3 bg-[#c61830] animate-bounce delay-75" />
                           </span>
                         )}
                       </div>
@@ -825,7 +825,7 @@ export default function ArticleDetailPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleChangeSpeed}
-                      className="text-[11px] font-bold font-sans px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:text-[#1642D0] transition-colors cursor-pointer"
+                      className="text-[11px] font-bold font-sans px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:text-[#c61830] transition-colors cursor-pointer"
                       title="Playback speed"
                     >
                       {playbackRate}x
@@ -877,20 +877,20 @@ export default function ArticleDetailPage() {
               <>
                 {/* Key Takeaways Section with Bold Colored Subtitle */}
                 <div className="pt-2 pb-1">
-              <h2 className="text-2xl sm:text-[26px] font-serif font-bold text-[#1642D0] my-0">
+              <h2 className="text-2xl sm:text-[26px] font-serif font-bold text-[#c61830] my-0">
                 Key Takeaways
               </h2>
               <ul className="mt-4 space-y-3 text-base sm:text-[16.5px] font-serif text-slate-800 leading-relaxed list-none p-0">
                 {isBossArticle ? (
                   <>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Bullying behavior from leadership should never be normalized as just a demanding personality.
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Thorough external documentation and boundary setting are essential to protecting your professional standing.
                       </span>
@@ -899,13 +899,13 @@ export default function ArticleDetailPage() {
                 ) : isLeadershipSkill ? (
                   <>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Breakthrough innovation requires more than raw talent—it demands leaders who bridge vision with operational momentum.
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Fostering psychological safety while maintaining rigorous accountability empowers teams to take calculated risks and survive uncertain markets.
                       </span>
@@ -914,13 +914,13 @@ export default function ArticleDetailPage() {
                 ) : isCareerTest ? (
                   <>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Ask early before career choices: &ldquo;Will my future self thank me for this, or pay for it?&rdquo;
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Compounding returns in your career come from high-leverage foundational skills chosen with long-term intentionality.
                       </span>
@@ -929,13 +929,13 @@ export default function ArticleDetailPage() {
                 ) : isSmartHome ? (
                   <>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Apple is reportedly developing tabletop displays and connected hardware to unify the domestic Apple Intelligence experience.
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Deep Matter protocol support and customized robotics indicate a major expansion of Apple&apos;s smart home ecosystem.
                       </span>
@@ -944,13 +944,13 @@ export default function ArticleDetailPage() {
                 ) : (
                   <>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         Side hustles can help you pay off debt, save up an emergency fund and create new financial freedom.
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#1642D0] mt-2.5 shrink-0 block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#c61830] mt-2.5 shrink-0 block" />
                       <span>
                         The highest-earning side hustles in 2026 combine specialized skills, digital distribution, and recurring client relationships.
                       </span>
@@ -976,7 +976,7 @@ export default function ArticleDetailPage() {
                   </p>
 
                   {/* Subtitle 1: Bold, Colored Text */}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     1. High-Demand Freelance &amp; Remote Services
                   </h2>
                   <p className="m-0">
@@ -987,7 +987,7 @@ export default function ArticleDetailPage() {
                   </p>
 
                   {/* Subtitle 2: Bold, Colored Text */}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     2. E-Commerce, Digital Assets &amp; Product Flipping
                   </h2>
                   <p className="m-0">
@@ -998,7 +998,7 @@ export default function ArticleDetailPage() {
                   </p>
 
                   {/* Subtitle 3: Bold, Colored Text */}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     3. Content Creation, Newsletters &amp; Media Production
                   </h2>
                   <p className="m-0">
@@ -1006,7 +1006,7 @@ export default function ArticleDetailPage() {
                   </p>
 
                   {/* Subtitle 4: Bold, Colored Text */}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     4. Asset Monetization &amp; High-Yield Local Services
                   </h2>
                   <p className="m-0">
@@ -1019,7 +1019,7 @@ export default function ArticleDetailPage() {
                     When you are working for someone who is a bully, we may use{' '}
                     <a
                       href="#"
-                      className="text-[#1642D0] underline underline-offset-[3px] decoration-1 decoration-[#1642D0] hover:text-[#0d2d8d] font-normal"
+                      className="text-[#c61830] underline underline-offset-[3px] decoration-1 decoration-[#c61830] hover:text-[#8f1222] font-normal"
                     >
                       power dynamics
                     </a>{' '}
@@ -1027,7 +1027,7 @@ export default function ArticleDetailPage() {
                   </p>
 
                   {/* Subtitle 1: Bold, Colored Text */}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     1. Don&apos;t normalize the behavior just because it&apos;s your boss
                   </h2>
                   <p className="m-0">
@@ -1035,7 +1035,7 @@ export default function ArticleDetailPage() {
                   </p>
 
                   {/* Subtitle 2: Bold, Colored Text */}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-4 tracking-tight leading-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-4 tracking-tight leading-tight">
                     2. Document what&apos;s happening
                   </h2>
                   <p className="m-0">
@@ -1043,7 +1043,7 @@ export default function ArticleDetailPage() {
                   </p>
 
                   {/* Subtitle 3: Bold, Colored Text */}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-4 tracking-tight leading-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-4 tracking-tight leading-tight">
                     3. Know your rights
                   </h2>
                   <p className="m-0">
@@ -1056,21 +1056,21 @@ export default function ArticleDetailPage() {
                     Great ideas need more than raw talent to make an impact. Across fast-moving sectors, early breakthroughs often stall not from lack of technological prowess, but from leadership frameworks incapable of converting experimental spark into scalable operations.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     1. Translating Vision Into Execution Cadence
                   </h2>
                   <p className="m-0">
                     The most effective innovators don&apos;t just generate novel concepts—they create a shared vocabulary and operational rhythm that allows cross-functional teams to test, iterate, and refine ideas without friction. When team members understand exactly how their individual contributions feed into the overarching business strategy, innovation ceases to be an occasional brainstorming session and becomes daily practice.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     2. Building Psychological Safety with High Accountability
                   </h2>
                   <p className="m-0">
                     Calculated risk-taking is the lifeblood of technological advancement. Leaders who foster environments where failure is treated as critical diagnostic data—rather than a punishable offense—unlock an exponential degree of team initiative and creative resilience in uncertain macroeconomic cycles.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     3. Sustaining Momentum Through Market Headwinds
                   </h2>
                   <p className="m-0">
@@ -1083,21 +1083,21 @@ export default function ArticleDetailPage() {
                     Early in your professional journey, the sheer volume of opportunities and paths can lead to decision paralysis or, worse, choices dictated purely by short-term prestige. Applying a simple, repeatable mental heuristic helps cut through ambient noise and anchor your career in compound growth.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     1. The 10-Year Future Self Heuristic
                   </h2>
                   <p className="m-0">
                     Before accepting a role, launching a venture, or committing to an arduous skill curve, ask yourself: &ldquo;In ten years, will my future self thank me for enduring this challenge, or pay the price for taking the easier detour?&rdquo; This simple perspective shifts your focus from temporary friction to lasting leverage.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     2. Prioritizing Skills with Compounding Leverage
                   </h2>
                   <p className="m-0">
                     Not all experience appreciates equally. Foundational proficiencies in strategic communication, capital allocation, systems architecture, and talent recruitment compound over decades regardless of how industry paradigms shift.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     3. Building Reputational Capital Early
                   </h2>
                   <p className="m-0">
@@ -1110,21 +1110,21 @@ export default function ArticleDetailPage() {
                     Apple is reportedly accelerating its long-anticipated push into the domestic ecosystem, engineering a new wave of smart-home hardware powered by on-device Apple Intelligence and deep interoperability standards.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     1. A Dedicated Smart Home Command Display
                   </h2>
                   <p className="m-0">
                     Industry supply chain reports suggest Apple is preparing an iPad-like command center designed to mount on walls or rest on tabletop stands. Running a specialized lightweight homeOS, the device is engineered to control HomeKit accessories, conduct FaceTime calls, and display ambient widgets with seamless handoff.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     2. Apple Intelligence as the Home Operating System
                   </h2>
                   <p className="m-0">
                     Rather than relying on rigid voice commands, the forthcoming devices leverage Apple Intelligence models to understand conversational context, predict routine adjustments, and coordinate multi-device home automation scenarios with zero user friction.
                   </p>
 
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     3. Ecosystem Convergence and the Matter Standard
                   </h2>
                   <p className="m-0">
@@ -1134,7 +1134,7 @@ export default function ArticleDetailPage() {
               ) : (
                 <>
                   <p className="m-0">{article.excerpt}</p>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1642D0] pt-6 mb-3 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#c61830] pt-6 mb-3 tracking-tight">
                     Key Strategies and Practical Takeaways
                   </h2>
                   <p className="m-0">
@@ -1183,7 +1183,7 @@ export default function ArticleDetailPage() {
                     <h4 className="font-serif font-bold text-base sm:text-lg text-[#020618] my-0 leading-tight">
                       <Link
                         href={`/author/${(article.author?.name || 'sherin-shibu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                        className="hover:text-[#1642D0] hover:underline transition-colors"
+                        className="hover:text-[#c61830] hover:underline transition-colors"
                       >
                         {article.author?.name || 'Sherin Shibu'}
                       </Link>
@@ -1212,7 +1212,7 @@ export default function ArticleDetailPage() {
                     {article.author?.bio || 'Business news reporter at United States Today, covering trends in business, tech, and enterprise.'}{' '}
                     <Link
                       href={`/author/${(article.author?.name || 'sherin-shibu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                      className="text-[#1642D0] underline underline-offset-2 hover:text-[#0d2d8d]"
+                      className="text-[#c61830] underline underline-offset-2 hover:text-[#8f1222]"
                     >
                       Read more
                     </Link>
@@ -1246,7 +1246,7 @@ export default function ArticleDetailPage() {
                 </p>
                 <p className="text-xs sm:text-sm font-serif text-slate-600 m-0">
                   Read our{' '}
-                  <a href="#" className="text-[#1642D0] underline underline-offset-2 hover:text-[#0d2d8d]">
+                  <a href="#" className="text-[#c61830] underline underline-offset-2 hover:text-[#8f1222]">
                     community guidelines
                   </a>
                 </p>
@@ -1260,7 +1260,7 @@ export default function ArticleDetailPage() {
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
                     placeholder="What do you think?"
-                    className="w-full bg-[#f9fafb] border border-slate-200 rounded-md p-3 text-sm font-sans placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-[#1642D0] focus:border-[#1642D0] resize-y transition-all"
+                    className="w-full bg-[#f9fafb] border border-slate-200 rounded-md p-3 text-sm font-sans placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-[#c61830] focus:border-[#c61830] resize-y transition-all"
                   />
 
                   {commentSuccess && (
@@ -1288,7 +1288,7 @@ export default function ArticleDetailPage() {
                           type="button"
                           onClick={handlePostComment}
                           disabled={!commentText.trim()}
-                          className="bg-[#1642D0] hover:bg-[#0d2d8d] disabled:opacity-50 disabled:cursor-not-allowed text-white font-sans text-xs sm:text-[13px] font-bold px-6 py-2.5 rounded-md transition-colors cursor-pointer shadow-xs hover:shadow-sm"
+                          className="bg-[#c61830] hover:bg-[#8f1222] disabled:opacity-50 disabled:cursor-not-allowed text-white font-sans text-xs sm:text-[13px] font-bold px-6 py-2.5 rounded-md transition-colors cursor-pointer shadow-xs hover:shadow-sm"
                         >
                           Post Comment
                         </button>
@@ -1296,7 +1296,7 @@ export default function ArticleDetailPage() {
                         <button
                           type="button"
                           onClick={openLogin}
-                          className="bg-[#1642D0] hover:bg-[#0d2d8d] text-white font-sans text-xs sm:text-[13px] font-bold px-6 py-2.5 rounded-md transition-colors cursor-pointer shadow-xs hover:shadow-sm"
+                          className="bg-[#c61830] hover:bg-[#8f1222] text-white font-sans text-xs sm:text-[13px] font-bold px-6 py-2.5 rounded-md transition-colors cursor-pointer shadow-xs hover:shadow-sm"
                         >
                           Login
                         </button>
@@ -1315,7 +1315,7 @@ export default function ArticleDetailPage() {
                       <div key={c.id} className="p-4 rounded-lg bg-slate-50/80 border border-slate-200/80">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full overflow-hidden shrink-0 bg-[#1642D0] text-white font-bold flex items-center justify-center text-[11px] uppercase">
+                            <div className="w-7 h-7 rounded-full overflow-hidden shrink-0 bg-[#c61830] text-white font-bold flex items-center justify-center text-[11px] uppercase">
                               {c.avatar ? (
                                 <img src={c.avatar} alt={c.author} className="w-full h-full object-cover" />
                               ) : (
@@ -1339,7 +1339,7 @@ export default function ArticleDetailPage() {
                             onClick={() => {
                               setCommentsList(commentsList.map(item => item.id === c.id ? { ...item, likes: (item.likes || 0) + 1 } : item));
                             }}
-                            className="flex items-center gap-1 hover:text-[#1642D0] transition-colors cursor-pointer"
+                            className="flex items-center gap-1 hover:text-[#c61830] transition-colors cursor-pointer"
                           >
                             <ThumbsUp className="w-3.5 h-3.5" />
                             <span>{c.likes || 0}</span>
@@ -1352,7 +1352,7 @@ export default function ArticleDetailPage() {
                                 setCommentText(`@${c.author} `);
                               }
                             }}
-                            className="hover:text-[#1642D0] transition-colors cursor-pointer"
+                            className="hover:text-[#c61830] transition-colors cursor-pointer"
                           >
                             Reply
                           </button>
@@ -1399,14 +1399,14 @@ export default function ArticleDetailPage() {
                     {/* Stretched link for full card clickability */}
                     <Link href={art.link} className="absolute inset-0 z-0" aria-label={art.title} />
                     <h4 className="text-[16px] sm:text-[17px] font-serif font-bold text-[#020618] leading-[1.3] my-0 relative z-10 pointer-events-none">
-                      <span className="text-[#020618] group-hover:text-[#1642D0] group-hover:underline transition-colors">
+                      <span className="text-[#020618] group-hover:text-[#c61830] group-hover:underline transition-colors">
                         {art.title}
                       </span>
                     </h4>
                     <div className="flex items-center justify-between gap-3 text-xs sm:text-[12px] font-sans mt-2.5 relative z-10">
                       <Link
                         href={art.categoryHref || `/topic/${slugifyTitle(art.category)}`}
-                        className="font-bold text-[#1642D0] hover:underline transition-colors tracking-wide truncate"
+                        className="font-bold text-[#c61830] hover:underline transition-colors tracking-wide truncate"
                       >
                         {art.category}
                       </Link>
@@ -1448,12 +1448,12 @@ export default function ArticleDetailPage() {
                 <div className="pt-3.5 flex flex-col flex-1 relative z-10">
                   <Link
                     href={`/topic/${item.category.toLowerCase().replace(/\s+/g, '-')}`}
-                    className="text-xs font-sans font-bold uppercase tracking-wider text-[#1642D0] hover:underline mb-2 block w-fit"
+                    className="text-xs font-sans font-bold uppercase tracking-wider text-[#c61830] hover:underline mb-2 block w-fit"
                   >
                     {item.category}
                   </Link>
 
-                  <h3 className="text-[17.5px] sm:text-[18.5px] font-serif font-bold text-[#020618] leading-[1.3] group-hover:text-[#1642D0] group-hover:underline transition-colors mb-2.5 pointer-events-none">
+                  <h3 className="text-[17.5px] sm:text-[18.5px] font-serif font-bold text-[#020618] leading-[1.3] group-hover:text-[#c61830] group-hover:underline transition-colors mb-2.5 pointer-events-none">
                     {item.title}
                   </h3>
 
@@ -1461,7 +1461,7 @@ export default function ArticleDetailPage() {
                     <span className="text-slate-400 font-semibold pointer-events-none">BY </span>
                     <Link
                       href={`/author/${item.author.toLowerCase().replace(/\s+/g, '-')}`}
-                      className="text-[#1642D0] font-bold hover:underline"
+                      className="text-[#c61830] font-bold hover:underline"
                     >
                       {item.author}
                     </Link>
@@ -1481,7 +1481,7 @@ export default function ArticleDetailPage() {
             toastMessage.type === 'success'
               ? 'bg-slate-900 text-white border-l-4 border-emerald-400'
               : toastMessage.type === 'info'
-              ? 'bg-[#1642D0] text-white border-l-4 border-blue-300'
+              ? 'bg-[#c61830] text-white border-l-4 border-blue-300'
               : 'bg-rose-700 text-white border-l-4 border-rose-300'
           }`}
         >

@@ -66,7 +66,7 @@ export const TransformAISection: React.FC = () => {
             <svg
               aria-hidden="true"
               fill="currentColor"
-              className="w-5 h-5 fill-current ml-1.5 text-[#1642D0] group-hover:scale-105 transition-transform"
+              className="w-5 h-5 fill-current ml-1.5 text-[#c61830] group-hover:scale-105 transition-transform"
               viewBox="0 0 24 24"
             >
               <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12s4.48 10 10 10 10-4.48 10-10m-10 1H8v-2h4V8l4 4-4 4z" />
@@ -100,7 +100,7 @@ export const TransformAISection: React.FC = () => {
               {/* Card Content */}
               <div className="pt-3.5 space-y-2 flex-1 flex flex-col justify-between">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#1642D0] font-sans block mb-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#c61830] font-sans block mb-1">
                     {card.category}
                   </span>
 
@@ -124,7 +124,7 @@ export const TransformAISection: React.FC = () => {
                   <span className="text-slate-500 font-semibold">BY</span>
                   <Link
                     href={`/author/${card.authorSlug}`}
-                    className="text-[#1642D0] font-bold underline decoration-[#1642D0] underline-offset-2 hover:text-blue-800 transition-colors"
+                    className="text-[#c61830] font-bold underline decoration-[#c61830] underline-offset-2 hover:text-[#a51226] transition-colors"
                   >
                     {card.author}
                   </Link>

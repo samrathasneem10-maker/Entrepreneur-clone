@@ -57,7 +57,7 @@ export const SideHustleSection: React.FC = () => {
             className="flex items-center gap-1.5 text-xs font-bold text-[#020618] hover:underline uppercase tracking-wider font-sans group"
           >
             <span>See All</span>
-            <span className="w-5 h-5 rounded-full bg-[#0D542B] group-hover:bg-[#1642D0] text-white flex items-center justify-center transition-colors">
+            <span className="w-5 h-5 rounded-full bg-[#0D542B] group-hover:bg-[#c61830] text-white flex items-center justify-center transition-colors">
               <ArrowRight className="w-3 h-3" />
             </span>
           </Link>
@@ -167,11 +167,11 @@ export const SideHustleSection: React.FC = () => {
                   type="email"
                   placeholder="Enter your email"
                   required
-                  className="flex-1 px-3.5 py-2.5 bg-[#FDE8E8] border border-[#F8B4B4] rounded-md text-xs placeholder:text-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#1642D0]"
+                  className="flex-1 px-3.5 py-2.5 bg-[#FDE8E8] border border-[#F8B4B4] rounded-md text-xs placeholder:text-slate-400 text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#c61830]"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#1642D0] hover:bg-[#143094] text-white text-xs font-bold rounded-md transition-colors cursor-pointer shadow-xs"
+                  className="px-5 py-2.5 bg-[#c61830] hover:bg-[#a51226] text-white text-xs font-bold rounded-md transition-colors cursor-pointer shadow-xs"
                 >
                   Submit
                 </button>
@@ -197,7 +197,7 @@ export const SideHustleSection: React.FC = () => {
                   <div
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-colors flex-shrink-0 ${
                       checkedItems[option.id]
-                        ? 'bg-[#1642D0] border-[#1642D0] text-white'
+                        ? 'bg-[#c61830] border-[#c61830] text-white'
                         : 'bg-white border-slate-300 group-hover:border-slate-400'
                     }`}
                   >

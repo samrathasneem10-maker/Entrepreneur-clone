@@ -182,7 +182,7 @@ export const FranchisesMainSection: React.FC = () => {
           <div className="md:col-span-5 xl:col-span-3 space-y-5">
             {leftArticles.map((art) => (
               <div key={art.id} className="space-y-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1642D0] font-sans block">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#c61830] font-sans block">
                   {art.category}
                 </span>
 
@@ -225,7 +225,7 @@ export const FranchisesMainSection: React.FC = () => {
                   <div>
                     <Link
                       href="/topic/franchises"
-                      className="inline-block px-6 sm:px-7 py-2 bg-[#1642D0] hover:bg-blue-800 text-white font-bold text-xs sm:text-[13px] rounded transition-colors shadow-2xs text-center"
+                      className="inline-block px-6 sm:px-7 py-2 bg-[#c61830] hover:bg-[#a51226] text-white font-bold text-xs sm:text-[13px] rounded transition-colors shadow-2xs text-center"
                     >
                       Learn More
                     </Link>
@@ -258,14 +258,14 @@ export const FranchisesMainSection: React.FC = () => {
 
               {/* Centered Article Details */}
               <div className="pt-4 space-y-2 text-center flex flex-col items-center">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1642D0] font-sans block">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#c61830] font-sans block">
                   {middleArticle.category}
                 </span>
 
                 <h3 className="text-2xl sm:text-[26px] lg:text-[28px] font-serif font-bold text-[#020618] leading-[1.25] tracking-tight max-w-xl">
                   <Link
                     href={`/article/${middleArticle.id}`}
-                    className="text-[#020618] underline decoration-[#020618] decoration-1 underline-offset-[4px] hover:text-[#1642D0] transition-colors"
+                    className="text-[#020618] underline decoration-[#020618] decoration-1 underline-offset-[4px] hover:text-[#c61830] transition-colors"
                   >
                     {middleArticle.title}
                   </Link>
@@ -281,7 +281,7 @@ export const FranchisesMainSection: React.FC = () => {
                   <span className="text-slate-500 font-semibold">BY</span>
                   <Link
                     href={`/author/${middleArticle.authorSlug}`}
-                    className="text-[#1642D0] font-bold underline decoration-[#1642D0] underline-offset-2 hover:text-blue-800 transition-colors"
+                    className="text-[#c61830] font-bold underline decoration-[#c61830] underline-offset-2 hover:text-[#a51226] transition-colors"
                   >
                     {middleArticle.author}
                   </Link>
@@ -307,7 +307,7 @@ export const FranchisesMainSection: React.FC = () => {
 
             {/* Quiz Progress Header with 17% pill inside track */}
             <div className="w-full bg-[#E8EEF5] h-3.5 rounded-full p-0.5 flex items-center mb-4">
-              <div className="bg-[#1642D0] text-white text-[9px] font-bold px-2 py-0.5 rounded-full leading-none flex items-center justify-center">
+              <div className="bg-[#c61830] text-white text-[9px] font-bold px-2 py-0.5 rounded-full leading-none flex items-center justify-center">
                 {currentQuiz.percentage}
               </div>
             </div>
@@ -338,8 +338,8 @@ export const FranchisesMainSection: React.FC = () => {
                     onClick={() => setSelectedOption(opt)}
                     className={`w-full py-2.5 sm:py-3 px-4 rounded-md text-xs sm:text-sm font-bold font-sans transition-all border cursor-pointer text-center block ${
                       isSelected
-                        ? 'bg-[#1642D0] text-white border-[#1642D0] shadow-sm'
-                        : 'border-[#2E5CDB] bg-[#F0F6FF] text-[#1642D0] hover:bg-[#1642D0] hover:text-white hover:border-[#1642D0]'
+                        ? 'bg-[#c61830] text-white border-[#c61830] shadow-sm'
+                        : 'border-[#2E5CDB] bg-[#F0F6FF] text-[#c61830] hover:bg-[#c61830] hover:text-white hover:border-[#c61830]'
                     }`}
                   >
                     {opt}

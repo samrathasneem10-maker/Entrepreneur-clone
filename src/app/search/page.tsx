@@ -364,7 +364,7 @@ function SearchContent() {
                 onClick={() => handleCategoryClick(cat)}
                 className={`px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 select-none ${
                   isSelected
-                    ? 'bg-[#1642D0] text-white shadow-xs'
+                    ? 'bg-[#c61830] text-white shadow-xs'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -393,7 +393,7 @@ function SearchContent() {
                 <Link
                   key={author.slug}
                   href={`/author/${author.slug}`}
-                  className="flex items-center gap-3.5 p-4 rounded-xl border border-slate-200/90 hover:border-[#1642D0] hover:shadow-xs bg-white transition-all group"
+                  className="flex items-center gap-3.5 p-4 rounded-xl border border-slate-200/90 hover:border-[#c61830] hover:shadow-xs bg-white transition-all group"
                 >
                   {author.avatar &&
                   !author.avatar.includes('user-avatar-butterfly') &&
@@ -405,17 +405,17 @@ function SearchContent() {
                       onError={(e) => {
                         const parent = (e.currentTarget as HTMLElement).parentElement;
                         if (parent) {
-                          parent.innerHTML = `<span class="w-12 h-12 rounded-full bg-[#1642D0] text-white flex items-center justify-center font-bold text-lg select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
+                          parent.innerHTML = `<span class="w-12 h-12 rounded-full bg-[#c61830] text-white flex items-center justify-center font-bold text-lg select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
                         }
                       }}
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-full bg-[#1642D0] text-white flex items-center justify-center font-serif font-black text-lg shrink-0 border border-blue-900/10 select-none shadow-2xs">
+                    <div className="w-12 h-12 rounded-full bg-[#c61830] text-white flex items-center justify-center font-serif font-black text-lg shrink-0 border border-blue-900/10 select-none shadow-2xs">
                       {(author.name || 'A').trim().charAt(0).toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-sm sm:text-base font-serif font-bold text-slate-900 group-hover:text-[#1642D0] truncate my-0">
+                    <h4 className="text-sm sm:text-base font-serif font-bold text-slate-900 group-hover:text-[#c61830] truncate my-0">
                       {author.name}
                     </h4>
                     <p className="text-xs text-slate-500 truncate my-0 mt-0.5">
@@ -425,7 +425,7 @@ function SearchContent() {
                       {author.badge}
                     </span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1642D0] group-hover:translate-x-0.5 transition-all shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#c61830] group-hover:translate-x-0.5 transition-all shrink-0" />
                 </Link>
               ))}
             </div>
@@ -454,7 +454,7 @@ function SearchContent() {
                         setEntityFilter('Authors');
                         setCurrentPage(1);
                       }}
-                      className="text-xs font-semibold text-[#1642D0] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#c61830] hover:underline cursor-pointer"
                     >
                       View all in Authors →
                     </button>
@@ -464,7 +464,7 @@ function SearchContent() {
                       <Link
                         key={author.slug}
                         href={`/author/${author.slug}`}
-                        className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-[#1642D0] hover:shadow-xs transition-all group"
+                        className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-[#c61830] hover:shadow-xs transition-all group"
                       >
                         {author.avatar &&
                         !author.avatar.includes('user-avatar-butterfly') &&
@@ -476,24 +476,24 @@ function SearchContent() {
                             onError={(e) => {
                               const parent = (e.currentTarget as HTMLElement).parentElement;
                               if (parent) {
-                                parent.innerHTML = `<span class="w-10 h-10 rounded-full bg-[#1642D0] text-white flex items-center justify-center font-bold text-sm select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
+                                parent.innerHTML = `<span class="w-10 h-10 rounded-full bg-[#c61830] text-white flex items-center justify-center font-bold text-sm select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
                               }
                             }}
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-[#1642D0] text-white flex items-center justify-center font-serif font-black text-sm shrink-0 border border-blue-900/10 select-none shadow-2xs">
+                          <div className="w-10 h-10 rounded-full bg-[#c61830] text-white flex items-center justify-center font-serif font-black text-sm shrink-0 border border-blue-900/10 select-none shadow-2xs">
                             {(author.name || 'A').trim().charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1642D0] truncate my-0">
+                          <h4 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#c61830] truncate my-0">
                             {author.name}
                           </h4>
                           <p className="text-[11px] text-slate-500 truncate my-0 mt-0.5">
                             {author.role}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1642D0] group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#c61830] group-hover:translate-x-0.5 transition-all shrink-0" />
                       </Link>
                     ))}
                   </div>
@@ -514,7 +514,7 @@ function SearchContent() {
                       {/* Left: Article Details */}
                       <div className="flex-1 min-w-0 pr-1 flex flex-col justify-between self-stretch">
                         <div>
-                          <h3 className="font-serif font-bold text-sm sm:text-base text-[#020618] group-hover:text-[#1642D0] transition-colors leading-snug line-clamp-3 my-0">
+                          <h3 className="font-serif font-bold text-sm sm:text-base text-[#020618] group-hover:text-[#c61830] transition-colors leading-snug line-clamp-3 my-0">
                             {art.title}
                           </h3>
                           {art.excerpt && (
@@ -525,7 +525,7 @@ function SearchContent() {
                         </div>
 
                         <div className="mt-3">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1642D0] block">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#c61830] block">
                             {art.category}
                           </span>
                           <div className="text-[11px] text-slate-400 font-sans mt-0.5 flex items-center gap-1.5">
@@ -612,7 +612,7 @@ function SearchContent() {
                         setEntityFilter('Authors');
                         setCurrentPage(1);
                       }}
-                      className="text-xs font-semibold text-[#1642D0] hover:underline cursor-pointer shrink-0 ml-2"
+                      className="text-xs font-semibold text-[#c61830] hover:underline cursor-pointer shrink-0 ml-2"
                     >
                       View all in Authors →
                     </button>
@@ -622,7 +622,7 @@ function SearchContent() {
                       <Link
                         key={author.slug}
                         href={`/author/${author.slug}`}
-                        className="flex items-center gap-3.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#1642D0] hover:shadow-xs transition-all group"
+                        className="flex items-center gap-3.5 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#c61830] hover:shadow-xs transition-all group"
                       >
                         {author.avatar &&
                         !author.avatar.includes('user-avatar-butterfly') &&
@@ -634,17 +634,17 @@ function SearchContent() {
                             onError={(e) => {
                               const parent = (e.currentTarget as HTMLElement).parentElement;
                               if (parent) {
-                                parent.innerHTML = `<span class="w-11 h-11 rounded-full bg-[#1642D0] text-white flex items-center justify-center font-bold text-base select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
+                                parent.innerHTML = `<span class="w-11 h-11 rounded-full bg-[#c61830] text-white flex items-center justify-center font-bold text-base select-none">${(author.name || 'A').trim().charAt(0).toUpperCase()}</span>`;
                               }
                             }}
                           />
                         ) : (
-                          <div className="w-11 h-11 rounded-full bg-[#1642D0] text-white flex items-center justify-center font-serif font-black text-base shrink-0 border border-blue-900/10 select-none shadow-2xs">
+                          <div className="w-11 h-11 rounded-full bg-[#c61830] text-white flex items-center justify-center font-serif font-black text-base shrink-0 border border-blue-900/10 select-none shadow-2xs">
                             {(author.name || 'A').trim().charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <h4 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#1642D0] truncate my-0">
+                          <h4 className="text-sm font-serif font-bold text-slate-900 group-hover:text-[#c61830] truncate my-0">
                             {author.name}
                           </h4>
                           <p className="text-xs text-slate-500 truncate my-0 mt-0.5">
@@ -654,7 +654,7 @@ function SearchContent() {
                             {author.badge}
                           </span>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#1642D0] group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#c61830] group-hover:translate-x-0.5 transition-all shrink-0" />
                       </Link>
                     ))}
                   </div>

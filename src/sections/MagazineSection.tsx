@@ -38,7 +38,7 @@ export const MagazineSection: React.FC = () => {
 
           <Link
             href="/magazine"
-            className="flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#020618] hover:text-[#1642D0] uppercase tracking-wider font-sans group"
+            className="flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#020618] hover:text-[#c61830] uppercase tracking-wider font-sans group"
           >
             <span>See All</span>
             <span className="w-5 h-5 rounded-full bg-[#8B0000] text-white flex items-center justify-center transition-transform group-hover:scale-105">
@@ -76,7 +76,7 @@ export const MagazineSection: React.FC = () => {
                 {/* Blue Button "Go to Issue" */}
                 <Link
                   href={`/magazine/${issue.id}`}
-                  className="inline-block px-7 py-2 bg-[#1642D0] hover:bg-blue-800 text-white font-bold text-xs sm:text-[13px] rounded-[4px] transition-colors cursor-pointer shadow-xs"
+                  className="inline-block px-7 py-2 bg-[#c61830] hover:bg-[#a51226] text-white font-bold text-xs sm:text-[13px] rounded-[4px] transition-colors cursor-pointer shadow-xs"
                 >
                   Go to Issue
                 </Link>

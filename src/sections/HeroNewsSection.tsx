@@ -199,7 +199,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
   const currentHero = heroSlides[activeSlide] || heroSlides[0] || HERO_GROWTH_DECISION_ARTICLE;
 
   return (
-    <section className="bg-white pt-5 sm:pt-6 2xl:pt-7 pb-6 sm:pb-8 2xl:pb-10 w-full border-b border-slate-200/80 mb-6 sm:mb-8">
+    <section className="bg-white pt-8 sm:pt-10 lg:pt-12 pb-6 sm:pb-8 2xl:pb-10 w-full border-b border-slate-200/80 mb-6 sm:mb-8">
       <div className="w-full">
         {/* Main 3-Column Layout: increased gap between columns for spacious editorial look */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1.65fr_1.25fr] xl:grid-cols-[1.2fr_1.75fr_1.3fr] gap-6 sm:gap-7 xl:gap-8 items-stretch">
@@ -210,8 +210,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-1">
             {/* Header: Latest + See All [->] */}
             <div className="flex items-center justify-between pb-1.5 mb-1 flex-shrink-0">
-              <h2 className="font-serif font-black text-xl sm:text-2xl text-[#020618] leading-none my-0 flex items-center">
-                <span className="inline-block w-4 h-4 sm:w-5 sm:h-5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+              <h2 className="font-serif font-black text-xl sm:text-2xl text-[#020618] leading-none my-0">
                 <Link href="/latest" className="no-underline hover:no-underline active:no-underline focus:no-underline">
                   Latest
                 </Link>

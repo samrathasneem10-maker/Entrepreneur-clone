@@ -111,7 +111,7 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}
               placeholder="Filter topics & subcategories..."
-              className="w-full pl-11 pr-3.5 py-2.5 sm:py-3 bg-white border border-slate-300 rounded-md text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1642D0] focus:ring-1 focus:ring-[#1642D0] transition-all shadow-2xs"
+              className="w-full pl-11 pr-3.5 py-2.5 sm:py-3 bg-white border border-slate-300 rounded-md text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#c61830] focus:ring-1 focus:ring-[#c61830] transition-all shadow-2xs"
             />
           </div>
         </div>
@@ -127,7 +127,7 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
                     <Link
                       href={`/topic/${main.slug}`}
                       onClick={onClose}
-                      className="flex-1 text-sm sm:text-[15px] font-bold font-sans text-[#020618] hover:text-[#1642D0] transition-colors py-2 flex items-center gap-2"
+                      className="flex-1 text-sm sm:text-[15px] font-bold font-sans text-[#020618] hover:text-[#c61830] transition-colors py-2 flex items-center gap-2"
                     >
                       <span>{main.name}</span>
                     </Link>
@@ -136,12 +136,12 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
                     {main.subcategories && main.subcategories.length > 0 && (
                       <button
                         onClick={() => toggleCategory(main.id)}
-                        className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-slate-500 hover:text-[#1642D0] hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-slate-500 hover:text-[#c61830] hover:bg-slate-100 rounded transition-colors cursor-pointer"
                         title={isExpanded ? 'Collapse subcategories' : 'Expand subcategories'}
                       >
                         <ChevronDown
                           className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                            isExpanded ? 'rotate-180 text-[#1642D0]' : ''
+                            isExpanded ? 'rotate-180 text-[#c61830]' : ''
                           }`}
                         />
                       </button>
@@ -150,13 +150,13 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
 
                   {/* Expandable Subcategory List */}
                   {isExpanded && main.subcategories && main.subcategories.length > 0 && (
-                    <div className="pl-3.5 pr-1 py-1.5 my-1 bg-slate-50/70 border-l-2 border-[#1642D0] rounded-r-md space-y-1 animate-in fade-in duration-150">
+                    <div className="pl-3.5 pr-1 py-1.5 my-1 bg-slate-50/70 border-l-2 border-[#c61830] rounded-r-md space-y-1 animate-in fade-in duration-150">
                       {main.subcategories.map((sub) => (
                         <Link
                           key={sub.slug}
                           href={`/topic/${sub.slug}`}
                           onClick={onClose}
-                          className="flex items-center justify-between py-1.5 px-2 text-xs font-semibold text-slate-600 hover:text-[#1642D0] hover:bg-white rounded transition-colors"
+                          className="flex items-center justify-between py-1.5 px-2 text-xs font-semibold text-slate-600 hover:text-[#c61830] hover:bg-white rounded transition-colors"
                         >
                           <span>{sub.name}</span>
                           <ChevronRight className="w-3 h-3 text-slate-300" />
@@ -176,7 +176,7 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
             <Link
               href={user.role === 'writer' ? '/dashboard/writer' : '/dashboard'}
               onClick={onClose}
-              className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-800 hover:text-[#1642D0] transition-colors"
+              className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-800 hover:text-[#c61830] transition-colors"
             >
               {user.avatar ? (
                 <img
@@ -188,7 +188,7 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
                   }}
                 />
               ) : (
-                <div className="w-7 h-7 rounded-full bg-[#1642D0] text-white flex items-center justify-center text-[11px] font-extrabold uppercase">
+                <div className="w-7 h-7 rounded-full bg-[#c61830] text-white flex items-center justify-center text-[11px] font-extrabold uppercase">
                   {(user.name || user.writerName || 'U').charAt(0)}
                 </div>
               )}
@@ -214,7 +214,7 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
                 onClose();
                 openLogin();
               }}
-              className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#1642D0] hover:underline cursor-pointer"
+              className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#c61830] hover:underline cursor-pointer"
             >
               <User className="w-4 h-4" />
               <span>Sign In to United States Today</span>
