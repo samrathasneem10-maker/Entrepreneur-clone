@@ -153,7 +153,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
         {/* Left Column: Big Lead Story with Pure Photograph Background & HTML Text Overlay matching Image 4 */}
         <div className="lg:col-span-6 flex flex-col justify-between h-full lg:pr-5 xl:pr-6 lg:border-r lg:border-slate-200">
           <article className="group flex flex-col justify-between w-full h-full">
-            <div className="relative h-full flex-1 w-full rounded-none overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[360px] sm:min-h-[380px] lg:min-h-[400px] max-h-[440px] shadow-sm">
+            <div className="relative h-full flex-1 w-full rounded-none overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[460px] sm:min-h-[500px] lg:min-h-[520px] shadow-sm">
               {/* Clean Photo Background - strictly no embedded text */}
               <img
                 src={featured.imageUrl}
