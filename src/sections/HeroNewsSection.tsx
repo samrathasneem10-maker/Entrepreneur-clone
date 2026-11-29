@@ -209,9 +209,9 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           {/* ========================================================= */}
           <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-0.5">
             {/* Header: Latest + See All [->] */}
-            <div className="flex items-center justify-between pb-1.5 mb-1 flex-shrink-0">
-              <h2 className="font-serif font-black text-xl sm:text-2xl text-[#020618] leading-none my-0 flex items-center">
-                <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+            <div className="flex items-center justify-between pb-1.5 mb-1.5 flex-shrink-0">
+              <h2 className="font-serif font-black text-2xl sm:text-[28px] lg:text-[30px] xl:text-[32px] text-[#020618] leading-none my-0 flex items-center">
+                <span className="inline-block w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] lg:w-[28px] lg:h-[28px] border-[2.5px] border-[#c61830] bg-transparent rounded-none mr-2.5 sm:mr-3 shrink-0 self-center" aria-hidden="true" />
                 <Link href="/latest" className="no-underline hover:no-underline active:no-underline focus:no-underline">
                   Latest
                 </Link>
