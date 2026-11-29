@@ -122,7 +122,7 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
             >
               <div className="flex flex-col">
                 {/* Large Featured Image */}
-                <figure className="relative w-full aspect-[16/9.2] overflow-hidden rounded-none mb-3.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/10] max-h-[300px] sm:max-h-[340px] lg:max-h-[350px] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
@@ -131,25 +131,25 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
                 </figure>
 
                 {/* Red Category Badge */}
-                <span className="text-[11px] sm:text-xs font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1.5 block">
+                <span className="text-[10.5px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1 block">
                   {featured.category}
                 </span>
 
                 {/* Lead Headline */}
-                <h3 className="text-2xl sm:text-3xl lg:text-[28px] xl:text-[30px] font-serif font-bold text-slate-900 leading-[1.22] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
+                <h3 className="text-xl sm:text-2xl lg:text-[25px] xl:text-[27px] font-serif font-bold text-slate-900 leading-[1.2] tracking-tight mb-1.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
                   {featured.title}
                 </h3>
 
                 {/* Excerpt */}
                 {featured.excerpt && (
-                  <p className="text-xs sm:text-[14px] text-slate-600 font-serif leading-relaxed mb-3 line-clamp-3">
+                  <p className="text-xs sm:text-[13px] text-slate-600 font-serif leading-relaxed mb-1.5 line-clamp-3">
                     {featured.excerpt}
                   </p>
                 )}
               </div>
 
               {/* Author Byline matching Image 1 */}
-              <div className="mt-auto pt-1 flex items-center text-xs font-sans text-slate-500">
+              <div className="mt-1 pt-0.5 flex items-center text-xs font-sans text-slate-500">
                 <span className="text-slate-500 font-medium mr-1.5">BY</span>
                 <span className="text-[#c61830] font-bold uppercase group-hover:underline mr-2">
                   {featured.author?.name}
