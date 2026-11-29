@@ -116,7 +116,7 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-3.5 sm:mb-4.5 gap-3">
         <div>
           <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-            <span className="inline-block w-4 h-4 sm:w-5 sm:h-5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+            <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
             <Link href="/topic/technology-super-intelligence" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
               Technology &amp; Super Intelligence
             </Link>
@@ -293,7 +293,7 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                   </span>
 
                   <h4
-                    className="text-[13.5px] sm:text-[14px] xl:text-[15px] font-serif font-bold text-slate-900 leading-snug tracking-tight mb-0.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-2"
+                    className="text-[13.5px] sm:text-[14px] xl:text-[15px] font-serif font-bold text-slate-900 leading-snug tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-2"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -304,14 +304,8 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                     {card.title}
                   </h4>
 
-                  <div className="text-[10px] sm:text-[11px] font-sans text-slate-500 mb-1">
-                    <span>{card.date}</span>
-                    <span className="mx-1 text-slate-300">•</span>
-                    <span>{card.readTime}</span>
-                  </div>
-
                   <p
-                    className="text-[11.5px] sm:text-xs text-slate-600 font-serif leading-relaxed line-clamp-3"
+                    className="text-[11.5px] sm:text-xs text-slate-600 font-serif leading-relaxed line-clamp-3 mb-1"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 3,
@@ -321,6 +315,12 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                   >
                     {card.excerpt || 'Read the latest updates and strategic analysis.'}
                   </p>
+
+                  <div className="text-[10px] sm:text-[11px] font-sans text-slate-500">
+                    <span>{card.date}</span>
+                    <span className="mx-1 text-slate-300">•</span>
+                    <span>{card.readTime}</span>
+                  </div>
                 </div>
               </Link>
             </article>

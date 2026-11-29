@@ -168,7 +168,7 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
           {/* Trending News Heading aligned with top of left image */}
           <div className="pb-2 mb-1 flex-shrink-0">
             <h3 className="text-2xl sm:text-[26px] font-serif font-bold text-slate-900 tracking-tight my-0 flex items-center">
-              <span className="inline-block w-4 h-4 sm:w-5 sm:h-5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+              <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
               Trending News
             </h3>
           </div>
