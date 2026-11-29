@@ -117,9 +117,9 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
   }, []);
 
   return (
-    <section className="bg-white pt-5 sm:pt-6 pb-5 sm:pb-6 w-full">
+    <section className="bg-white pt-3 sm:pt-4 pb-3 sm:pb-4 w-full">
       {/* Section Header */}
-      <div className="flex items-center justify-between mb-3.5 sm:mb-4.5">
+      <div className="flex items-center justify-between mb-2.5 sm:mb-3">
         <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
           <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/global-business" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
@@ -148,12 +148,12 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
       </div>
 
       {/* Main Grid: Left Featured (6 cols) + Right Complex (6 cols) aligned at top and bottom */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
         
         {/* Left Column: Big Lead Story with Pure Photograph Background & HTML Text Overlay matching Image 4 */}
-        <div className="lg:col-span-6 flex flex-col justify-between h-full lg:pr-6 xl:pr-8 lg:border-r lg:border-slate-200">
+        <div className="lg:col-span-6 flex flex-col justify-between h-full lg:pr-5 xl:pr-6 lg:border-r lg:border-slate-200">
           <article className="group flex flex-col justify-between w-full h-full">
-            <div className="relative h-full flex-1 w-full rounded-none overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[400px] sm:min-h-[440px] lg:min-h-[460px] max-h-[520px] shadow-sm">
+            <div className="relative h-full flex-1 w-full rounded-none overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[360px] sm:min-h-[380px] lg:min-h-[400px] max-h-[440px] shadow-sm">
               {/* Clean Photo Background - strictly no embedded text */}
               <img
                 src={featured.imageUrl}
@@ -226,9 +226,9 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
         </div>
 
         {/* Right Column: 2 Top Cards + 3 Numbered Rows (01, 02, 03) */}
-        <div className="lg:col-span-6 flex flex-col justify-between h-full gap-4 sm:gap-5">
+        <div className="lg:col-span-6 flex flex-col justify-between h-full gap-3 sm:gap-3.5">
           {/* Top 2 Cards Side-by-Side */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pb-3 border-b border-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pb-2 border-b border-slate-100">
             {topCards.map((card) => (
               <article key={card.id} className="group flex flex-col justify-between">
                 <Link
@@ -237,21 +237,21 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                   aria-label={card.title}
                 >
                   <div>
-                    <figure className="relative w-full aspect-[16/9.5] overflow-hidden rounded-none mb-2.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                    <figure className="relative w-full aspect-[16/9] overflow-hidden rounded-none mb-1.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                       <img
                         src={card.imageUrl}
                         alt={card.title}
                         className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-none"
                       />
                     </figure>
-                    <span className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-1 block">
+                    <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
                       {card.category}
                     </span>
                     <h4
-                      className="text-[15px] sm:text-[16px] xl:text-[17px] font-serif font-bold text-slate-900 leading-snug tracking-tight mb-1.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-3"
+                      className="text-[14px] sm:text-[15px] xl:text-[15.5px] font-serif font-bold text-slate-900 leading-snug tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-2"
                       style={{
                         display: '-webkit-box',
-                        WebkitLineClamp: 3,
+                        WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden',
                       }}
@@ -259,7 +259,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                       {card.title}
                     </h4>
                   </div>
-                  <div className="text-[10px] sm:text-[11px] font-sans text-slate-500 mt-auto pt-1">
+                  <div className="text-[10px] sm:text-[10.5px] font-sans text-slate-500 mt-auto pt-0.5">
                     <span>{card.date}</span>
                     <span className="mx-1 text-slate-300">•</span>
                     <span>{card.readTime}</span>
@@ -272,14 +272,14 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
           {/* Bottom 3 Numbered Rows (01, 02, 03) */}
           <div className="flex flex-col justify-between flex-1 divide-y divide-slate-100">
             {numberedItems.map((item) => (
-              <article key={item.id} className="group flex-1 flex items-center py-2 sm:py-2.5 first:pt-0 last:pb-0">
+              <article key={item.id} className="group flex-1 flex items-center py-1 sm:py-1.5 first:pt-0 last:pb-0">
                 <Link
                   href={getArticleUrl(item)}
-                  className="flex items-center justify-between gap-3 sm:gap-4 w-full no-underline text-inherit cursor-pointer"
+                  className="flex items-center justify-between gap-2.5 sm:gap-3.5 w-full no-underline text-inherit cursor-pointer"
                   aria-label={item.title}
                 >
                   {/* Thumbnail */}
-                  <figure className="relative w-32 sm:w-36 md:w-40 lg:w-36 xl:w-40 aspect-[16/9.5] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                  <figure className="relative w-28 sm:w-32 md:w-36 lg:w-32 xl:w-36 aspect-[16/9.5] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
                     <img
                       src={item.imageUrl}
                       alt={item.title}
@@ -289,11 +289,11 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
 
                   {/* Text Details */}
                   <div className="flex-1 min-w-0 pr-2">
-                    <span className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
+                    <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
                       {item.category}
                     </span>
                     <h5
-                      className="text-[14.5px] sm:text-[15.5px] lg:text-[16px] font-serif font-bold text-slate-900 leading-snug tracking-tight line-clamp-2 mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2"
+                      className="text-[13.5px] sm:text-[14.5px] lg:text-[15px] font-serif font-bold text-slate-900 leading-snug tracking-tight line-clamp-2 mb-0.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
@@ -303,7 +303,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                     >
                       {item.title}
                     </h5>
-                    <div className="text-[10px] sm:text-[11px] font-sans text-slate-500">
+                    <div className="text-[10px] sm:text-[10.5px] font-sans text-slate-500">
                       <span>{item.date}</span>
                       <span className="mx-1 text-slate-300">•</span>
                       <span>{item.readTime}</span>
@@ -311,7 +311,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                   </div>
 
                   {/* Big Number (01, 02, 03) on the Far Right */}
-                  <span className="text-3xl sm:text-4xl font-serif text-slate-300 font-light select-none flex-shrink-0">
+                  <span className="text-2xl sm:text-3xl font-serif text-slate-300 font-light select-none flex-shrink-0">
                     {`0${item.rank}`}
                   </span>
                 </Link>
