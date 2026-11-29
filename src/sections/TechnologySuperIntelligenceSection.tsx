@@ -229,7 +229,7 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                 </h3>
 
                 <p
-                  className="text-xs sm:text-[13.5px] text-slate-600 font-serif leading-relaxed mb-2.5 line-clamp-3"
+                  className="text-xs sm:text-[13.5px] text-slate-600 font-serif leading-relaxed mb-2 line-clamp-3"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -239,18 +239,16 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                 >
                   {featured.excerpt || 'Exploring AI breakthroughs, emerging technologies, and the innovations shaping a smarter future.'}
                 </p>
-              </div>
 
-              {/* Author byline pinned cleanly to bottom */}
-              <div className="mt-auto flex items-center gap-2 text-xs font-sans text-slate-500 pt-2 border-t border-slate-100/70">
-                {featured.author?.avatar && (
-                  <img
-                    src={featured.author.avatar}
-                    alt={featured.author.name}
-                    className="w-6 h-6 rounded-full object-cover border border-slate-200 flex-shrink-0"
-                  />
-                )}
-                <div className="flex items-center gap-1.5 flex-wrap">
+                {/* Author byline directly on next line */}
+                <div className="flex items-center gap-1.5 text-xs font-sans text-slate-500 pt-0.5">
+                  {featured.author?.avatar && (
+                    <img
+                      src={featured.author.avatar}
+                      alt={featured.author.name}
+                      className="w-5 h-5 rounded-full object-cover border border-slate-200 flex-shrink-0 mr-1"
+                    />
+                  )}
                   <span className="text-slate-500 font-medium">By</span>
                   <span className="text-[#c61830] font-bold group-hover:underline">
                     {featured.author?.name}

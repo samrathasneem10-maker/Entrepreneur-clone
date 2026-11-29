@@ -114,7 +114,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
 
                       {/* Excerpt / Description - Normal font, line-clamp-3 */}
                       <p
-                        className="text-xs sm:text-[13px] text-slate-600 font-serif font-normal leading-relaxed mb-3 line-clamp-3 text-center px-1"
+                        className="text-xs sm:text-[13px] text-slate-600 font-serif font-normal leading-relaxed mb-1.5 line-clamp-3 text-center px-1"
                         style={{
                           display: '-webkit-box',
                           WebkitLineClamp: 3,
@@ -124,17 +124,17 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                       >
                         {article.excerpt || 'Read the full coverage and in-depth reporting on key market developments.'}
                       </p>
-                    </div>
 
-                    {/* Author Line: BY AUTHOR NAME matching Reference Image 2 */}
-                    <div className="mt-auto pt-2 flex items-center justify-center gap-1 text-[11px] font-sans uppercase tracking-wider text-center min-h-[26px]">
-                      <span className="text-slate-500 font-medium">BY</span>
-                      <Link
-                        href={`/author/${authorSlug}`}
-                        className="text-[#c61830] font-bold hover:underline underline-offset-2 transition-colors truncate"
-                      >
-                        {article.author?.name || 'Sherin Shibu'}
-                      </Link>
+                      {/* Author Line: BY AUTHOR NAME immediately below description */}
+                      <div className="pt-0.5 flex items-center justify-center gap-1 text-[11px] font-sans uppercase tracking-wider text-center">
+                        <span className="text-slate-500 font-medium">BY</span>
+                        <Link
+                          href={`/author/${authorSlug}`}
+                          className="text-[#c61830] font-bold hover:underline underline-offset-2 transition-colors truncate"
+                        >
+                          {article.author?.name || 'Sherin Shibu'}
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>

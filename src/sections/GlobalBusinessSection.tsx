@@ -203,22 +203,21 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                 </p>
 
                 {/* Author Info */}
-                <div className="flex items-center gap-2.5 mt-3.5 pt-1">
+                <div className="flex items-center gap-2 mt-1.5 pt-0.5 text-xs font-sans">
                   {featured.author?.avatar && (
                     <img
                       src={featured.author.avatar}
                       alt={featured.author.name}
-                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-slate-500 flex-shrink-0"
+                      className="w-5 h-5 rounded-full object-cover border border-slate-500 flex-shrink-0 mr-1"
                     />
                   )}
-                  <div className="text-xs font-sans">
-                    <span className="font-bold text-white uppercase tracking-wider block">
-                      BY {featured.author?.name}
-                    </span>
-                    <span className="text-slate-300 text-[11px]">
-                      {featured.date} • {featured.readTime}
-                    </span>
-                  </div>
+                  <span className="font-bold text-white uppercase tracking-wider block">
+                    BY {featured.author?.name}
+                  </span>
+                  <span className="text-slate-400 text-xs">•</span>
+                  <span className="text-slate-300 text-[11px]">
+                    {featured.date} • {featured.readTime}
+                  </span>
                 </div>
               </div>
             </div>
