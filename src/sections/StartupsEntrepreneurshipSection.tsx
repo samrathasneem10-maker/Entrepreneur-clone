@@ -140,7 +140,7 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
         <div className="border-t border-slate-200 pt-2.5 sm:pt-3 pb-2 mb-5">
           <div className="flex items-center justify-between">
             <h2 className="my-0 text-[#020618] font-bold text-2xl sm:text-3xl font-serif leading-none tracking-tight flex items-center">
-              <span className="inline-block w-4 h-5 sm:w-4.5 sm:h-5.5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+              <span className="inline-block w-4 h-4 sm:w-5 sm:h-5 border-2 border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
               <Link
                 href="/topic/startups-entrepreneurship"
                 className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[4px] transition-all"
