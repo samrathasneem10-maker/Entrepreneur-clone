@@ -680,19 +680,6 @@ export default function ArticleDetailPage() {
           
           {/* LEFT/MAIN CONTENT (8 columns on large screens) */}
           <article className="lg:col-span-8 space-y-4">
-            
-            {/* Category Heading matching reference image */}
-            <div className="mb-2">
-              <Link
-                href={`/topic/${slugifyTitle(article.category || 'finance-economics')}`}
-                className="text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-[#c61830] hover:underline"
-              >
-                {article.category || 'FINANCE & ECONOMICS'}
-              </Link>
-              {article.subCategories && article.subCategories.length > 0 && (
-                <span className="text-slate-400 font-normal text-xs sm:text-[13px]"> &bull; {article.subCategories.join(', ')}</span>
-              )}
-            </div>
 
             {/* Main Headline (H1): Bold, Colored Text */}
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-serif font-bold text-[#c61830] leading-[1.14] tracking-tight my-0">
