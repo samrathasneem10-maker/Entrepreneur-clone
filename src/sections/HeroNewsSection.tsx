@@ -275,8 +275,8 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           {/* ========================================================= */}
           {/* 2. CENTER COLUMN: Main Featured Hero Card (Mobile: order-1, Desktop: order-2) */}
           {/* ========================================================= */}
-          <div className="order-1 lg:order-2 flex flex-col justify-between h-full bg-white px-1 sm:px-2 pt-0.5">
-            <div className="flex flex-col justify-between h-full group">
+          <div className="order-1 lg:order-2 flex flex-col justify-start h-full bg-white px-1 sm:px-2 pt-0.5">
+            <div className="flex flex-col justify-start h-full group">
               {/* Top Text Content: Aligned horizontally with left column category line */}
               <div className="text-center pt-0 pb-1">
                 {/* Category Link */}
@@ -306,7 +306,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 </h1>
 
                 {/* Author Byline: BY AUTHOR NAME */}
-                <div className="text-center mt-2.5 mb-1.5 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
+                <div className="text-center mt-2.5 mb-1 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
                   <span className="text-slate-500 font-medium">BY </span>
                   <span className="text-[#c61830] font-bold hover:underline">
                     {currentHero.author?.name || 'Sherin Shibu'}
@@ -315,7 +315,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               </div>
 
               {/* Center Image: Crisp photo with sharp corners aligned with right top card bottom and left articles */}
-              <div className="relative w-full aspect-[16/11] sm:aspect-[4/3] lg:aspect-[16/11] max-h-[360px] lg:max-h-[390px] mt-2 mb-2 overflow-hidden rounded-none border border-slate-200/80 bg-slate-100 flex-shrink-0">
+              <div className="relative w-full aspect-[16/11.5] sm:aspect-[4/3] lg:aspect-[16/11.5] max-h-[380px] lg:max-h-[420px] mt-2 mb-2 overflow-hidden rounded-none border border-slate-200/80 bg-slate-100 flex-1 min-h-0">
                 <Link
                   href={`/article/${currentHero.slug || currentHero.id}`}
                   className="block w-full h-full cursor-pointer"
@@ -329,7 +329,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               </div>
 
               {/* Bottom Carousel Controls: 4 Slot Bars Centered in the Middle */}
-              <div className="flex items-center justify-center pt-1 px-1 flex-shrink-0">
+              <div className="flex items-center justify-center pt-1.5 pb-0.5 px-1 flex-shrink-0">
                 {/* 4 Dedicated Slot Indicator Bars centered */}
                 <div className="flex items-center justify-center gap-2">
                   {heroSlides.slice(0, 4).map((_, idx) => (
