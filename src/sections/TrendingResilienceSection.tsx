@@ -120,9 +120,9 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
               className="flex flex-col justify-between h-full no-underline text-inherit cursor-pointer"
               aria-label={featured.title}
             >
-              <div className="flex flex-col">
+              <div className="flex flex-col justify-between h-full">
                 {/* Large Featured Image: calibrated height to cleanly align with 5 right items */}
-                <figure className="relative w-full aspect-[16/9.6] max-h-[380px] sm:max-h-[420px] lg:max-h-[440px] overflow-hidden rounded-none mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/11.5] max-h-[415px] sm:max-h-[440px] lg:max-h-[450px] overflow-hidden rounded-none mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
@@ -140,7 +140,7 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
                   {featured.title}
                 </h3>
 
-                {/* Excerpt */}
+                {/* Excerpt - 3 full lines */}
                 {featured.excerpt && (
                   <p className="text-xs sm:text-[13.5px] text-slate-600 font-serif leading-relaxed mb-2.5 line-clamp-3">
                     {featured.excerpt}
