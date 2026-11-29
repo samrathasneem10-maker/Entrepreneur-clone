@@ -13,6 +13,7 @@ import {
   Eye,
   Send,
   X,
+  Home,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthContext';
 import { resolveArticleAuthor } from '@/lib/authorUtils';
@@ -188,15 +189,21 @@ export default function ArticlePreviewPage() {
       {/* Main Container matching src/app/article/[id]/page.tsx (Header removed on Preview Page) */}
       <main className="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
-        {/* Navigation Breadcrumb */}
+        {/* Navigation Breadcrumb matching Entrepreneur.com (House Icon / CATEGORY) */}
         <div className="mb-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 transition-colors font-sans"
-          >
-            <span className="text-sm font-semibold select-none">&lt;</span>
-            <span>BACK TO HOME</span>
-          </Link>
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
+            <Link
+              href="/"
+              className="inline-flex items-center text-slate-800 hover:text-[#c61830] transition-colors"
+              aria-label="Home"
+            >
+              <Home className="w-4 h-4 fill-slate-900 text-slate-900 hover:fill-[#c61830] hover:text-[#c61830] transition-colors" />
+            </Link>
+            <span className="text-slate-400 font-normal select-none">/</span>
+            <span className="text-slate-800">
+              {category || 'BUILDING A BUSINESS'}
+            </span>
+          </div>
           <div className="border-b border-slate-200 mt-2.5" />
         </div>
 

@@ -18,6 +18,7 @@ import {
   ThumbsUp,
   AlertCircle,
   CheckCircle2,
+  Home,
 } from 'lucide-react';
 import { Header } from '@/layouts/Header';
 import { Footer } from '@/layouts/Footer';
@@ -653,17 +654,26 @@ export default function ArticleDetailPage() {
       {/* Main Article Container trimmed to match homepage layout */}
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-12">
         
-        {/* Top < BACK TO HOME bar + horizontal line matching reference image 1 */}
+        {/* Top Breadcrumb Bar matching Entrepreneur.com (House Icon / CATEGORY) */}
         <div className="w-full mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800 transition-colors font-sans"
-          >
-            <span className="text-sm font-semibold select-none">&lt;</span>
-            <span>BACK TO HOME</span>
-          </Link>
-          {/* Horizontal line under < BACK TO HOME matching Image 1 */}
-          <div className="border-b border-slate-200 mt-2.5" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
+            <Link
+              href="/"
+              className="inline-flex items-center text-slate-800 hover:text-[#c61830] transition-colors"
+              aria-label="Home"
+            >
+              <Home className="w-4 h-4 fill-slate-900 text-slate-900 hover:fill-[#c61830] hover:text-[#c61830] transition-colors" />
+            </Link>
+            <span className="text-slate-400 font-normal select-none">/</span>
+            <Link
+              href={`/topic/${slugifyTitle(article.category || 'building-a-business')}`}
+              className="text-slate-800 hover:text-[#c61830] transition-colors"
+            >
+              {article.category || 'BUILDING A BUSINESS'}
+            </Link>
+          </div>
+          {/* Subtle horizontal separator line */}
+          <div className="border-b border-slate-200 mt-3" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
