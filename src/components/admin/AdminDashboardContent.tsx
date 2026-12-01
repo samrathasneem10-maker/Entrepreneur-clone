@@ -5424,12 +5424,6 @@ export default function AdminDashboardContent() {
             <span>Shorts & Reels</span>
           </button>
         </nav>
-
-        {/* Sidebar Footer */}
-        <div className="p-4 border-t border-slate-800/60 text-[11px] text-slate-500 font-sans flex items-center justify-between">
-          <span>Executive Portal</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-        </div>
       </aside>
 
       {/* ========================================================= */}
