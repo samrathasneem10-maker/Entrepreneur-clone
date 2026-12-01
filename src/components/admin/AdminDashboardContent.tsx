@@ -3390,7 +3390,7 @@ export default function AdminDashboardContent() {
     }
   };
 
-  // Export Newsletter CSV (matching Washington Times: exports selected rows if checked, otherwise all)
+  // Export Newsletter CSV (matching Washington Times: website-branded filename + id,email,newsletters,subscribedAt)
   const handleExportSubscribersCsv = () => {
     const targetList =
       selectedSubscriberEmails.length > 0
@@ -3404,22 +3404,29 @@ export default function AdminDashboardContent() {
       return;
     }
 
-    const headers = ['Email,Newsletters,Subscribed,Status'];
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const fileName = `united_states_today_subscribers_${yyyy}_${mm}_${dd}.csv`;
+
+    const headers = ['id,email,newsletters,subscribedAt'];
     const rows = targetList.map((s) => {
-      const nlText = (s.newsletters && s.newsletters.length > 0 ? s.newsletters.join(', ') : 'GENERAL');
-      return `"${s.email.replace(/"/g, '""')}","${nlText.replace(/"/g, '""')}","${s.joined.replace(/"/g, '""')}","${s.status.replace(/"/g, '""')}"`;
+      const idText = String(s.id);
+      const nlText = s.newsletters && s.newsletters.length > 0 ? s.newsletters.join('|') : 'GENERAL';
+      return `"${idText.replace(/"/g, '""')}","${s.email.replace(/"/g, '""')}","${nlText.replace(/"/g, '""')}","${s.joined.replace(/"/g, '""')}"`;
     });
     const csvContent = '\uFEFF' + [...headers, ...rows].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'newsletter-subscribers.csv');
+    link.setAttribute('download', fileName);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(`Exported ${targetList.length} subscriber(s) to CSV.`);
+    showToast(`Exported ${targetList.length} subscriber(s) to ${fileName}.`);
   };
 
   // Download Database Snapshot JSON
