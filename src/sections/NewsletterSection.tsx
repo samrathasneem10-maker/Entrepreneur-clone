@@ -27,7 +27,7 @@ export const NewsletterSection: React.FC = () => {
         await fetch('/api/newsletter', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, newsletters: selectedTopics }),
         });
       } catch (err) {
         console.warn('Failed to save newsletter subscriber to MySQL:', err);

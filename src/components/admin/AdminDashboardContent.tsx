@@ -314,6 +314,7 @@ export interface SubscriberItem {
   id: string | number;
   email: string;
   status: string;
+  newsletters: string[];
   joined: string;
 }
 
@@ -605,20 +606,20 @@ const CORE_PENDING_ARTICLES: PendingArticle[] = [
 // Initial pending articles list (populated with baseline articles, updated live from MySQL database)
 const INITIAL_PENDING_ARTICLES: PendingArticle[] = CORE_PENDING_ARTICLES;
 
-// 12 baseline seed subscribers (+ 3 live DB subscribers = 15 matching dashboard count)
+// Fallback baseline seed subscribers (used only if database is unreachable)
 const INITIAL_SUBSCRIBERS: SubscriberItem[] = [
-  { id: 's-1', email: 'samrathasneem10@gmail.com', status: 'ACTIVE', joined: 'Nov 1, 2026' },
-  { id: 's-2', email: 'akramyoonos1999@gmail.com', status: 'ACTIVE', joined: 'Nov 3, 2026' },
-  { id: 's-3', email: 'investor.relations@capitol.com', status: 'ACTIVE', joined: 'Nov 5, 2026' },
-  { id: 's-4', email: 'techdesk@silicon.io', status: 'ACTIVE', joined: 'Nov 6, 2026' },
-  { id: 's-5', email: 'editor.brief@usatoday.com', status: 'ACTIVE', joined: 'Nov 7, 2026' },
-  { id: 's-6', email: 'global.markets@bloom.com', status: 'ACTIVE', joined: 'Nov 8, 2026' },
-  { id: 's-7', email: 'policy.analyst@dc-brief.gov', status: 'ACTIVE', joined: 'Nov 9, 2026' },
-  { id: 's-8', email: 'sarah.m@ventures.co', status: 'ACTIVE', joined: 'Nov 10, 2026' },
-  { id: 's-9', email: 'claire.dupont@paris-biz.fr', status: 'ACTIVE', joined: 'Nov 10, 2026' },
-  { id: 's-10', email: 'yuki.tanaka@tokyo-trade.jp', status: 'ACTIVE', joined: 'Nov 11, 2026' },
-  { id: 's-11', email: 'carlos.m@latam-news.com', status: 'ACTIVE', joined: 'Nov 11, 2026' },
-  { id: 's-12', email: 'fathimasamra200305@gmail.com', status: 'ACTIVE', joined: 'Nov 11, 2026' },
+  { id: 's-1', email: 'samrathasneem10@gmail.com', status: 'ACTIVE', newsletters: ['BREAKING NEWS', 'MARKETS & INVESTING'], joined: 'Nov 1, 2026' },
+  { id: 's-2', email: 'akramyoonos1999@gmail.com', status: 'ACTIVE', newsletters: ['BREAKING NEWS'], joined: 'Nov 3, 2026' },
+  { id: 's-3', email: 'investor.relations@capitol.com', status: 'ACTIVE', newsletters: ['MARKETS & INVESTING', 'BANKING & FINANCE'], joined: 'Nov 5, 2026' },
+  { id: 's-4', email: 'techdesk@silicon.io', status: 'ACTIVE', newsletters: ['TECHNOLOGY & AI'], joined: 'Nov 6, 2026' },
+  { id: 's-5', email: 'editor.brief@usatoday.com', status: 'ACTIVE', newsletters: ['CORPORATE NEWS', 'LEADERSHIP'], joined: 'Nov 7, 2026' },
+  { id: 's-6', email: 'global.markets@bloom.com', status: 'ACTIVE', newsletters: ['GLOBAL BUSINESS', 'ECONOMY & POLICY'], joined: 'Nov 8, 2026' },
+  { id: 's-7', email: 'policy.analyst@dc-brief.gov', status: 'ACTIVE', newsletters: ['ECONOMY & POLICY'], joined: 'Nov 9, 2026' },
+  { id: 's-8', email: 'sarah.m@ventures.co', status: 'ACTIVE', newsletters: ['STARTUPS & ENTREPRENEURSHIP'], joined: 'Nov 10, 2026' },
+  { id: 's-9', email: 'claire.dupont@paris-biz.fr', status: 'ACTIVE', newsletters: ['GLOBAL BUSINESS'], joined: 'Nov 10, 2026' },
+  { id: 's-10', email: 'yuki.tanaka@tokyo-trade.jp', status: 'ACTIVE', newsletters: ['GLOBAL BUSINESS', 'TECHNOLOGY & AI'], joined: 'Nov 11, 2026' },
+  { id: 's-11', email: 'carlos.m@latam-news.com', status: 'ACTIVE', newsletters: ['MARKETS & INVESTING'], joined: 'Nov 11, 2026' },
+  { id: 's-12', email: 'fathimasamra200305@gmail.com', status: 'ACTIVE', newsletters: ['BREAKING NEWS'], joined: 'Nov 11, 2026' },
 ];
 
 const INITIAL_ADS = [
@@ -772,7 +773,9 @@ export default function AdminDashboardContent() {
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
 
   // Newsletter Subscribers Data
-  const [subscribersList, setSubscribersList] = useState<SubscriberItem[]>(INITIAL_SUBSCRIBERS);
+  const [subscribersList, setSubscribersList] = useState<SubscriberItem[]>([]);
+  const [selectedSubscriberEmails, setSelectedSubscriberEmails] = useState<string[]>([]);
+  const [isLoadingSubscribers, setIsLoadingSubscribers] = useState(false);
 
   // Pending Articles List (Overview Tab)
   const [isLoadingPending, setIsLoadingPending] = useState(true);
@@ -2564,34 +2567,47 @@ export default function AdminDashboardContent() {
     }
   };
 
-  // Fetch Subscribers from API and merge with baseline seed
+  // Fetch Subscribers directly from MySQL API (Washington Times Newsletter Subscribers flow)
   const fetchSubscribers = async () => {
+    setIsLoadingSubscribers(true);
     try {
-      const res = await fetch('/api/newsletter');
+      const res = await fetch('/api/newsletter', { cache: 'no-store' });
       const data = await res.json();
-      if (data?.success && Array.isArray(data.subscribers)) {
-        const merged = [...INITIAL_SUBSCRIBERS];
-        data.subscribers.forEach((ds: any) => {
-          const emailLower = String(ds.email || '').trim().toLowerCase();
-          if (!emailLower) return;
-          if (!merged.some((m) => m.email.toLowerCase() === emailLower)) {
-            merged.unshift({
-              id: `db-sub-${ds.id || emailLower}`,
-              email: ds.email,
+      if (res.ok && data?.success && Array.isArray(data.subscribers)) {
+        const dbSubscribers: SubscriberItem[] = data.subscribers
+          .filter((ds: any) => String(ds.email || '').trim().length > 0)
+          .map((ds: any) => {
+            const rawNewsletters = Array.isArray(ds.newsletters) ? ds.newsletters : [];
+            const formattedNewsletters = rawNewsletters
+              .map((n: any) => String(n || '').trim().toUpperCase())
+              .filter(Boolean);
+            return {
+              id: ds.id || ds.email,
+              email: String(ds.email).trim(),
               status: String(ds.status || 'ACTIVE').toUpperCase(),
+              newsletters: formattedNewsletters,
               joined: ds.subscribedAt
                 ? new Date(ds.subscribedAt).toLocaleDateString('en-US', {
                     month: 'short',
-                    day: 'numeric',
+                    day: '2-digit',
                     year: 'numeric',
                   })
                 : 'Recent',
-            });
-          }
-        });
-        setSubscribersList(merged);
+            };
+          });
+        setSubscribersList(dbSubscribers);
+        setNewsletterSubsCount(dbSubscribers.length);
+        setSelectedSubscriberEmails((prev) =>
+          prev.filter((em) => dbSubscribers.some((s) => s.email.toLowerCase() === em.toLowerCase()))
+        );
+      } else {
+        setSubscribersList(INITIAL_SUBSCRIBERS);
       }
-    } catch {}
+    } catch {
+      setSubscribersList(INITIAL_SUBSCRIBERS);
+    } finally {
+      setIsLoadingSubscribers(false);
+    }
   };
 
   // Fetch Stats & Pending Review Articles
@@ -2830,6 +2846,9 @@ export default function AdminDashboardContent() {
   const handleSelectTab = (tab: AdminTab) => {
     setActiveTab(tab);
     router.replace(`/admin?tab=${tab}`);
+    if (tab === 'newsletter') {
+      fetchSubscribers();
+    }
   };
 
   // Open Article for Review (Matching media_1794903234169_500827f3.jpg & media_1794912270968_75d467d6.jpg)
@@ -3294,27 +3313,103 @@ export default function AdminDashboardContent() {
     }
   };
 
+  // Toggle single subscriber selection
+  const toggleSelectSubscriber = (email: string) => {
+    const emailLower = email.toLowerCase();
+    setSelectedSubscriberEmails((prev) =>
+      prev.some((e) => e.toLowerCase() === emailLower)
+        ? prev.filter((e) => e.toLowerCase() !== emailLower)
+        : [...prev, email]
+    );
+  };
+
+  // Toggle select all visible subscribers
+  const toggleSelectAllSubscribers = () => {
+    const visibleEmails = paginatedSubscribers.map((s) => s.email);
+    const allSelected =
+      visibleEmails.length > 0 &&
+      visibleEmails.every((ve) => selectedSubscriberEmails.some((se) => se.toLowerCase() === ve.toLowerCase()));
+    if (allSelected) {
+      setSelectedSubscriberEmails((prev) =>
+        prev.filter((se) => !visibleEmails.some((ve) => ve.toLowerCase() === se.toLowerCase()))
+      );
+    } else {
+      setSelectedSubscriberEmails((prev) => {
+        const merged = [...prev];
+        visibleEmails.forEach((ve) => {
+          if (!merged.some((m) => m.toLowerCase() === ve.toLowerCase())) {
+            merged.push(ve);
+          }
+        });
+        return merged;
+      });
+    }
+  };
+
   // Remove Newsletter Subscriber
   const handleRemoveSubscriber = async (sub: SubscriberItem) => {
     try {
-      await fetch(`/api/newsletter?email=${encodeURIComponent(sub.email)}`, {
+      const res = await fetch(`/api/newsletter?email=${encodeURIComponent(sub.email)}`, {
         method: 'DELETE',
       });
-      setSubscribersList((prev) => prev.filter((item) => item.email.toLowerCase() !== sub.email.toLowerCase()));
-      setNewsletterSubsCount((prev) => Math.max(0, prev - 1));
-      showToast(`Unsubscribed ${sub.email}`);
+      if (!res.ok) throw new Error('Delete failed');
+      setSubscribersList((prev) => {
+        const next = prev.filter((item) => item.email.toLowerCase() !== sub.email.toLowerCase());
+        setNewsletterSubsCount(next.length);
+        return next;
+      });
+      setSelectedSubscriberEmails((prev) =>
+        prev.filter((em) => em.toLowerCase() !== sub.email.toLowerCase())
+      );
+      showToast(`Removed subscriber ${sub.email}`);
     } catch {
       showToast('Failed to remove subscriber.', 'error');
     }
   };
 
-  // Export Newsletter CSV
+  // Bulk Remove Selected Subscribers
+  const handleRemoveSelectedSubscribers = async () => {
+    if (selectedSubscriberEmails.length === 0) return;
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emails: selectedSubscriberEmails }),
+      });
+      if (!res.ok) throw new Error('Bulk delete failed');
+      const removedSet = new Set(selectedSubscriberEmails.map((e) => e.toLowerCase()));
+      setSubscribersList((prev) => {
+        const next = prev.filter((item) => !removedSet.has(item.email.toLowerCase()));
+        setNewsletterSubsCount(next.length);
+        return next;
+      });
+      setSelectedSubscriberEmails([]);
+      showToast(`Removed ${removedSet.size} subscriber(s).`);
+    } catch {
+      showToast('Failed to remove selected subscribers.', 'error');
+    }
+  };
+
+  // Export Newsletter CSV (matching Washington Times: exports selected rows if checked, otherwise all)
   const handleExportSubscribersCsv = () => {
-    const headers = ['Email,Status,Joined Date'];
-    const rows = subscribersList.map(
-      (s) => `"${s.email.replace(/"/g, '""')}","${s.status}","${s.joined.replace(/"/g, '""')}"`
-    );
-    const csvContent = [...headers, ...rows].join('\n');
+    const targetList =
+      selectedSubscriberEmails.length > 0
+        ? subscribersList.filter((s) =>
+            selectedSubscriberEmails.some((se) => se.toLowerCase() === s.email.toLowerCase())
+          )
+        : subscribersList;
+
+    if (targetList.length === 0) {
+      showToast('No subscribers to export.', 'error');
+      return;
+    }
+
+    const headers = ['Email,Newsletters,Subscribed,Status'];
+    const rows = targetList.map((s) => {
+      const nlText = (s.newsletters && s.newsletters.length > 0 ? s.newsletters.join(', ') : 'GENERAL');
+      return `"${s.email.replace(/"/g, '""')}","${nlText.replace(/"/g, '""')}","${s.joined.replace(/"/g, '""')}","${s.status.replace(/"/g, '""')}"`;
+    });
+    const csvContent = '\uFEFF' + [...headers, ...rows].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -3323,8 +3418,8 @@ export default function AdminDashboardContent() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast('Subscriber CSV exported.');
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Exported ${targetList.length} subscriber(s) to CSV.`);
   };
 
   // Download Database Snapshot JSON
@@ -5895,63 +5990,139 @@ export default function AdminDashboardContent() {
         )}
 
         {/* ========================================================= */}
-        {/* TAB 3: NEWSLETTER                                         */}
+        {/* TAB 3: NEWSLETTER (Washington Times Layout & Flow)        */}
         {/* ========================================================= */}
         {activeTab === 'newsletter' && (
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0">
-                  Newsletter Subscribers Desk
+                  Newsletter Subscribers
                 </h2>
                 <p className="text-xs text-slate-400 font-sans mt-0.5 my-0">
-                  Total Active Subscribers: {newsletterSubsCount}
+                  Emails collected from the Newsletter signup page.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleExportSubscribersCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export CSV</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {selectedSubscriberEmails.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveSelectedSubscribers}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-600 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>REMOVE SELECTED ({selectedSubscriberEmails.length})</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleExportSubscribersCsv}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-2xs"
+                >
+                  <Download className="w-3.5 h-3.5 text-slate-600" />
+                  <span>
+                    {selectedSubscriberEmails.length > 0
+                      ? `EXPORT CSV (${selectedSubscriberEmails.length})`
+                      : 'EXPORT CSV'}
+                  </span>
+                </button>
+                <span className="inline-flex items-center px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50/70 text-[11px] font-bold text-slate-700">
+                  Total: {subscribersList.length}
+                </span>
+              </div>
             </div>
 
-            <div className="overflow-x-auto no-scrollbar">
+            <div className="overflow-x-auto no-scrollbar rounded-xl border border-slate-200">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200/80 text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">
-                    <th className="py-3 px-3">Subscriber Email</th>
-                    <th className="py-3 px-3">Status</th>
-                    <th className="py-3 px-3">Joined Date</th>
-                    <th className="py-3 px-3 text-right">Actions</th>
+                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">
+                    <th className="py-3.5 pl-4 pr-2 w-10">
+                      <input
+                        type="checkbox"
+                        checked={
+                          paginatedSubscribers.length > 0 &&
+                          paginatedSubscribers.every((s) =>
+                            selectedSubscriberEmails.some((se) => se.toLowerCase() === s.email.toLowerCase())
+                          )
+                        }
+                        onChange={toggleSelectAllSubscribers}
+                        aria-label="Select all subscribers"
+                        className="w-4 h-4 rounded border-slate-300 text-[#c61830] focus:ring-0 cursor-pointer accent-[#c61830]"
+                      />
+                    </th>
+                    <th className="py-3.5 px-3">EMAIL</th>
+                    <th className="py-3.5 px-3">NEWSLETTERS</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap">SUBSCRIBED</th>
+                    <th className="py-3.5 pl-3 pr-4 text-right">ACTIONS</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {paginatedSubscribers.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 px-3 font-mono text-slate-800">{sub.email}</td>
-                      <td className="py-3 px-3">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          {sub.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-slate-500">{sub.joined}</td>
-                      <td className="py-3 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveSubscriber(sub)}
-                          className="text-red-500 hover:text-red-700 font-bold text-[11px] cursor-pointer"
-                        >
-                          Remove
-                        </button>
+                <tbody className="divide-y divide-slate-100 bg-white">
+                  {isLoadingSubscribers && subscribersList.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-slate-400">
+                        Loading subscribers...
                       </td>
                     </tr>
-                  ))}
-                  {subscribersList.length === 0 && (
+                  ) : (
+                    paginatedSubscribers.map((sub) => {
+                      const isChecked = selectedSubscriberEmails.some(
+                        (se) => se.toLowerCase() === sub.email.toLowerCase()
+                      );
+                      return (
+                        <tr key={sub.id} className="hover:bg-slate-50/70 transition-colors align-middle">
+                          <td className="py-3.5 pl-4 pr-2">
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleSelectSubscriber(sub.email)}
+                              aria-label={`Select ${sub.email}`}
+                              className="w-4 h-4 rounded border-slate-300 text-[#c61830] focus:ring-0 cursor-pointer accent-[#c61830]"
+                            />
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap">
+                            <div className="flex items-center gap-2.5 text-[13px] font-sans text-slate-700">
+                              <Mail className="w-4 h-4 text-slate-400 shrink-0" />
+                              <span>{sub.email}</span>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3">
+                            <div className="flex flex-wrap gap-1.5">
+                              {sub.newsletters && sub.newsletters.length > 0 ? (
+                                sub.newsletters.map((nl) => (
+                                  <span
+                                    key={nl}
+                                    className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 text-[9.5px] font-bold uppercase tracking-wide whitespace-nowrap"
+                                  >
+                                    {nl}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200 text-[9.5px] font-bold uppercase tracking-wide whitespace-nowrap">
+                                  GENERAL
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 text-slate-500 whitespace-nowrap font-sans text-[12.5px]">
+                            {sub.joined}
+                          </td>
+                          <td className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSubscriber(sub)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors cursor-pointer uppercase tracking-wider"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>REMOVE</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                  {!isLoadingSubscribers && subscribersList.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="py-10 text-center text-slate-400">
+                      <td colSpan={5} className="py-10 text-center text-slate-400">
                         No active subscribers found.
                       </td>
                     </tr>

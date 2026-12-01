@@ -1,18 +1,95 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { MAIN_CATEGORIES } from '@/data/categoriesData';
+
+let columnEnsured = false;
+
+async function ensureNewslettersColumn() {
+  if (columnEnsured) return;
+  try {
+    const cols = await query<any[]>('SHOW COLUMNS FROM subscribers LIKE ?', ['newsletters']);
+    if (!Array.isArray(cols) || cols.length === 0) {
+      await query('ALTER TABLE subscribers ADD COLUMN newsletters TEXT NULL AFTER status');
+    }
+    columnEnsured = true;
+  } catch {
+    // Proceed even if SHOW COLUMNS fails; query fallback will handle gracefully
+  }
+}
+
+function normalizeNewsletterLabel(raw: string): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  const slug = trimmed.replace(/^newsletter-/i, '').toLowerCase();
+  const matched = MAIN_CATEGORIES.find(
+    (c) =>
+      c.slug.toLowerCase() === slug ||
+      c.name.toLowerCase() === trimmed.toLowerCase() ||
+      c.aliases?.some((a) => a.toLowerCase() === slug)
+  );
+  if (matched) return matched.name.toUpperCase();
+  return trimmed
+    .replace(/^newsletter-/i, '')
+    .replace(/-/g, ' ')
+    .toUpperCase();
+}
+
+function normalizeNewslettersInput(input: unknown): string[] {
+  if (!input) return [];
+  const arr = Array.isArray(input)
+    ? input
+    : typeof input === 'string'
+    ? input.split(',')
+    : [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of arr) {
+    const label = normalizeNewsletterLabel(String(item));
+    if (label && !seen.has(label)) {
+      seen.add(label);
+      result.push(label);
+    }
+  }
+  return result;
+}
+
+function parseNewslettersField(raw: unknown): string[] {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return normalizeNewslettersInput(raw);
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) return normalizeNewslettersInput(parsed);
+    } catch {
+      // Fallback to comma-separated parsing
+    }
+    return normalizeNewslettersInput(trimmed.split(','));
+  }
+  return [];
+}
 
 export async function GET() {
   try {
+    await ensureNewslettersColumn();
     const rows = await query<any[]>(
-      'SELECT id, email, COALESCE(status, "active") as status, subscribed_at as subscribedAt FROM subscribers ORDER BY id DESC'
+      'SELECT id, email, COALESCE(status, "active") as status, newsletters, subscribed_at as subscribedAt FROM subscribers ORDER BY id DESC'
     );
+    const subscribers = (Array.isArray(rows) ? rows : []).map((r) => ({
+      id: r.id,
+      email: r.email,
+      status: r.status || 'active',
+      newsletters: parseNewslettersField(r.newsletters),
+      subscribedAt: r.subscribedAt,
+    }));
     return NextResponse.json({
       success: true,
-      subscribers: Array.isArray(rows) ? rows : [],
+      subscribers,
     });
   } catch {
     return NextResponse.json({
-      success: true,
+      success: false,
       subscribers: [],
     });
   }
@@ -20,8 +97,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    await ensureNewslettersColumn();
     const body = await request.json();
-    const { email } = body;
+    const { email, newsletters } = body;
 
     if (!email || !email.includes('@')) {
       return NextResponse.json({
@@ -30,16 +108,23 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
+    const normalizedList = normalizeNewslettersInput(newsletters);
+    const newslettersJson = normalizedList.length > 0 ? JSON.stringify(normalizedList) : null;
+
     await query(
-      `INSERT INTO subscribers (email, status)
-       VALUES (?, 'active')
-       ON DUPLICATE KEY UPDATE status = 'active'`,
-      [email.trim().toLowerCase()]
+      `INSERT INTO subscribers (email, status, newsletters)
+       VALUES (?, 'active', ?)
+       ON DUPLICATE KEY UPDATE
+         status = 'active',
+         newsletters = COALESCE(VALUES(newsletters), newsletters),
+         subscribed_at = CURRENT_TIMESTAMP`,
+      [email.trim().toLowerCase(), newslettersJson]
     );
 
     return NextResponse.json({
       success: true,
       message: 'Subscribed successfully! Saved to MySQL database.',
+      newsletters: normalizedList,
     });
   } catch (error: any) {
     return NextResponse.json({
@@ -54,12 +139,32 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const email = searchParams.get('email');
 
-    if (!email) {
+    let emailsToDelete: string[] = [];
+    if (email) {
+      emailsToDelete.push(email.trim().toLowerCase());
+    } else {
+      try {
+        const body = await request.json();
+        if (Array.isArray(body?.emails)) {
+          emailsToDelete = body.emails
+            .map((e: unknown) => String(e || '').trim().toLowerCase())
+            .filter(Boolean);
+        }
+      } catch {
+        // Ignore empty body
+      }
+    }
+
+    if (emailsToDelete.length === 0) {
       return NextResponse.json({ success: false, error: 'Email is required' }, { status: 400 });
     }
 
     try {
-      await query('DELETE FROM subscribers WHERE LOWER(email) = ?', [email.trim().toLowerCase()]);
+      const placeholders = emailsToDelete.map(() => '?').join(', ');
+      await query(
+        `DELETE FROM subscribers WHERE LOWER(email) IN (${placeholders})`,
+        emailsToDelete
+      );
     } catch {}
 
     return NextResponse.json({

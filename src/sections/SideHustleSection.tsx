@@ -147,10 +147,13 @@ export const SideHustleSection: React.FC = () => {
                 const emailVal = emailInput?.value;
                 if (emailVal) {
                   try {
+                    const selectedTitles = newsletterOptions
+                      .filter((opt) => checkedItems[opt.id])
+                      .map((opt) => opt.title);
                     await fetch('/api/newsletter', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ email: emailVal }),
+                      body: JSON.stringify({ email: emailVal, newsletters: selectedTitles }),
                     });
                   } catch (err) {
                     console.warn('Failed to save to database:', err);
