@@ -115,8 +115,8 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
       {/* Header with Title, Subtitle and See All */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-3.5 sm:mb-4.5 gap-3">
         <div>
-          <h2 className="text-[19px] sm:text-2xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-            <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
+          <h2 className="text-[19px] md:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
+            <span className="inline-block w-[15px] h-[15px] md:w-[22px] md:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 md:mr-2.5 shrink-0 self-center" aria-hidden="true" />
             <Link href="/topic/technology-super-intelligence" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
               Technology &amp; Super Intelligence
             </Link>

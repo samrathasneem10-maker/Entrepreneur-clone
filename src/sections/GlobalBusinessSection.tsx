@@ -120,8 +120,8 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
     <section className="bg-white pt-3 sm:pt-4 pb-3 sm:pb-4 w-full">
       {/* Section Header */}
       <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-        <h2 className="text-[19px] sm:text-2xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-          <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
+        <h2 className="text-[19px] md:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
+          <span className="inline-block w-[15px] h-[15px] md:w-[22px] md:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 md:mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/global-business" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
             Global Business
           </Link>
@@ -167,7 +167,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
               {/* Text Overlay: 100% Real Selectable Vector Typography */}
               <div className="relative z-10 p-5 sm:p-7 flex flex-col justify-end">
                 {/* Category Badge */}
-                <span className="inline-block bg-transparent border-[1.5px] border-[#c61830] rounded-none text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 mb-2.5 w-fit font-sans">
+                <span className="inline-block bg-transparent border-[1.5px] border-[#c61830] rounded-none md:bg-[#c61830] md:border-0 md:rounded-xs text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 mb-2.5 w-fit font-sans">
                   {featured.category}
                 </span>
 

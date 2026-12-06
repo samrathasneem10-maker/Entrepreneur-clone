@@ -139,8 +139,8 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
         {/* Top line with category heading matching Reference Images */}
         <div className="border-t border-slate-200 pt-2.5 sm:pt-3 pb-2 mb-5">
           <div className="flex items-center justify-between">
-            <h2 className="my-0 text-[#020618] font-bold text-[19px] sm:text-2xl font-serif leading-none tracking-tight flex items-center">
-              <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
+            <h2 className="my-0 text-[#020618] font-bold text-[19px] md:text-3xl font-serif leading-none tracking-tight flex items-center">
+              <span className="inline-block w-[15px] h-[15px] md:w-[22px] md:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 md:mr-2.5 shrink-0 self-center" aria-hidden="true" />
               <Link
                 href="/topic/startups-entrepreneurship"
                 className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[4px] transition-all"

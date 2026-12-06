@@ -64,7 +64,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
     <section className="bg-white pt-4 pb-8 w-full">
       <div className="w-full">
         {/* 4 Dedicated Slots Grid: Exact Reference Image 2 Layout */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-9 sm:gap-7 lg:gap-8 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-9 md:gap-5 lg:gap-6 items-stretch">
           {gridArticles.slice(0, 4).map((article, idx) => {
             const articleUrl = getArticleUrl(article);
             const authorSlug = (article.author?.name || 'author')
@@ -92,7 +92,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                             target.src = '/images/home-hero/grid-card-1.png';
                           }
                         }}
-                        className="w-full h-full object-cover scale-[1.03] group-hover:scale-105 transition-transform duration-300 rounded-none"
+                        className="w-full h-full object-cover scale-[1.03] md:scale-100 group-hover:scale-103 transition-transform duration-300 rounded-none"
                       />
                     </Link>
                   </figure>

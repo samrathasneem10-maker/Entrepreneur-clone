@@ -210,8 +210,8 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-0">
             {/* Header: Latest + See All [->] */}
             <div className="flex items-center justify-between pb-1.5 mb-1.5 flex-shrink-0">
-              <h2 className="font-serif font-black text-[19px] sm:text-[23px] lg:text-[25px] text-[#020618] leading-none my-0 flex items-center">
-                <span className="inline-block w-[15px] h-[15px] sm:w-[20px] sm:h-[20px] lg:w-[22px] lg:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
+              <h2 className="font-serif font-black text-[19px] md:text-[28px] lg:text-[30px] xl:text-[32px] text-[#020618] leading-none my-0 flex items-center">
+                <span className="inline-block w-[15px] h-[15px] md:w-[26px] md:h-[26px] lg:w-[28px] lg:h-[28px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 md:mr-3 shrink-0 self-center" aria-hidden="true" />
                 <Link href="/latest" className="no-underline hover:no-underline active:no-underline focus:no-underline">
                   Latest
                 </Link>
@@ -234,7 +234,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               {latestArticles.slice(0, 5).map((art, idx) => (
                 <article
                   key={`${art.id || art.slug || 'art'}-${idx}`}
-                  className="py-3 first:pt-1.5 last:pb-1.5 flex items-center justify-between gap-3 xl:gap-4 group"
+                  className="py-3 first:pt-1.5 last:pb-1.5 md:py-1.5 md:first:pt-0.5 md:last:pb-0 lg:py-1 xl:py-1.5 2xl:py-2.5 flex items-center justify-between gap-3 xl:gap-4 group"
                 >
                   <div className="flex-1 min-w-0 pr-1">
                     <span className="text-[9.5px] sm:text-[10px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">

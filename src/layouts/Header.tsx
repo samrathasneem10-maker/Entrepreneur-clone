@@ -368,9 +368,9 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
           </div>
         </div>
 
-        {/* Red Growth Tool Newsletter Bar: Visible on homepage top section, hidden when scrolling */}
+        {/* Red Growth Tool Newsletter Bar: Visible on homepage top section (md+), hidden on mobile and when scrolling */}
         {!isScrolled && pathname === '/' && (
-          <div className="w-full bg-[#c61830] text-white py-2 select-none shadow-2xs transition-all duration-200">
+          <div className="hidden md:block w-full bg-[#c61830] text-white py-2 select-none shadow-2xs transition-all duration-200">
             <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center">
               <Link
                 href="/newsletters"
