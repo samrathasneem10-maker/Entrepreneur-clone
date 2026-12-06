@@ -61,7 +61,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
   }, []);
 
   return (
-    <section className="bg-white pt-4 pb-8 w-full border-b border-slate-200/80 mb-8">
+    <section className="bg-white pt-4 pb-8 w-full">
       <div className="w-full">
         {/* 4 Dedicated Slots Grid: Exact Reference Image 2 Layout */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-9 sm:gap-7 lg:gap-8 items-stretch">
