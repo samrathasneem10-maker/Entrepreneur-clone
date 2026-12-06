@@ -167,7 +167,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
               {/* Text Overlay: 100% Real Selectable Vector Typography */}
               <div className="relative z-10 p-5 sm:p-7 flex flex-col justify-end">
                 {/* Category Badge */}
-                <span className="inline-block bg-transparent border-[1.5px] border-[#c61830] rounded-none md:bg-[#c61830] md:border-0 md:rounded-xs text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 mb-2.5 w-fit font-sans">
+                <span className="inline-block bg-transparent border-[1.5px] border-[#c61830] rounded-none text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 mb-2.5 w-fit font-sans">
                   {featured.category}
                 </span>
 
