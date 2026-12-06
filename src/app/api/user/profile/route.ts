@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
 import { query } from '@/lib/db';
+import { BLOCKED_ACCOUNT_MESSAGE, ensureWriterQuotaColumns, normalizeAccountStatus } from '@/lib/writerQuota';
 
 export async function GET(request: Request) {
   try {
@@ -153,9 +154,10 @@ export async function PUT(request: Request) {
       );
     }
 
+    await ensureWriterQuotaColumns();
     // Verify user exists in MySQL
     const users = await query<any[]>(
-      'SELECT id, name, email, password_hash, role, avatar, bio, writer_name, linkedin_url FROM users WHERE LOWER(email) = ? LIMIT 1',
+      'SELECT id, name, email, password_hash, role, account_status, avatar, bio, writer_name, linkedin_url FROM users WHERE LOWER(email) = ? LIMIT 1',
       [emailToFind]
     );
 
@@ -167,6 +169,14 @@ export async function PUT(request: Request) {
     }
 
     const user = users[0];
+    const cookieStore = await cookies();
+    const cookieRole = String(cookieStore.get('user_role')?.value || '').toLowerCase().trim();
+    if (cookieRole !== 'admin' && normalizeAccountStatus(user.account_status) === 'blocked') {
+      return NextResponse.json(
+        { success: false, blocked: true, error: BLOCKED_ACCOUNT_MESSAGE },
+        { status: 403 }
+      );
+    }
 
     // Handle password change if requested
     if (newPassword) {

@@ -178,8 +178,8 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
     <section className="bg-white pt-5 sm:pt-6 pb-5 sm:pb-6 w-full">
       {/* Section Header */}
       <div className="flex items-center justify-between mb-3.5 sm:mb-4.5">
-        <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-        <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+        <h2 className="text-[19px] sm:text-2xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
+        <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/energy-commodities" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
             Energy &amp; Commodities
           </Link>
@@ -213,7 +213,7 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
           <article className="group flex flex-col justify-between h-full">
             <Link href={leadUrl} className="flex flex-col justify-between h-full no-underline text-inherit cursor-pointer">
               <div className="flex flex-col">
-                <figure className="relative w-full aspect-[16/10] overflow-hidden rounded-xs mb-3.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/10] overflow-hidden rounded-xs mb-3.5 border-0 bg-transparent flex-shrink-0">
                   <img
                     src={lead.imageUrl}
                     alt={lead.title}
@@ -268,9 +268,9 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
             const itemUrl = getArticleUrl(item);
             return (
               <article key={item.id} className="group flex-1 flex flex-col justify-between">
-                <Link href={itemUrl} className="flex flex-row gap-3.5 sm:gap-4 items-stretch h-full no-underline text-inherit cursor-pointer">
+                <Link href={itemUrl} className="flex flex-row-reverse gap-3.5 sm:gap-4 items-stretch h-full no-underline text-inherit cursor-pointer">
                   {/* Large Proportional Image */}
-                  <figure className="relative w-[48%] sm:w-[50%] aspect-[16/10.5] rounded-xs overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                  <figure className="relative w-[48%] sm:w-[50%] aspect-[16/10.5] rounded-xs overflow-hidden flex-shrink-0 border-0 bg-transparent">
                     <img
                       src={item.imageUrl}
                       alt={item.title}
@@ -337,7 +337,7 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
               <article key={item.id} className="group flex-1 flex items-stretch">
                 <Link href={itemUrl} className="flex items-center gap-3 sm:gap-3.5 w-full no-underline text-inherit cursor-pointer">
                   {/* Scaled Thumbnail matching Reference Image 3 */}
-                  <figure className="relative w-[34%] sm:w-[36%] max-w-[125px] aspect-[16/10] flex-shrink-0 overflow-hidden rounded-xs bg-slate-100 border border-slate-200/90">
+                  <figure className="relative w-[34%] sm:w-[36%] max-w-[125px] aspect-[16/10] flex-shrink-0 overflow-hidden rounded-xs bg-transparent border-0">
                     <img
                       src={item.imageUrl}
                       alt={item.title}

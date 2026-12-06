@@ -3,8 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { X, Search, User, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
-import { useAuth } from '@/components/auth/AuthContext';
+import { X, Search, ChevronDown, ChevronRight } from 'lucide-react';
 import { MAIN_CATEGORIES } from '@/data/categoriesData';
 
 interface NavDrawerProps {
@@ -14,7 +13,6 @@ interface NavDrawerProps {
 }
 
 export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
-  const { user, openLogin, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Record<number, boolean>>({});
   const [filterQuery, setFilterQuery] = useState('');
@@ -169,58 +167,6 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
             })}
           </nav>
         </div>
-
-        {/* Drawer Footer: User Profile / Auth Status */}
-        {mounted && user ? (
-          <div className="p-3.5 sm:p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-            <Link
-              href={user.role === 'writer' ? '/dashboard/writer' : '/dashboard'}
-              onClick={onClose}
-              className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-slate-800 hover:text-[#c61830] transition-colors"
-            >
-              {user.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt={user.name || user.writerName || 'User'}
-                  className="w-7 h-7 rounded-full object-cover border border-slate-300"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLElement).style.display = 'none';
-                  }}
-                />
-              ) : (
-                <div className="w-7 h-7 rounded-full bg-[#c61830] text-white flex items-center justify-center text-[11px] font-extrabold uppercase">
-                  {(user.name || user.writerName || 'U').charAt(0)}
-                </div>
-              )}
-              <span className="truncate max-w-[170px]">{user.name || user.writerName}</span>
-            </Link>
-            <button
-              onClick={() => {
-                logout();
-                onClose();
-              }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors cursor-pointer px-2 py-1 rounded hover:bg-slate-200/50"
-              title="Sign Out"
-              aria-label="Sign Out"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        ) : (
-          <div className="p-3.5 sm:p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-            <button
-              onClick={() => {
-                onClose();
-                openLogin();
-              }}
-              className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#c61830] hover:underline cursor-pointer"
-            >
-              <User className="w-4 h-4" />
-              <span>Sign In to United States Today</span>
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

@@ -23,9 +23,10 @@ import {
 import { Header } from '@/layouts/Header';
 import { Footer } from '@/layouts/Footer';
 import { ArticleCard } from '@/components/ArticleCard';
+import { AdSlotDisplay } from '@/components/common/AdSlotDisplay';
 import { useAuth } from '@/components/auth/AuthContext';
 import { getArticleById, getArticleSlug, slugifyTitle, ALL_ARTICLES, LATEST_ARTICLES } from '@/data/newsData';
-import { formatPublicationDate } from '@/lib/dateUtils';
+import { formatPublicationDate, formatPublicationDateOnly, WEBSITE_TIMEZONE } from '@/lib/dateUtils';
 import { resolveArticleAuthor } from '@/lib/authorUtils';
 
 const LATEST_SIDEBAR_ARTICLES = [
@@ -209,12 +210,28 @@ export default function ArticleDetailPage() {
       bio: authorInfo.bio,
       linkedinUrl: authorInfo.linkedinUrl,
     },
-    editor: isBossArticle ? 'KARA MCINTYRE' : is53SideHustle ? 'AMANDA BREEN' : (rawArticle.editor || 'AMANDA BREEN'),
+    editor: isBossArticle ? 'KARA MCINTYRE' : is53SideHustle ? 'AMANDA BREEN' : (activeBase?.editor || rawArticle?.editor || 'AMANDA BREEN'),
     date: isBossArticle
       ? 'OCT 14, 2026'
       : is53SideHustle
       ? 'JAN 26, 2026'
-      : (activeBase?.date || (activeBase?.publishedAt ? formatPublicationDate(activeBase.publishedAt) : (rawArticle?.date || 'JAN 26, 2026'))),
+      : (() => {
+          const rawDt = activeBase?.publishedAt || activeBase?.createdAt || activeBase?.date || rawArticle?.date;
+          if (!rawDt) return 'JAN 26, 2026';
+          const parsed = new Date(rawDt);
+          if (!Number.isNaN(parsed.getTime())) {
+            return new Intl.DateTimeFormat('en-US', {
+              timeZone: WEBSITE_TIMEZONE,
+              month: 'short',
+              day: '2-digit',
+              year: 'numeric',
+            })
+              .format(parsed)
+              .toUpperCase();
+          }
+          const formatted = formatPublicationDateOnly(rawDt);
+          return formatted ? formatted.toUpperCase() : String(rawDt).toUpperCase();
+        })(),
     content: activeBase?.content || (rawArticle as any)?.content || '',
     subtitle: activeBase?.subtitle || activeBase?.excerpt || rawArticle?.excerpt || '',
     imageUrl: (() => {
@@ -651,30 +668,42 @@ export default function ArticleDetailPage() {
       {/* 1. Header with Sticky Reading Progress Bar */}
       {!isPreview && <Header showProgressBar={true} />}
 
-      {/* Main Article Container trimmed to match homepage layout */}
-      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-12">
-        
-        {/* Top Breadcrumb Bar matching Entrepreneur.com (House Icon / CATEGORY) */}
-        <div className="w-full mb-6">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
+      {/* Top Breadcrumb Bar (House Icon / CATEGORY) */}
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-3.5 pb-3">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
+          <Link
+            href="/"
+            className="inline-flex items-center text-slate-800 hover:text-[#c61830] transition-colors"
+            aria-label="Home"
+          >
+            <Home className="w-4 h-4 fill-slate-900 text-slate-900 hover:fill-[#c61830] hover:text-[#c61830] transition-colors" />
+          </Link>
+          <span className="text-slate-400 font-normal select-none">/</span>
+          <Link
+            href={`/topic/${slugifyTitle(article.category || 'building-a-business')}`}
+            className="text-slate-800 hover:text-[#c61830] transition-colors"
+          >
+            {article.category || 'BUILDING A BUSINESS'}
+          </Link>
+        </div>
+      </div>
+
+      {/* Full-Width Red Growth Tool Newsletter Bar right after Home Icon / Category */}
+      {!isPreview && (
+        <div className="w-full bg-[#c61830] text-white py-2 select-none shadow-2xs">
+          <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center">
             <Link
-              href="/"
-              className="inline-flex items-center text-slate-800 hover:text-[#c61830] transition-colors"
-              aria-label="Home"
+              href="/newsletters"
+              className="inline-block text-xs sm:text-[13px] font-sans font-bold text-white hover:text-white/90 underline decoration-white/60 hover:decoration-white underline-offset-2 transition-all tracking-wide"
             >
-              <Home className="w-4 h-4 fill-slate-900 text-slate-900 hover:fill-[#c61830] hover:text-[#c61830] transition-colors" />
-            </Link>
-            <span className="text-slate-400 font-normal select-none">/</span>
-            <Link
-              href={`/topic/${slugifyTitle(article.category || 'building-a-business')}`}
-              className="text-slate-800 hover:text-[#c61830] transition-colors"
-            >
-              {article.category || 'BUILDING A BUSINESS'}
+              Turn Your Inbox Into a Growth Tool
             </Link>
           </div>
-          {/* Subtle horizontal separator line */}
-          <div className="border-b border-slate-200 mt-3" />
         </div>
+      )}
+
+      {/* Main Article Container trimmed to match homepage layout */}
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-12">
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
@@ -696,8 +725,8 @@ export default function ArticleDetailPage() {
             {/* Horizontal Line ABOVE Byline matching Image 1 */}
             <div className="border-t border-slate-200 mt-4 mb-3" />
 
-            {/* Part 1: Author Byline & Bookmark right next to date */}
-            <div className="flex items-center gap-2.5 text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-slate-800 py-0.5">
+            {/* Part 1: BY AUTHOR | EDITED BY EDITOR | DATE & Bookmark */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-slate-800 py-0.5">
               <span className="text-slate-600 font-bold">BY</span>
               <Link
                 href={`/author/${(article.author?.name || 'sherin-shibu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
@@ -718,6 +747,15 @@ export default function ArticleDetailPage() {
               >
                 in
               </a>
+              {article.editor && (
+                <>
+                  <span className="text-slate-300 font-normal">|</span>
+                  <span className="text-slate-600 font-bold">EDITED BY</span>
+                  <span className="text-[#c61830] font-bold">
+                    {article.editor}
+                  </span>
+                </>
+              )}
               <span className="text-slate-300 font-normal">|</span>
               <span className="text-slate-500 font-normal">
                 {article.date || 'JAN 26, 2026'}
@@ -1222,14 +1260,12 @@ export default function ArticleDetailPage() {
                 <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
                   ADVERTISEMENT
                 </p>
-                <div className="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none">
-                  <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans tracking-wide">
-                    300 × 400 Banner
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                    Your Advertisement Here
-                  </span>
-                </div>
+                <AdSlotDisplay
+                  slotKey="article_slot_1"
+                  fallbackSize="760 × 144 Banner"
+                  className="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+                  placeholderClassName="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none"
+                />
               </div>
 
               {/* 2. Join the Conversation Section matching Image 1 & Image 2 */}
@@ -1371,14 +1407,12 @@ export default function ArticleDetailPage() {
               <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
                 ADVERTISEMENT
               </p>
-              <div className="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none">
-                <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans tracking-wide">
-                  300 × 400 Banner
-                </span>
-                <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                  Your Advertisement Here
-                </span>
-              </div>
+              <AdSlotDisplay
+                slotKey="article_slot_2"
+                fallbackSize="340 × 192 Banner"
+                className="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+                placeholderClassName="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none"
+              />
             </div>
 
             {/* Horizontal Line before Latest Article matching Image 1 */}

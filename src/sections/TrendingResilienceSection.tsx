@@ -122,7 +122,7 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
             >
               <div className="flex flex-col justify-between h-full">
                 {/* Large Featured Image: calibrated height to cleanly align with 5 right items */}
-                <figure className="relative w-full aspect-[16/11.5] max-h-[415px] sm:max-h-[440px] lg:max-h-[450px] overflow-hidden rounded-none mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                <figure className="relative w-full aspect-[16/11.5] max-h-[415px] sm:max-h-[440px] lg:max-h-[450px] overflow-hidden rounded-none mb-3 border-0 bg-transparent flex-shrink-0">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
@@ -167,8 +167,8 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
         <div className="flex flex-col justify-between h-full">
           {/* Trending News Heading aligned with top of left image */}
           <div className="pb-2 mb-1 flex-shrink-0">
-            <h3 className="text-2xl sm:text-[26px] font-serif font-bold text-slate-900 tracking-tight my-0 flex items-center">
-              <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+            <h3 className="text-[19px] sm:text-[22px] font-serif font-bold text-slate-900 tracking-tight my-0 flex items-center">
+              <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
               Trending News
             </h3>
           </div>
@@ -190,7 +190,7 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
                     </span>
 
                     {/* Balanced Thumbnail matching Image 3 */}
-                    <figure className="relative w-32 sm:w-36 md:w-40 lg:w-40 xl:w-44 aspect-[16/9] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                    <figure className="relative w-32 sm:w-36 md:w-40 lg:w-40 xl:w-44 aspect-[16/9] rounded-none overflow-hidden flex-shrink-0 border-0 bg-transparent">
                       <img
                         src={item.imageUrl}
                         alt={item.title}

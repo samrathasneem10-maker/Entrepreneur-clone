@@ -87,8 +87,8 @@ export const RetailEcommerceSection: React.FC<RetailSectionProps> = ({ initialAr
     <section className="bg-white pt-5 sm:pt-6 pb-5 sm:pb-6 w-full">
       {/* Section Header */}
       <div className="flex items-center justify-between mb-3.5 sm:mb-4.5">
-        <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-          <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+        <h2 className="text-[19px] sm:text-2xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
+          <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/retail-ecommerce" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
             Retail &amp; E-commerce
           </Link>
@@ -127,7 +127,7 @@ export const RetailEcommerceSection: React.FC<RetailSectionProps> = ({ initialAr
               >
                 {/* Image: clean with NO vertical divider between images */}
                 <figure
-                  className="relative w-full aspect-video overflow-hidden rounded-xs mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0"
+                  className="relative w-full aspect-video overflow-hidden rounded-xs mb-3 border-0 bg-transparent flex-shrink-0"
                   style={{ aspectRatio: '16 / 9' }}
                 >
                   <img

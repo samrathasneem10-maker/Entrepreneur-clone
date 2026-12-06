@@ -174,31 +174,41 @@ export async function getHomepageArticlesFromDb(): Promise<HomepageData> {
     console.warn('Failed to query homepage articles from MySQL:', err);
   }
 
-  const allArticles: Article[] = dbRows.map(rowToArticle);
+  // Deduplicate DB rows caused by multi-match author/user joins while preserving order
+  const uniqueDbRows: any[] = [];
+  const seenDbKeys = new Set<string>();
+  for (const r of dbRows) {
+    const k = String(r.id || r.slug || '');
+    if (k && seenDbKeys.has(k)) continue;
+    if (k) seenDbKeys.add(k);
+    uniqueDbRows.push(r);
+  }
+
+  const allArticles: Article[] = uniqueDbRows.map(rowToArticle);
 
   // Group by placement
   const latestPlacement = allArticles.filter((a, idx) => {
-    const raw = dbRows[idx];
+    const raw = uniqueDbRows[idx];
     return raw && (raw.placement || '').toLowerCase() === 'latest_news';
   });
 
   const heroSlidesPlacement = allArticles.filter((a, idx) => {
-    const raw = dbRows[idx];
+    const raw = uniqueDbRows[idx];
     return raw && (raw.placement || '').toLowerCase() === 'hero_section';
   });
 
   const heroSub2Placement = allArticles.filter((a, idx) => {
-    const raw = dbRows[idx];
+    const raw = uniqueDbRows[idx];
     return raw && (raw.placement || '').toLowerCase() === 'hero_section_2';
   });
 
   const trendingPlacement = allArticles.filter((a, idx) => {
-    const raw = dbRows[idx];
+    const raw = uniqueDbRows[idx];
     return raw && (raw.placement || '').toLowerCase() === 'trending_news';
   });
 
   const nonePlacementArticles = allArticles.filter((a, idx) => {
-    const raw = dbRows[idx];
+    const raw = uniqueDbRows[idx];
     const p = (raw?.placement || 'none').toLowerCase().trim();
     return !p || p === 'none' || p === '';
   });

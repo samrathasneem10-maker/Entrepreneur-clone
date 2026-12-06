@@ -80,7 +80,7 @@ export default function ProfileSettingsModal({
     setLinkedinUrl(currentLinkedin);
 
     // Fetch latest profile from database to ensure fresh state
-    fetch(`/api/user/profile?email=${encodeURIComponent(targetEmail)}`)
+    fetch(`/api/user/profile?email=${encodeURIComponent(targetEmail)}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (data?.success && data?.profile) {
@@ -95,7 +95,7 @@ export default function ProfileSettingsModal({
         }
       })
       .catch(() => {});
-  }, [isOpen, user, initialEmail, initialRole]);
+  }, [isOpen, initialEmail, initialRole]);
 
   if (!isOpen) return null;
 
@@ -106,6 +106,7 @@ export default function ProfileSettingsModal({
 
     setIsUploadingPhoto(true);
     setErrorMessage(null);
+    setSuccessMessage(null);
 
     try {
       let fileToUpload: File = file;
@@ -119,7 +120,9 @@ export default function ProfileSettingsModal({
           ia[i] = byteString.charCodeAt(i);
         }
         const webpBlob = new Blob([ab], { type: mimeString });
-        fileToUpload = new File([webpBlob], webpFileName, { type: 'image/webp' });
+        if (webpBlob.size > 0) {
+          fileToUpload = new File([webpBlob], webpFileName, { type: 'image/webp' });
+        }
       } catch (_) {}
 
       const formData = new FormData();
@@ -131,25 +134,39 @@ export default function ProfileSettingsModal({
       });
 
       const data = await res.json();
-      if (data?.success && data?.url) {
+      if (res.ok && data?.success && data?.url) {
         const newAvatarUrl = data.url;
-        setAvatar(newAvatarUrl);
+        const targetEmail = (email || user?.email || initialEmail || '').trim();
+        if (!targetEmail) {
+          setErrorMessage('Could not determine account email to save photo.');
+          return;
+        }
 
-        // Update local session immediately
-        updateUser({ avatar: newAvatarUrl });
-
-        // Save avatar to database immediately
-        await fetch('/api/user/profile', {
+        // Save avatar to database BEFORE updating React state/context
+        const saveRes = await fetch('/api/user/profile', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            currentEmail: user?.email || email || 'writter@gmail.com',
+            currentEmail: targetEmail,
             avatar: newAvatarUrl,
           }),
         });
+        const saveData = await saveRes.json();
+        if (!saveRes.ok || !saveData?.success) {
+          setErrorMessage(saveData?.error || 'Photo uploaded, but failed to save to profile.');
+          return;
+        }
+
+        const savedAvatar = saveData?.profile?.avatar || newAvatarUrl;
+        setAvatar(savedAvatar);
+        updateUser({ avatar: savedAvatar });
+
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('entrepreneur_user_updated', { detail: { avatar: savedAvatar } }));
+        }
 
         if (onProfileUpdated) {
-          onProfileUpdated({ avatar: newAvatarUrl });
+          onProfileUpdated({ avatar: savedAvatar });
         }
         setSuccessMessage('Profile photo updated successfully.');
         setTimeout(() => setSuccessMessage(null), 3000);
@@ -199,7 +216,7 @@ export default function ProfileSettingsModal({
     }
 
     setIsSaving(true);
-    const currentEmail = user?.email || email || 'mishalzuhrie@gmail.com';
+    const currentEmail = trimmedEmail || user?.email || initialEmail || 'mishalzuhrie@gmail.com';
 
     try {
       const res = await fetch('/api/user/profile', {
@@ -315,7 +332,11 @@ export default function ProfileSettingsModal({
                 src={avatar || '/images/user-avatar-butterfly.png'}
                 alt={fullName || 'Profile'}
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/images/user-avatar-butterfly.png';
+                  const img = e.currentTarget;
+                  if (!img.dataset.fallback) {
+                    img.dataset.fallback = 'true';
+                    img.src = '/images/user-avatar-butterfly.png';
+                  }
                 }}
                 className="w-full h-full object-cover"
               />

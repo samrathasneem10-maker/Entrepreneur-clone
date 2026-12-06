@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { AdDimensionBox } from '@/components/common/AdDimensionBox';
 
 export const TransformAISection: React.FC = () => {
   const cards = [
@@ -140,17 +141,13 @@ export const TransformAISection: React.FC = () => {
           <span className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 block mb-2">
             ADVERTISEMENT
           </span>
-          <div
+          <AdDimensionBox
+            fallbackSize="1346 × 520 Banner"
             style={{ aspectRatio: '1346 / 520' }}
             className="w-full bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs"
-          >
-            <span className="text-sm sm:text-base md:text-lg font-semibold text-slate-600 font-sans">
-              1346 × 520 Banner
-            </span>
-            <span className="text-xs sm:text-sm text-slate-400 font-sans mt-0.5 sm:mt-1">
-              Your Advertisement Here
-            </span>
-          </div>
+            textClassName="text-sm sm:text-base md:text-lg font-semibold text-slate-600 font-sans"
+            subtextClassName="text-xs sm:text-sm text-slate-400 font-sans mt-0.5 sm:mt-1"
+          />
         </div>
 
       </div>

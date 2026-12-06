@@ -12,13 +12,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'No file uploaded.' }, { status: 400 });
     }
 
+    const preserveFormat =
+      String(data.get('preserveFormat') || '').toLowerCase() === 'true';
+
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Generate safe unique filename in webp format
+    // Generate safe unique filename, preserving original image format when requested (e.g. ad banners)
     const timestamp = Date.now();
     const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const filename = `upload_${timestamp}_${cleanName}.webp`;
+    const rawExt = path.extname(file.name || '').toLowerCase();
+    const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'];
+    const ext = preserveFormat && allowedExts.includes(rawExt) ? rawExt : '.webp';
+    const filename = `upload_${timestamp}_${cleanName}${ext}`;
     
     // Save to frontend public uploads
     const frontendUploadDir = path.join(process.cwd(), 'public', 'uploads');

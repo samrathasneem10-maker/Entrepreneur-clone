@@ -18,15 +18,18 @@ import { RetailEcommerceSection } from '@/sections/RetailEcommerceSection';
 import { ResearchInsightsSection } from '@/sections/ResearchInsightsSection';
 import { MarketingBrandingSection } from '@/sections/MarketingBrandingSection';
 import { getHomepageArticlesFromDb } from '@/lib/homepageServer';
+import { getAllAdSlotsFromDb } from '@/lib/adSlots';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function Home() {
-  const [data] = await Promise.all([
+  const [data, adSlots] = await Promise.all([
     getHomepageArticlesFromDb(),
+    getAllAdSlotsFromDb(),
     new Promise((resolve) => setTimeout(resolve, 2000)),
   ]);
+  const adSlotMap = new Map(adSlots.map((s) => [s.slotKey, s]));
 
   return (
     <div className="min-h-screen flex flex-col bg-white font-sans antialiased text-slate-900">
@@ -56,7 +59,7 @@ export default async function Home() {
         <EconomyPublicPolicySection initialArticles={data.economyArticles} />
 
         {/* 5. Centered Advertisement Banner 1 */}
-        <AdvertisementSection />
+        <AdvertisementSection slotKey="home_slot_1" initialSlot={adSlotMap.get('home_slot_1') || null} />
 
         {/* 6. Global Business Section */}
         <GlobalBusinessSection
@@ -73,7 +76,7 @@ export default async function Home() {
         />
 
         {/* 8. Centered Advertisement Banner 2 */}
-        <AdvertisementSection />
+        <AdvertisementSection slotKey="home_slot_2" initialSlot={adSlotMap.get('home_slot_2') || null} />
 
         {/* 9. Global Resilience & Trending News 01-05 */}
         <TrendingResilienceSection
@@ -85,7 +88,7 @@ export default async function Home() {
         <LuxuryLifestyleSection initialArticles={data.luxuryArticles} />
 
         {/* 11. Centered Advertisement Banner 3 */}
-        <AdvertisementSection />
+        <AdvertisementSection slotKey="home_slot_3" initialSlot={adSlotMap.get('home_slot_3') || null} />
 
         {/* 12. Interviews & Opinions Section */}
         <InterviewsOpinionsSection initialArticles={data.interviewsArticles} />
@@ -104,7 +107,7 @@ export default async function Home() {
         <BusinessLegalAffairsSection initialArticles={data.businessLegalArticles} />
 
         {/* 16. Centered Advertisement Banner 4 */}
-        <AdvertisementSection />
+        <AdvertisementSection slotKey="home_slot_4" initialSlot={adSlotMap.get('home_slot_4') || null} />
 
         {/* 17. Retail & E-commerce Section */}
         <RetailEcommerceSection initialArticles={data.retailArticles} />

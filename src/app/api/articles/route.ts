@@ -1,9 +1,154 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { query } from '@/lib/db';
 import { ALL_ARTICLES } from '@/data/newsData';
 import { formatPublicationDate } from '@/lib/dateUtils';
 import { resolveArticleAuthor } from '@/lib/authorUtils';
+import {
+  BLOCKED_ACCOUNT_MESSAGE,
+  ensureWriterQuotaColumns,
+  evaluateAndSyncWriterQuota,
+  normalizeAccountStatus,
+  normalizeUserRole,
+} from '@/lib/writerQuota';
+import {
+  ensureNewsletterAutomationTables,
+  parseTargetedEmails,
+  sendNewsletterForPublishedArticle,
+} from '@/lib/newsletterAutomation';
+import {
+  handleContributorArticleSubmitted,
+  runContributorWeeklySchedulerTick,
+} from '@/lib/contributorAutomation';
+
+async function checkWriterHoldAndResolveAuthor(body: any, targetStatus: string): Promise<{
+  blocked: boolean;
+  error?: string;
+  authorId?: number | null;
+  submittedByUserId?: number | null;
+}> {
+  try {
+    await ensureWriterQuotaColumns();
+    const cookieStore = await cookies();
+    const cookieEmail = cookieStore.get('user_email')?.value;
+    const cookieRole = String(cookieStore.get('user_role')?.value || '').toLowerCase().trim();
+
+    // Check active session user first so blocked accounts cannot bypass via forged payload
+    if (cookieEmail) {
+      const sessionRows = await query<any[]>(
+        'SELECT id, role, account_status FROM users WHERE LOWER(email) = ? LIMIT 1',
+        [cookieEmail.trim().toLowerCase()]
+      );
+      if (sessionRows && sessionRows[0] && normalizeAccountStatus(sessionRows[0].account_status) === 'blocked') {
+        return {
+          blocked: true,
+          error: BLOCKED_ACCOUNT_MESSAGE,
+          authorId: Number(sessionRows[0].id),
+          submittedByUserId: Number(sessionRows[0].id),
+        };
+      }
+    }
+
+    const candidateEmail = String(body?.submittedByEmail || body?.authorEmail || cookieEmail || '').trim().toLowerCase();
+
+    let userRow: any = null;
+    if (candidateEmail) {
+      const rows = await query<any[]>(
+        'SELECT id, name, email, role, writer_type, account_hold, quota_week_start, account_status, writer_name FROM users WHERE LOWER(email) = ? LIMIT 1',
+        [candidateEmail]
+      );
+      if (rows && rows.length > 0) {
+        userRow = rows[0];
+      }
+    } else if (body?.submittedByUserId || body?.authorId) {
+      const rows = await query<any[]>(
+        'SELECT id, name, email, role, writer_type, account_hold, quota_week_start, account_status, writer_name FROM users WHERE id = ? LIMIT 1',
+        [Number(String(body?.submittedByUserId || body.authorId).replace(/^db-/, ''))]
+      );
+      if (rows && rows.length > 0) {
+        userRow = rows[0];
+      }
+    }
+
+    if (!userRow) {
+      return { blocked: false, authorId: null, submittedByUserId: null };
+    }
+
+    if (cookieRole !== 'admin' && normalizeAccountStatus(userRow.account_status) === 'blocked') {
+      return {
+        blocked: true,
+        error: BLOCKED_ACCOUNT_MESSAGE,
+        authorId: Number(userRow.id),
+        submittedByUserId: Number(userRow.id),
+      };
+    }
+
+    const normStatus = String(targetStatus || '').toLowerCase().replace(/\s+/g, '_');
+    const isSubmission = normStatus === 'pending_review' || normStatus === 'published';
+    const role = normalizeUserRole(userRow.role);
+
+    if (role === 'writer' && isSubmission) {
+      if (String(userRow.writer_type || '').toLowerCase().trim() === 'contributor' && Number(userRow.id) > 0) {
+        try {
+          await runContributorWeeklySchedulerTick({ onlyUserId: Number(userRow.id) });
+          const refreshedUserRows = await query<any[]>(
+            'SELECT id, name, email, role, writer_type, account_hold, quota_week_start, account_status, writer_name, created_at FROM users WHERE id = ? LIMIT 1',
+            [userRow.id]
+          );
+          if (refreshedUserRows?.[0]) {
+            userRow = refreshedUserRows[0];
+          }
+        } catch {}
+      }
+      if (normalizeAccountStatus(userRow.account_status) === 'blocked') {
+        return {
+          blocked: true,
+          error: BLOCKED_ACCOUNT_MESSAGE,
+          authorId: Number(userRow.id),
+          submittedByUserId: Number(userRow.id),
+        };
+      }
+      const quota = await evaluateAndSyncWriterQuota(userRow);
+      if (quota.isOnHold) {
+        return {
+          blocked: true,
+          error:
+            'Your contributor account is currently on hold because the weekly 5-article quota was not met. You cannot submit articles until an administrator restores your access.',
+          authorId: Number(userRow.id),
+          submittedByUserId: Number(userRow.id),
+        };
+      }
+    }
+
+    return {
+      blocked: false,
+      authorId: Number(userRow.id) || null,
+      submittedByUserId: Number(userRow.id) || null,
+    };
+  } catch {
+    return { blocked: false, authorId: null, submittedByUserId: null };
+  }
+}
+
+async function resolveSafeAuthorsTableId(authorName?: string, candidateId?: number | null): Promise<number | null> {
+  try {
+    if (authorName && authorName.trim()) {
+      const cleanName = authorName.trim().toLowerCase();
+      const byName = await query<any[]>('SELECT id FROM authors WHERE LOWER(TRIM(name)) = ? LIMIT 1', [cleanName]);
+      if (byName && byName[0]?.id) {
+        return Number(byName[0].id);
+      }
+    }
+    if (candidateId && Number(candidateId) > 0) {
+      const byId = await query<any[]>('SELECT id FROM authors WHERE id = ? LIMIT 1', [Number(candidateId)]);
+      if (byId && byId[0]?.id) {
+        return Number(byId[0].id);
+      }
+    }
+  } catch {}
+  return null;
+}
 
 const PLACEMENT_LIMITS: Record<string, number> = {
   latest_news: 9,
@@ -60,6 +205,37 @@ export async function GET(request: Request) {
     });
     if (backendRes.ok) {
       const data = await backendRes.json();
+      if (data?.success && Array.isArray(data.data) && data.data.length > 0) {
+        try {
+          await ensureNewsletterAutomationTables();
+          const ids = data.data
+            .map((item: any) => Number(item?.dbId))
+            .filter((n: number) => !Number.isNaN(n) && n > 0);
+          if (ids.length > 0) {
+            const placeholders = ids.map(() => '?').join(', ');
+            const metaRows = await query<any[]>(
+              `SELECT id, targeted_emails, COALESCE(broadcast_newsletter, 1) as broadcast_newsletter FROM articles WHERE id IN (${placeholders})`,
+              ids
+            );
+            const metaMap = new Map<number, any>();
+            for (const mr of metaRows || []) {
+              metaMap.set(Number(mr.id), mr);
+            }
+            data.data = data.data.map((item: any) => {
+              const mr = metaMap.get(Number(item?.dbId));
+              if (!mr) return item;
+              return {
+                ...item,
+                targetedEmails: parseTargetedEmails(mr.targeted_emails),
+                broadcastToSubscribers:
+                  mr.broadcast_newsletter === undefined
+                    ? true
+                    : Boolean(Number(mr.broadcast_newsletter)),
+              };
+            });
+          }
+        } catch {}
+      }
       return NextResponse.json(data);
     }
   } catch (backendErr) {
@@ -77,6 +253,7 @@ export async function GET(request: Request) {
   const offset = (page - 1) * limit;
 
   try {
+    await ensureNewsletterAutomationTables();
     // If counts requested, return status counts for Reader / Writer Dashboard tabs
     if (getCounts) {
       const countsRows = await query<any[]>(
@@ -179,6 +356,8 @@ export async function GET(request: Request) {
         a.focus_keyword as focusKeyword,
         a.meta_description as metaDescription,
         a.sub_categories as subCategories,
+        a.targeted_emails as targetedEmails,
+        COALESCE(a.broadcast_newsletter, 1) as broadcastNewsletter,
         a.created_at as createdAt,
         a.updated_at as updatedAt,
         COALESCE(u.avatar, au.avatar) as authorAvatar,
@@ -242,6 +421,8 @@ export async function GET(request: Request) {
       focusKeyword: r.focusKeyword || '',
       metaDescription: r.metaDescription || '',
       subCategories: r.subCategories ? (typeof r.subCategories === 'string' && (r.subCategories.startsWith('[') || r.subCategories.startsWith('{')) ? JSON.parse(r.subCategories) : r.subCategories.split(',').map((s: string) => s.trim())) : [],
+      targetedEmails: parseTargetedEmails(r.targetedEmails),
+      broadcastToSubscribers: r.broadcastNewsletter === undefined ? true : Boolean(Number(r.broadcastNewsletter)),
       createdAt: r.createdAt || null,
       updatedAt: r.updatedAt || null,
       author: {
@@ -322,15 +503,167 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
+    await ensureNewsletterAutomationTables();
+    const holdCheck = await checkWriterHoldAndResolveAuthor(body, body?.status || 'published');
+    if (holdCheck.blocked) {
+      return NextResponse.json(
+        { success: false, error: holdCheck.error, accountHold: true },
+        { status: 403 }
+      );
+    }
+
+    const bodyTargetedEmails = parseTargetedEmails(body?.targetedEmails ?? body?.targeted_emails);
+    const hasTargetedEmailsParam = body?.targetedEmails !== undefined || body?.targeted_emails !== undefined;
+    const bodyBroadcastNewsletter =
+      body?.broadcastToSubscribers !== undefined
+        ? Boolean(body.broadcastToSubscribers)
+        : body?.broadcast_newsletter !== undefined
+        ? Boolean(Number(body.broadcast_newsletter))
+        : true;
+    const hasBroadcastParam = body?.broadcastToSubscribers !== undefined || body?.broadcast_newsletter !== undefined;
+
+    const safeAuthorsTableId = await resolveSafeAuthorsTableId(body?.authorName, body?.authorId);
+    const backendPostBody = { ...body, authorId: safeAuthorsTableId };
+
     // Delegate directly to the backend service in the backend folder
     try {
       const backendRes = await fetch(`${BACKEND_URL}/api/articles`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify(backendPostBody),
       });
       if (backendRes.ok) {
         const data = await backendRes.json();
+        const createdArt = data?.article;
+        const resolvedDbId = Number(createdArt?.dbId || data?.dbId || createdArt?.id || 0) || null;
+        let resolvedSlug = String(createdArt?.slug || data?.slug || data?.id || '').trim();
+        let dbRow: any = null;
+
+        try {
+          if (resolvedDbId || resolvedSlug) {
+            const foundRows: any = await query(
+              'SELECT id, slug, title, category_name, sub_categories, excerpt, card_summary, content, image_url, author_id, submitted_by_user_id, author_name, date, published_at, submitted_at, status, targeted_emails, broadcast_newsletter FROM articles WHERE id = ? OR slug = ? LIMIT 1',
+              [resolvedDbId || 0, resolvedSlug]
+            );
+            dbRow = foundRows?.[0] || null;
+          }
+          // Ensure submitted_by_user_id, submitted_at, sub_categories, and targeted distribution settings are persisted
+          if (dbRow) {
+            resolvedSlug = dbRow.slug || resolvedSlug;
+            const resolvedSubmittedUserId =
+              holdCheck.submittedByUserId ||
+              (body?.submittedByUserId ? Number(String(body.submittedByUserId).replace(/^db-/, '')) || null : null);
+            const postNormStatus = String(dbRow.status || body?.status || '').toLowerCase().replace(/\s+/g, '_');
+            const isPostSubmission = postNormStatus === 'pending_review' || postNormStatus === 'published';
+            const serializedSubCats = Array.isArray(body?.subCategories)
+              ? JSON.stringify(body.subCategories)
+              : body?.subCategories;
+            if (
+              (resolvedSubmittedUserId && !dbRow.submitted_by_user_id) ||
+              (isPostSubmission && !dbRow.submitted_at) ||
+              (serializedSubCats !== undefined && Array.isArray(body?.subCategories)) ||
+              hasTargetedEmailsParam ||
+              hasBroadcastParam
+            ) {
+              await query(
+                `UPDATE articles SET
+                  submitted_by_user_id = COALESCE(submitted_by_user_id, ?),
+                  submitted_at = COALESCE(submitted_at, ?),
+                  sub_categories = COALESCE(?, sub_categories),
+                  targeted_emails = COALESCE(?, targeted_emails),
+                  broadcast_newsletter = COALESCE(?, broadcast_newsletter)
+                 WHERE id = ?`,
+                [
+                  resolvedSubmittedUserId,
+                  isPostSubmission ? new Date() : null,
+                  serializedSubCats !== undefined ? serializedSubCats : null,
+                  hasTargetedEmailsParam ? JSON.stringify(bodyTargetedEmails) : null,
+                  hasBroadcastParam ? (bodyBroadcastNewsletter ? 1 : 0) : null,
+                  dbRow.id,
+                ]
+              );
+              if (serializedSubCats !== undefined) dbRow.sub_categories = serializedSubCats;
+              if (resolvedSubmittedUserId && !dbRow.submitted_by_user_id) dbRow.submitted_by_user_id = resolvedSubmittedUserId;
+              if (hasTargetedEmailsParam) dbRow.targeted_emails = JSON.stringify(bodyTargetedEmails);
+              if (hasBroadcastParam) dbRow.broadcast_newsletter = bodyBroadcastNewsletter ? 1 : 0;
+            }
+          }
+        } catch (syncErr) {
+          console.warn('Backend POST normalization warning:', syncErr);
+        }
+
+        if (!data.article && dbRow) {
+          data.article = {
+            id: dbRow.slug || String(dbRow.id),
+            dbId: dbRow.id,
+            slug: dbRow.slug,
+            title: dbRow.title,
+            category: dbRow.category_name,
+            subCategories: dbRow.sub_categories,
+            excerpt: dbRow.excerpt,
+            cardSummary: dbRow.card_summary,
+            content: dbRow.content,
+            imageUrl: dbRow.image_url,
+            authorName: dbRow.author_name,
+            status: dbRow.status,
+            publishedAt: dbRow.published_at,
+            targetedEmails: parseTargetedEmails(dbRow.targeted_emails),
+            broadcastToSubscribers: dbRow.broadcast_newsletter === undefined ? true : Boolean(Number(dbRow.broadcast_newsletter)),
+          };
+        }
+
+        const createdStatus = String(
+          dbRow?.status || createdArt?.status || body?.status || ''
+        )
+          .toLowerCase()
+          .replace(/\s+/g, '_');
+
+        if (createdStatus === 'pending_review' || createdStatus === 'published') {
+          const contributorUserId =
+            dbRow?.submitted_by_user_id ||
+            holdCheck.submittedByUserId ||
+            (body?.submittedByUserId ? Number(String(body.submittedByUserId).replace(/^db-/, '')) || null : null);
+          if (contributorUserId) {
+            try {
+              data.contributorProgress = await handleContributorArticleSubmitted(contributorUserId);
+            } catch (cpErr) {
+              console.warn('Contributor weekly tracking hook error (backend POST):', cpErr);
+            }
+          }
+        }
+
+        if (createdStatus === 'published' && resolvedSlug) {
+          try {
+            const origin = request.headers.get('origin') || undefined;
+            data.newsletterDelivery = await sendNewsletterForPublishedArticle(
+              {
+                id: dbRow?.id || resolvedDbId || createdArt?.id,
+                slug: resolvedSlug,
+                title: dbRow?.title || createdArt?.title || body?.title,
+                category: dbRow?.category_name || createdArt?.category || body?.category || '',
+                subCategories: dbRow?.sub_categories ?? createdArt?.subCategories ?? body?.subCategories,
+                excerpt: dbRow?.excerpt || createdArt?.excerpt || body?.excerpt,
+                cardSummary: dbRow?.card_summary || createdArt?.cardSummary || body?.cardSummary,
+                content: dbRow?.content || createdArt?.content || body?.content,
+                imageUrl: dbRow?.image_url || createdArt?.imageUrl || body?.imageUrl,
+                authorName: dbRow?.author_name || createdArt?.authorName || body?.authorName,
+                date: dbRow?.date,
+                publishedAt: dbRow?.published_at || createdArt?.publishedAt || new Date(),
+              },
+              {
+                siteUrl: origin,
+                targetedEmails: hasTargetedEmailsParam ? bodyTargetedEmails : dbRow?.targeted_emails,
+                broadcastToSubscribers: hasBroadcastParam
+                  ? bodyBroadcastNewsletter
+                  : dbRow?.broadcast_newsletter === undefined
+                  ? true
+                  : Boolean(Number(dbRow.broadcast_newsletter)),
+              }
+            );
+          } catch (nlErr) {
+            console.warn('Newsletter delivery hook error (backend POST):', nlErr);
+          }
+        }
         return NextResponse.json(data, { status: 201 });
       }
     } catch (backendErr) {
@@ -437,17 +770,26 @@ export async function POST(request: Request) {
     const finalPlacement = (placement || 'none').toLowerCase().trim();
     const finalNb = (newsletterBanner !== undefined ? newsletterBanner : newsletter_banner) || 'auto';
 
+    const resolvedAuthorId = await resolveSafeAuthorsTableId(authorName, body?.authorId);
+    const resolvedSubmittedByUserId =
+      holdCheck.submittedByUserId ||
+      (body?.submittedByUserId ? Number(String(body.submittedByUserId).replace(/^db-/, '')) || null : null);
+    const submittedAtVal = normalizedStatus === 'pending_review' || normalizedStatus === 'published' ? now : null;
+
     const insertResult: any = await query(
       `INSERT INTO articles 
-        (slug, title, category_name, author_name, date, published_at, read_time, excerpt, content, image_url, status, views, tags, card_summary, focus_keyword, meta_description, sub_categories, placement, newsletter_banner)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '1', ?, ?, ?, ?, ?, ?, ?)`,
+        (slug, title, category_name, author_id, submitted_by_user_id, author_name, date, published_at, submitted_at, read_time, excerpt, content, image_url, status, views, tags, card_summary, focus_keyword, meta_description, sub_categories, placement, newsletter_banner, targeted_emails, broadcast_newsletter)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '1', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         slug,
         title.trim(),
         category,
+        resolvedAuthorId,
+        resolvedSubmittedByUserId,
         authorName,
         formattedDate,
         publishedAtVal,
+        submittedAtVal,
         readTime || '5 min read',
         finalExcerpt,
         content,
@@ -460,6 +802,8 @@ export async function POST(request: Request) {
         formattedSubCategories,
         finalPlacement,
         finalNb,
+        hasTargetedEmailsParam ? JSON.stringify(bodyTargetedEmails) : null,
+        bodyBroadcastNewsletter ? 1 : 0,
       ]
     );
 
@@ -468,9 +812,50 @@ export async function POST(request: Request) {
       await handlePlacementAssignment(insertedId, finalPlacement, normalizedStatus);
     }
 
+    let contributorProgress = null;
+    if ((normalizedStatus === 'pending_review' || normalizedStatus === 'published') && resolvedSubmittedByUserId) {
+      try {
+        contributorProgress = await handleContributorArticleSubmitted(resolvedSubmittedByUserId);
+      } catch (cpErr) {
+        console.warn('Contributor weekly tracking hook error (local POST):', cpErr);
+      }
+    }
+
+    let newsletterDelivery = null;
+    if (normalizedStatus === 'published') {
+      try {
+        const origin = request.headers.get('origin') || undefined;
+        newsletterDelivery = await sendNewsletterForPublishedArticle(
+          {
+            id: insertedId,
+            slug,
+            title: title.trim(),
+            category,
+            subCategories,
+            excerpt: finalExcerpt,
+            cardSummary: cardSummary || excerpt,
+            content,
+            imageUrl: finalImageUrl,
+            authorName,
+            date: formattedDate,
+            publishedAt: publishedAtVal,
+          },
+          {
+            siteUrl: origin,
+            targetedEmails: bodyTargetedEmails,
+            broadcastToSubscribers: bodyBroadcastNewsletter,
+          }
+        );
+      } catch (nlErr) {
+        console.warn('Newsletter delivery hook error (local POST):', nlErr);
+      }
+    }
+
     const resObj = NextResponse.json({
       success: true,
       message: 'Article created successfully',
+      newsletterDelivery,
+      contributorProgress,
       article: {
         id: slug,
         dbId: insertResult.insertId,
@@ -510,6 +895,42 @@ export async function PUT(request: Request) {
   try {
     const body = await request.json();
 
+    await ensureNewsletterAutomationTables();
+    const holdCheck = await checkWriterHoldAndResolveAuthor(body, body?.status || '');
+    if (holdCheck.blocked) {
+      return NextResponse.json(
+        { success: false, error: holdCheck.error, accountHold: true },
+        { status: 403 }
+      );
+    }
+
+    const bodyTargetedEmails = parseTargetedEmails(body?.targetedEmails ?? body?.targeted_emails);
+    const hasTargetedEmailsParam = body?.targetedEmails !== undefined || body?.targeted_emails !== undefined;
+    const bodyBroadcastNewsletter =
+      body?.broadcastToSubscribers !== undefined
+        ? Boolean(body.broadcastToSubscribers)
+        : body?.broadcast_newsletter !== undefined
+        ? Boolean(Number(body.broadcast_newsletter))
+        : true;
+    const hasBroadcastParam = body?.broadcastToSubscribers !== undefined || body?.broadcast_newsletter !== undefined;
+
+    // Snapshot pre-update status & submitted_at before delegating PUT to backend
+    let prePutStatus: string | null = null;
+    let prePutSubmittedAt: any = null;
+    try {
+      const lookupPre = body?.dbId || body?.id || body?.slug;
+      if (lookupPre) {
+        const preRows: any = await query(
+          'SELECT status, submitted_at FROM articles WHERE id = ? OR slug = ? LIMIT 1',
+          [Number(lookupPre) || 0, String(lookupPre || '')]
+        );
+        if (preRows && preRows[0]) {
+          prePutStatus = String(preRows[0].status || 'published').toLowerCase().replace(/\s+/g, '_');
+          prePutSubmittedAt = preRows[0].submitted_at;
+        }
+      }
+    } catch {}
+
     // Delegate directly to the backend service in the backend folder
     try {
       const backendRes = await fetch(`${BACKEND_URL}/api/articles`, {
@@ -519,6 +940,89 @@ export async function PUT(request: Request) {
       });
       if (backendRes.ok) {
         const data = await backendRes.json();
+        const lookupKey = body?.dbId || body?.id || body?.slug;
+        const reqStatus = String(body?.status || '').toLowerCase().replace(/\s+/g, '_');
+        const isWriterSubmittingForReview =
+          reqStatus === 'pending_review' ||
+          (reqStatus === 'published' && prePutStatus !== 'published' && prePutStatus !== 'pending_review' && Boolean(body?.submittedByUserId || body?.submittedByEmail));
+        const shouldSetSubmittedBy =
+          Boolean(holdCheck.submittedByUserId) &&
+          (reqStatus === 'pending_review' || Boolean(body?.submittedByUserId || body?.submittedByEmail));
+
+        if ((hasTargetedEmailsParam || hasBroadcastParam || isWriterSubmittingForReview || shouldSetSubmittedBy || (reqStatus === 'published' && !prePutSubmittedAt)) && lookupKey) {
+          try {
+            await query(
+              `UPDATE articles SET
+                targeted_emails = COALESCE(?, targeted_emails),
+                broadcast_newsletter = COALESCE(?, broadcast_newsletter),
+                submitted_at = ${isWriterSubmittingForReview ? 'COALESCE(submitted_at, NOW())' : reqStatus === 'published' && !prePutSubmittedAt ? 'COALESCE(submitted_at, NOW())' : 'submitted_at'},
+                submitted_by_user_id = ${shouldSetSubmittedBy ? 'COALESCE(submitted_by_user_id, ?)' : 'submitted_by_user_id'}
+               WHERE id = ? OR slug = ?`,
+              [
+                hasTargetedEmailsParam ? JSON.stringify(bodyTargetedEmails) : null,
+                hasBroadcastParam ? (bodyBroadcastNewsletter ? 1 : 0) : null,
+                ...(shouldSetSubmittedBy ? [holdCheck.submittedByUserId] : []),
+                Number(lookupKey) || 0,
+                String(lookupKey || ''),
+              ]
+            );
+          } catch (updErr) {
+            console.warn('Targeted distribution / quota update warning (backend PUT):', updErr);
+          }
+        }
+        if (reqStatus === 'pending_review' || reqStatus === 'published') {
+          try {
+            const subRows: any = await query(
+              'SELECT submitted_by_user_id FROM articles WHERE id = ? OR slug = ? LIMIT 1',
+              [Number(lookupKey) || 0, String(lookupKey || '')]
+            );
+            const ownerUserId = subRows?.[0]?.submitted_by_user_id || holdCheck.submittedByUserId;
+            if (ownerUserId) {
+              data.contributorProgress = await handleContributorArticleSubmitted(ownerUserId);
+            }
+          } catch (cpErr) {
+            console.warn('Contributor weekly tracking hook error (backend PUT):', cpErr);
+          }
+        }
+        if (reqStatus === 'published') {
+          try {
+            const rows: any = await query(
+              'SELECT id, slug, title, category_name, sub_categories, excerpt, card_summary, content, image_url, author_name, date, published_at, status, targeted_emails, broadcast_newsletter FROM articles WHERE id = ? OR slug = ? LIMIT 1',
+              [Number(lookupKey) || 0, String(lookupKey || '')]
+            );
+            if (rows && rows[0] && String(rows[0].status || '').toLowerCase() === 'published') {
+              const r = rows[0];
+              const origin = request.headers.get('origin') || undefined;
+              data.newsletterDelivery = await sendNewsletterForPublishedArticle(
+                {
+                  id: r.id,
+                  slug: r.slug,
+                  title: r.title,
+                  category: r.category_name || '',
+                  subCategories: r.sub_categories,
+                  excerpt: r.excerpt,
+                  cardSummary: r.card_summary,
+                  content: r.content,
+                  imageUrl: r.image_url,
+                  authorName: r.author_name,
+                  date: r.date,
+                  publishedAt: r.published_at,
+                },
+                {
+                  siteUrl: origin,
+                  targetedEmails: hasTargetedEmailsParam ? bodyTargetedEmails : r.targeted_emails,
+                  broadcastToSubscribers: hasBroadcastParam
+                    ? bodyBroadcastNewsletter
+                    : r.broadcast_newsletter === undefined
+                    ? true
+                    : Boolean(Number(r.broadcast_newsletter)),
+                }
+              );
+            }
+          } catch (nlErr) {
+            console.warn('Newsletter delivery hook error (backend PUT):', nlErr);
+          }
+        }
         return NextResponse.json(data);
       }
     } catch (backendErr) {
@@ -645,11 +1149,18 @@ export async function PUT(request: Request) {
       updates.push('status = ?');
       params.push(normalizedStatus);
 
+      if (normalizedStatus === 'pending_review') {
+        updates.push('submitted_at = COALESCE(submitted_at, NOW())');
+      }
+
       if (normalizedStatus === 'published') {
         if (existingStatus !== 'published' || republish === true || !existingPublishedAt) {
           updates.push('published_at = NOW()');
           updates.push('date = ?');
           params.push(formatPublicationDate(new Date()));
+        }
+        if (!prePutSubmittedAt && existingStatus !== 'pending_review') {
+          updates.push('submitted_at = COALESCE(submitted_at, NOW())');
         }
       } else {
         updates.push('published_at = NULL');
@@ -658,6 +1169,11 @@ export async function PUT(request: Request) {
       updates.push('published_at = NOW()');
       updates.push('date = ?');
       params.push(formatPublicationDate(new Date()));
+    }
+
+    if (holdCheck.submittedByUserId && (String(status || '').toLowerCase().replace(/\s+/g, '_') === 'pending_review' || body?.submittedByUserId || body?.submittedByEmail)) {
+      updates.push('submitted_by_user_id = ?');
+      params.push(holdCheck.submittedByUserId);
     }
 
     if (publishedAt !== undefined) {
@@ -748,6 +1264,14 @@ export async function PUT(request: Request) {
       updates.push('newsletter_banner = ?');
       params.push(finalNb || 'auto');
     }
+    if (hasTargetedEmailsParam) {
+      updates.push('targeted_emails = ?');
+      params.push(JSON.stringify(bodyTargetedEmails));
+    }
+    if (hasBroadcastParam) {
+      updates.push('broadcast_newsletter = ?');
+      params.push(bodyBroadcastNewsletter ? 1 : 0);
+    }
 
     updates.push('updated_at = NOW()');
 
@@ -781,6 +1305,76 @@ export async function PUT(request: Request) {
       }
     }
 
+    let contributorProgress = null;
+    const finalRequestedStatus = status !== undefined ? status.toLowerCase().replace(/\s+/g, '_') : existingStatus;
+    if (finalRequestedStatus === 'pending_review' || finalRequestedStatus === 'published') {
+      try {
+        const subRows: any = await query(
+          `SELECT submitted_by_user_id FROM articles ${whereClause} LIMIT 1`,
+          targetDbId
+            ? [targetDbId]
+            : isNumericDbId
+            ? [Number(dbId)]
+            : isNumericId
+            ? [Number(id)]
+            : [slug || id || dbId, slug || id || dbId]
+        );
+        const ownerUserId = subRows?.[0]?.submitted_by_user_id || holdCheck.submittedByUserId;
+        if (ownerUserId) {
+          contributorProgress = await handleContributorArticleSubmitted(ownerUserId);
+        }
+      } catch (cpErr) {
+        console.warn('Contributor weekly tracking hook error (local PUT):', cpErr);
+      }
+    }
+
+    let newsletterDelivery = null;
+    if (finalRequestedStatus === 'published' && existingStatus !== 'published') {
+      try {
+        const pubRows: any = await query(
+          `SELECT id, slug, title, category_name, sub_categories, excerpt, card_summary, content, image_url, author_name, date, published_at, status, targeted_emails, broadcast_newsletter FROM articles ${whereClause} LIMIT 1`,
+          targetDbId
+            ? [targetDbId]
+            : isNumericDbId
+            ? [Number(dbId)]
+            : isNumericId
+            ? [Number(id)]
+            : [slug || id || dbId, slug || id || dbId]
+        );
+        if (pubRows && pubRows[0] && String(pubRows[0].status || '').toLowerCase() === 'published') {
+          const r = pubRows[0];
+          const origin = request.headers.get('origin') || undefined;
+          newsletterDelivery = await sendNewsletterForPublishedArticle(
+            {
+              id: r.id,
+              slug: r.slug,
+              title: r.title,
+              category: r.category_name || '',
+              subCategories: r.sub_categories,
+              excerpt: r.excerpt,
+              cardSummary: r.card_summary,
+              content: r.content,
+              imageUrl: r.image_url,
+              authorName: r.author_name,
+              date: r.date,
+              publishedAt: r.published_at,
+            },
+            {
+              siteUrl: origin,
+              targetedEmails: hasTargetedEmailsParam ? bodyTargetedEmails : r.targeted_emails,
+              broadcastToSubscribers: hasBroadcastParam
+                ? bodyBroadcastNewsletter
+                : r.broadcast_newsletter === undefined
+                ? true
+                : Boolean(Number(r.broadcast_newsletter)),
+            }
+          );
+        }
+      } catch (nlErr) {
+        console.warn('Newsletter delivery hook error (local PUT):', nlErr);
+      }
+    }
+
     try {
       revalidatePath('/');
       revalidatePath('/topic/[slug]', 'page');
@@ -789,6 +1383,8 @@ export async function PUT(request: Request) {
     return NextResponse.json({
       success: true,
       message: 'Article updated successfully',
+      newsletterDelivery,
+      contributorProgress,
     });
   } catch (error: any) {
     console.error('Error updating article:', error);
@@ -800,6 +1396,24 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  try {
+    await ensureWriterQuotaColumns();
+    const cookieStore = await cookies();
+    const cookieEmail = cookieStore.get('user_email')?.value;
+    if (cookieEmail) {
+      const sessionRows = await query<any[]>(
+        'SELECT account_status FROM users WHERE LOWER(email) = ? LIMIT 1',
+        [cookieEmail.trim().toLowerCase()]
+      );
+      if (sessionRows?.[0] && normalizeAccountStatus(sessionRows[0].account_status) === 'blocked') {
+        return NextResponse.json(
+          { success: false, blocked: true, error: BLOCKED_ACCOUNT_MESSAGE },
+          { status: 403 }
+        );
+      }
+    }
+  } catch {}
+
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
   const dbId = searchParams.get('dbId');
@@ -813,6 +1427,37 @@ export async function DELETE(request: Request) {
     });
     if (backendRes.ok) {
       const data = await backendRes.json();
+      if (data?.success && Array.isArray(data.data) && data.data.length > 0) {
+        try {
+          await ensureNewsletterAutomationTables();
+          const ids = data.data
+            .map((item: any) => Number(item?.dbId))
+            .filter((n: number) => !Number.isNaN(n) && n > 0);
+          if (ids.length > 0) {
+            const placeholders = ids.map(() => '?').join(', ');
+            const metaRows = await query<any[]>(
+              `SELECT id, targeted_emails, COALESCE(broadcast_newsletter, 1) as broadcast_newsletter FROM articles WHERE id IN (${placeholders})`,
+              ids
+            );
+            const metaMap = new Map<number, any>();
+            for (const mr of metaRows || []) {
+              metaMap.set(Number(mr.id), mr);
+            }
+            data.data = data.data.map((item: any) => {
+              const mr = metaMap.get(Number(item?.dbId));
+              if (!mr) return item;
+              return {
+                ...item,
+                targetedEmails: parseTargetedEmails(mr.targeted_emails),
+                broadcastToSubscribers:
+                  mr.broadcast_newsletter === undefined
+                    ? true
+                    : Boolean(Number(mr.broadcast_newsletter)),
+              };
+            });
+          }
+        } catch {}
+      }
       return NextResponse.json(data);
     }
   } catch (backendErr) {

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthContext';
 import { resolveArticleAuthor } from '@/lib/authorUtils';
+import { AdDimensionBox } from '@/components/common/AdDimensionBox';
 
 const PREVIEW_SIDEBAR_ARTICLES = [
   {
@@ -456,14 +457,10 @@ export default function ArticlePreviewPage() {
               <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
                 ADVERTISEMENT
               </p>
-              <div className="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none">
-                <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans tracking-wide">
-                  300 × 400 Banner
-                </span>
-                <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                  Your Advertisement Here
-                </span>
-              </div>
+              <AdDimensionBox
+                fallbackSize="760 × 144 Banner"
+                className="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none"
+              />
             </div>
 
             {/* Comments Section */}
@@ -514,14 +511,10 @@ export default function ArticlePreviewPage() {
               <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
                 ADVERTISEMENT
               </p>
-              <div className="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none">
-                <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans tracking-wide">
-                  300 × 400 Banner
-                </span>
-                <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                  Your Advertisement Here
-                </span>
-              </div>
+              <AdDimensionBox
+                fallbackSize="340 × 192 Banner"
+                className="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none"
+              />
             </div>
 
             {/* Latest Article Section */}

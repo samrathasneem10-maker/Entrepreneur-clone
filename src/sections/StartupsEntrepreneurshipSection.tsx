@@ -139,8 +139,8 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
         {/* Top line with category heading matching Reference Images */}
         <div className="border-t border-slate-200 pt-2.5 sm:pt-3 pb-2 mb-5">
           <div className="flex items-center justify-between">
-            <h2 className="my-0 text-[#020618] font-bold text-2xl sm:text-3xl font-serif leading-none tracking-tight flex items-center">
-              <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+            <h2 className="my-0 text-[#020618] font-bold text-[19px] sm:text-2xl font-serif leading-none tracking-tight flex items-center">
+              <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
               <Link
                 href="/topic/startups-entrepreneurship"
                 className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[4px] transition-all"
@@ -175,7 +175,7 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
             <div>
               {/* Lead Image: sharp rectangular corners matching user requirement */}
               <Link href={getArticleUrl(featured)} className="block">
-                <div className="relative w-full aspect-[16/10] overflow-hidden rounded-none border border-slate-200/90 shadow-2xs">
+                <div className="relative w-full aspect-[16/10] overflow-hidden rounded-none border-0 shadow-none">
                   <img
                     src={featured.imageUrl}
                     alt={featured.title}
@@ -260,7 +260,7 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
                   {item.imageUrl && (
                     <Link
                       href={itemUrl}
-                      className="w-[125px] h-[125px] sm:w-[140px] sm:h-[140px] lg:w-[150px] lg:h-[150px] flex-shrink-0 overflow-hidden rounded-none border border-slate-200/90 shadow-2xs block"
+                      className="w-[125px] h-[125px] sm:w-[140px] sm:h-[140px] lg:w-[150px] lg:h-[150px] flex-shrink-0 overflow-hidden rounded-none border-0 shadow-none block"
                     >
                       <img
                         src={item.imageUrl}

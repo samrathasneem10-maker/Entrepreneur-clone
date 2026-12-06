@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { ChevronRight, ChevronLeft, Home } from 'lucide-react';
 import { Header } from '@/layouts/Header';
 import { Footer } from '@/layouts/Footer';
+import { AdSlotDisplay } from '@/components/common/AdSlotDisplay';
 import { getTopicDataBySlug, getCategoryBySlug } from '@/data/newsData';
 
 // 30 unique Industry articles for full 10-per-page pagination without duplicates
@@ -1251,28 +1252,24 @@ export default function DynamicTopicPage() {
               </div>
 
               <div className="w-full text-center flex-shrink-0">
-                <div className="w-full h-[400px] min-h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none">
-                  <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans">
-                    300 × 400 Banner
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                    Your Advertisement Here
-                  </span>
-                </div>
+                <AdSlotDisplay
+                  slotKey="category_slot_1"
+                  fallbackSize="475 × 400 Banner"
+                  className="w-full h-[400px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+                  placeholderClassName="w-full h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
+                />
               </div>
 
-              <div className="w-full text-center flex-1 flex flex-col">
+              <div className="w-full text-center flex flex-col">
                 <span className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 block mb-2 flex-shrink-0">
                   ADVERTISEMENT
                 </span>
-                <div className="w-full flex-1 min-h-[700px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none">
-                  <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans">
-                    300 × 700 Banner
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                    Your Advertisement Here
-                  </span>
-                </div>
+                <AdSlotDisplay
+                  slotKey="category_slot_2"
+                  fallbackSize="475 × 700 Banner"
+                  className="w-full h-[700px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+                  placeholderClassName="w-full h-[700px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
+                />
               </div>
 
             </div>

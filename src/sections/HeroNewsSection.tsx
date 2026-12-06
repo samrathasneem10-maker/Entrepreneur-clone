@@ -210,8 +210,8 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-0">
             {/* Header: Latest + See All [->] */}
             <div className="flex items-center justify-between pb-1.5 mb-1.5 flex-shrink-0">
-              <h2 className="font-serif font-black text-2xl sm:text-[28px] lg:text-[30px] xl:text-[32px] text-[#020618] leading-none my-0 flex items-center">
-                <span className="inline-block w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] lg:w-[28px] lg:h-[28px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 sm:mr-3 shrink-0 self-center" aria-hidden="true" />
+              <h2 className="font-serif font-black text-[19px] sm:text-[23px] lg:text-[25px] text-[#020618] leading-none my-0 flex items-center">
+                <span className="inline-block w-[15px] h-[15px] sm:w-[20px] sm:h-[20px] lg:w-[22px] lg:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
                 <Link href="/latest" className="no-underline hover:no-underline active:no-underline focus:no-underline">
                   Latest
                 </Link>
@@ -234,7 +234,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               {latestArticles.slice(0, 5).map((art, idx) => (
                 <article
                   key={`${art.id || art.slug || 'art'}-${idx}`}
-                  className="py-1.5 first:pt-0.5 last:pb-0 lg:py-1 xl:py-1.5 2xl:py-2.5 flex items-center justify-between gap-3 xl:gap-4 group"
+                  className="py-3 first:pt-1.5 last:pb-1.5 flex items-center justify-between gap-3 xl:gap-4 group"
                 >
                   <div className="flex-1 min-w-0 pr-1">
                     <span className="text-[9.5px] sm:text-[10px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">
@@ -262,11 +262,13 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                     href={`/article/${art.slug || art.id}`}
                     className="w-[104px] h-[72px] sm:w-[112px] sm:h-[78px] lg:w-[114px] lg:h-[80px] xl:w-[120px] xl:h-[84px] 2xl:w-[136px] 2xl:h-[96px] shrink-0 rounded-none overflow-hidden bg-slate-100 block cursor-pointer"
                   >
-                    <img
-                      src={art.imageUrl}
-                      alt={art.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
-                    />
+                    {art.imageUrl && art.imageUrl.trim() !== '' ? (
+                      <img
+                        src={art.imageUrl}
+                        alt={art.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
+                      />
+                    ) : null}
                   </Link>
                 </article>
               ))}
@@ -316,7 +318,7 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
               </div>
 
               {/* Center Image: Crisp photo with sharp corners aligned with right top card bottom and left articles */}
-              <div className="relative w-full aspect-[16/11.5] sm:aspect-[4/3] lg:aspect-[16/11.5] max-h-[385px] lg:max-h-[425px] mt-1 mb-2 overflow-hidden rounded-none border border-slate-200/80 bg-slate-100 flex-1 min-h-0">
+              <div className="relative w-full aspect-[16/11.5] sm:aspect-[4/3] lg:aspect-[16/11.5] max-h-[385px] lg:max-h-[425px] mt-1 mb-2 overflow-hidden rounded-none border-0 bg-transparent flex-1 min-h-0">
                 <Link
                   href={`/article/${currentHero.slug || currentHero.id}`}
                   className="block w-full h-full cursor-pointer"
@@ -357,18 +359,20 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           <div className="order-3 lg:order-3 flex flex-col justify-between h-full pt-0">
             
             {/* Top Featured Card: Hero Slot 5 */}
-            <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col shadow-xs flex-shrink-0 mb-2 border border-slate-200/80">
+            <article className="rounded-none overflow-hidden bg-white text-[#020618] group cursor-pointer flex flex-col shadow-none flex-shrink-0 mb-2 border-0">
               <Link
                 href={`/article/${rightCard.slug || rightCard.id}`}
                 className="w-full aspect-[16/9] max-h-[155px] lg:max-h-[170px] xl:max-h-[185px] 2xl:max-h-[225px] overflow-hidden bg-slate-100 block"
               >
-                <img
-                  src={rightCard.imageUrl}
-                  alt={rightCard.title}
-                  className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
-                />
+                {rightCard.imageUrl && rightCard.imageUrl.trim() !== '' ? (
+                  <img
+                    src={rightCard.imageUrl}
+                    alt={rightCard.title}
+                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
+                  />
+                ) : null}
               </Link>
-              <div className="p-2 sm:p-2.5">
+              <div className="px-0 pt-2 pb-1">
                 <span className="text-[10px] sm:text-[10.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline">
                   {rightCard.category}
                 </span>
@@ -424,11 +428,13 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                     href={`/article/${art.slug || art.id}`}
                     className="w-[110px] h-[74px] sm:w-[118px] sm:h-[78px] lg:w-[120px] lg:h-[82px] xl:w-[124px] xl:h-[86px] 2xl:w-[144px] 2xl:h-[94px] shrink-0 rounded-none overflow-hidden bg-slate-100 block cursor-pointer"
                   >
-                    <img
-                      src={art.imageUrl}
-                      alt={art.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
-                    />
+                    {art.imageUrl && art.imageUrl.trim() !== '' ? (
+                      <img
+                        src={art.imageUrl}
+                        alt={art.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 rounded-none"
+                      />
+                    ) : null}
                   </Link>
                 </article>
               ))}

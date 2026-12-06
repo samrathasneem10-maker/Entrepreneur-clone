@@ -1,22 +1,28 @@
 'use client';
 
 import React from 'react';
+import { AdSlotDisplay } from '@/components/common/AdSlotDisplay';
+import type { AdSlotRecord } from '@/lib/adSlots';
 
 interface AdvertisementSectionProps {
+  slotKey?: string;
+  initialSlot?: AdSlotRecord | null;
   label?: string;
   sizeText?: string;
   className?: string;
 }
 
 export const AdvertisementSection: React.FC<AdvertisementSectionProps> = ({
+  slotKey = 'home_slot_1',
+  initialSlot,
   label = 'ADVERTISEMENT',
-  sizeText = '300 × 400 Banner',
+  sizeText = '788 × 176 Banner',
   className = '',
 }) => {
   return (
     <section
       aria-label="Advertisement"
-      className={`w-full py-5 sm:py-6 flex flex-col items-center justify-center ${className}`}
+      className={`hidden md:flex w-full py-5 sm:py-6 flex-col items-center justify-center ${className}`}
     >
       {/* 1. Top ADVERTISEMENT Label matching Image 4 */}
       <div className="w-full text-center mb-2 sm:mb-2.5">
@@ -25,18 +31,15 @@ export const AdvertisementSection: React.FC<AdvertisementSectionProps> = ({
         </span>
       </div>
 
-      {/* 2. Banner Box: Light grey/blue style of Image 4 with size and placement of Image 3 */}
+      {/* 2. Banner Box: Light grey/blue style with compact container bounds */}
       <div className="w-full max-w-[820px] mx-auto px-4 flex justify-center">
-        <div 
-          className="w-full h-36 sm:h-40 md:h-44 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
-        >
-          <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans tracking-wide">
-            {sizeText}
-          </span>
-          <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-            Your Advertisement Here
-          </span>
-        </div>
+        <AdSlotDisplay
+          slotKey={slotKey}
+          initialSlot={initialSlot}
+          fallbackSize={sizeText}
+          className="w-full h-36 sm:h-40 md:h-44 bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+          placeholderClassName="w-full h-36 sm:h-40 md:h-44 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
+        />
       </div>
     </section>
   );

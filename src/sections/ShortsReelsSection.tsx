@@ -159,10 +159,10 @@ export const ShortsReelsSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full my-6 sm:my-8 bg-[#fcf7f1] border border-[#f2eae0] p-4 sm:p-6 lg:p-7 relative">
+    <section className="w-full my-6 sm:my-8 bg-[#fcf7f1] p-4 sm:p-6 lg:p-7 relative">
       {/* Header Tab matching Image 5 */}
       <div className="mb-4 sm:mb-5">
-        <span className="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-sans font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-900 shadow-xs">
+        <span className="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-sans font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-900 shadow-none">
           <span className="inline-block w-3 h-3 sm:w-3.5 sm:h-3.5 border-2 border-[#c61830] rounded-2xs -translate-y-0.5 shrink-0" aria-hidden="true" />
           SHORTS &amp; REELS
         </span>
@@ -220,7 +220,7 @@ export const ShortsReelsSection: React.FC = () => {
                       <article
                         key={reel.id}
                         onClick={() => handleCardClick(reel)}
-                        className="group relative aspect-[9/14] w-full rounded-xs overflow-hidden bg-slate-900 shadow-sm cursor-pointer select-none"
+                        className="group relative aspect-[9/14] w-full rounded-xs overflow-hidden bg-slate-900 shadow-none cursor-pointer select-none"
                       >
                         {/* Background Video Frame */}
                         <img

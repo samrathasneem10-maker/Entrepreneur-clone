@@ -28,6 +28,7 @@ import {
   Home,
 } from 'lucide-react';
 import ProfileSettingsModal from './ProfileSettingsModal';
+import { ContributorQuotaBanner } from './ContributorQuotaBanner';
 
 export type WriterTab = 'published' | 'draft' | 'pending_review' | 'rejected' | 'trash';
 
@@ -204,8 +205,67 @@ function getPageNumbers(current: number, total: number): (number | string)[] {
 function WriterDashboardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser, openLogin, setAuthBlockedNotice } = useAuth();
   const [mounted, setMounted] = useState(false);
+  const [isAccountHoldLocked, setIsAccountHoldLocked] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  const isContributor = Boolean(
+    mounted &&
+      user &&
+      (user.role === 'writer' || user.role === 'writter') &&
+      (user.writerType === 'contributor' || user.quota?.writerType === 'contributor')
+  );
+
+  // Sync live writerType, quota, and blocked status from DB on mount; immediately block access if account is blocked or unauthenticated
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then(async (data) => {
+        if (!active) return;
+        if (data?.blocked || !data?.authenticated || !data?.user) {
+          await logout();
+          if (data?.blocked) {
+            setAuthBlockedNotice(
+              data?.error ||
+                'Your account has been blocked by the administrator. Please contact the administrator for assistance.'
+            );
+            openLogin();
+          }
+          router.replace('/');
+          return;
+        }
+        const meRole = String(data.user.role || '').toLowerCase().trim();
+        if (meRole !== 'writer' && meRole !== 'writter' && meRole !== 'admin') {
+          router.replace('/dashboard');
+          return;
+        }
+        setAuthChecked(true);
+        if (data.user.quota) {
+          const q = data.user.quota;
+          setIsAccountHoldLocked(Boolean(q.isOnHold));
+          updateUser({
+            writerType: q.writerType,
+            accountHold: q.isOnHold,
+            accountStatus: data.user.accountStatus || 'active',
+            quota: q,
+          });
+        }
+      })
+      .catch(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.email, user?.role]);
+
+  const effectiveOnHold = Boolean(
+    isAccountHoldLocked ||
+      ((user?.writerType === 'contributor' || user?.quota?.writerType === 'contributor') &&
+        (user?.accountHold || user?.quota?.isOnHold))
+  );
 
   // Tab state: published | draft | pending_review | rejected | trash
   const tabParam = searchParams.get('tab') as WriterTab;
@@ -462,7 +522,7 @@ function WriterDashboardInner() {
     { key: 'trash', label: 'Trash', count: statusCounts.trash, icon: Trash2 },
   ];
 
-  if (!mounted) {
+  if (!mounted || !authChecked) {
     return (
       <div className="min-h-screen bg-[#F1F3F5] flex items-center justify-center">
         <div className="w-8 h-8 border-3 border-[#1642D0] border-t-transparent rounded-full animate-spin" />
@@ -681,17 +741,30 @@ function WriterDashboardInner() {
           <div className="z-10 shrink-0">
             <button
               type="button"
-              onClick={() => router.push('/writer')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1642D0] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-full shadow-sm transition-colors cursor-pointer"
+              disabled={effectiveOnHold}
+              onClick={() => {
+                if (effectiveOnHold) {
+                  showToast('Your contributor account is on hold. Submissions are locked.', 'error');
+                  return;
+                }
+                router.push('/writer');
+              }}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 font-bold text-xs sm:text-sm rounded-full shadow-sm transition-colors ${
+                effectiveOnHold
+                  ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                  : 'bg-[#1642D0] hover:bg-blue-700 text-white cursor-pointer'
+              }`}
             >
               <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Create New Post</span>
+              <span>{effectiveOnHold ? 'Submissions Locked' : 'Create New Post'}</span>
             </button>
           </div>
         </div>
 
+        {/* MAIN DASHBOARD AREA: Full width for Staff Writer (Image 1); 2-column with Contributor Panel on right (Image 2) */}
+        <div className={isContributor ? 'flex flex-col lg:flex-row items-start gap-5 xl:gap-6' : ''}>
         {/* WHITE CARD CONTAINER FOR ARTICLES (Matching Reader Dashboard format) */}
-        <div className="w-full bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden">
+        <div className={`${isContributor ? 'flex-1 min-w-0 ' : ''}w-full bg-white border border-slate-200/90 rounded-xl shadow-xs overflow-hidden`}>
           
           {/* NAVIGATION TABS WITH ICONS & BADGES (Matching Reader Dashboard divide-x format) */}
           <div className="border-b border-slate-200 bg-slate-50/70">
@@ -704,7 +777,9 @@ function WriterDashboardInner() {
                     key={tab.key}
                     type="button"
                     onClick={() => handleTabChange(tab.key)}
-                    className={`py-4 px-5 sm:px-7 inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    className={`py-4 ${
+                      isContributor ? 'px-3 sm:px-4 gap-1.5' : 'px-5 sm:px-7 gap-2.5'
+                    } inline-flex items-center text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap ${
                       isActive
                         ? 'bg-white text-slate-950 border-b-2 border-b-[#1642D0] shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/60'
@@ -746,22 +821,22 @@ function WriterDashboardInner() {
 
             {/* 5-Column Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[760px]">
+              <table className={`w-full text-left border-collapse ${isContributor ? 'min-w-[620px] lg:min-w-0' : 'min-w-[760px]'}`}>
                 <thead>
                   <tr className="border-b border-slate-100 text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    <th className="py-3 px-6 sm:px-8 w-[46%] font-semibold">
+                    <th className={isContributor ? 'py-3 px-4 sm:px-5 xl:w-[34%] font-semibold' : 'py-3 px-6 sm:px-8 w-[46%] font-semibold'}>
                       POST TITLE &amp; SUMMARY
                     </th>
-                    <th className="py-3 px-4 w-[16%] font-semibold">
+                    <th className={isContributor ? 'py-3 px-2.5 sm:px-3 xl:w-[15%] font-semibold' : 'py-3 px-4 w-[16%] font-semibold'}>
                       CATEGORY
                     </th>
-                    <th className="py-3 px-4 w-[13%] font-semibold">
+                    <th className={isContributor ? 'py-3 px-2.5 sm:px-3 xl:w-[18%] font-semibold' : 'py-3 px-4 w-[13%] font-semibold'}>
                       DATE
                     </th>
-                    <th className="py-3 px-4 w-[12%] font-semibold">
+                    <th className={isContributor ? 'py-3 px-2.5 sm:px-3 xl:w-[11%] font-semibold' : 'py-3 px-4 w-[12%] font-semibold'}>
                       STATUS
                     </th>
-                    <th className="py-3 px-6 sm:px-8 w-[13%] font-semibold">
+                    <th className={isContributor ? 'py-3 pl-2.5 pr-4 sm:pl-3 sm:pr-5 xl:w-[22%] font-semibold whitespace-nowrap' : 'py-3 px-6 sm:px-8 w-[13%] font-semibold'}>
                       ACTIONS
                     </th>
                   </tr>
@@ -793,10 +868,10 @@ function WriterDashboardInner() {
                       return (
                         <tr key={art.id} className="hover:bg-slate-50/60 transition-colors group">
                           {/* 1. POST TITLE AND SUMMARY */}
-                          <td className="py-4 px-6 sm:px-8 align-middle">
-                            <div className="flex items-center gap-3.5 sm:gap-4">
+                          <td className={`${isContributor ? 'py-4 px-4 sm:px-5' : 'py-4 px-6 sm:px-8'} align-middle`}>
+                            <div className={`flex items-center ${isContributor ? 'gap-3' : 'gap-3.5 sm:gap-4'}`}>
                               {/* Square Thumbnail */}
-                              <div className="w-14 h-14 sm:w-16 sm:h-16 aspect-square shrink-0 rounded-md overflow-hidden bg-slate-100 border border-slate-200/80 flex items-center justify-center">
+                              <div className={`${isContributor ? 'w-12 h-12 sm:w-14 sm:h-14' : 'w-14 h-14 sm:w-16 sm:h-16'} aspect-square shrink-0 rounded-md overflow-hidden bg-slate-100 border border-slate-200/80 flex items-center justify-center`}>
                                 {art.imageUrl ? (
                                   <img
                                     src={art.imageUrl}
@@ -840,7 +915,7 @@ function WriterDashboardInner() {
                           </td>
 
                           {/* 2. CATEGORY (Coral/Red bold in Published, normal in others) */}
-                          <td className="py-4 px-4 align-middle">
+                          <td className={`${isContributor ? 'py-4 px-2.5 sm:px-3' : 'py-4 px-4'} align-middle`}>
                             <span
                               className={`text-xs block capitalize ${
                                 activeTab === 'published'
@@ -853,14 +928,14 @@ function WriterDashboardInner() {
                           </td>
 
                           {/* 3. DATE */}
-                          <td className="py-4 px-4 align-middle whitespace-nowrap">
+                          <td className={`${isContributor ? 'py-4 px-2.5 sm:px-3 lg:whitespace-normal xl:whitespace-nowrap' : 'py-4 px-4 whitespace-nowrap'} align-middle`}>
                             <span className="text-xs text-slate-500 font-normal">
                               {art.date || 'Oct 23, 2026'}
                             </span>
                           </td>
 
                           {/* 4. STATUS */}
-                          <td className="py-4 px-4 align-middle whitespace-nowrap">
+                          <td className={`${isContributor ? 'py-4 px-2.5 sm:px-3' : 'py-4 px-4'} align-middle whitespace-nowrap`}>
                             {activeTab === 'published' && (
                               <span className="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase inline-block">
                                 PUBLISHED
@@ -893,7 +968,7 @@ function WriterDashboardInner() {
                           </td>
 
                           {/* 5. ACTIONS */}
-                          <td className="py-4 px-6 sm:px-8 align-middle whitespace-nowrap">
+                          <td className={`${isContributor ? 'py-4 pl-2.5 pr-4 sm:pl-3 sm:pr-5' : 'py-4 px-6 sm:px-8'} align-middle whitespace-nowrap`}>
                             {/* Published Actions: View */}
                             {activeTab === 'published' && (
                               <Link
@@ -906,7 +981,7 @@ function WriterDashboardInner() {
 
                             {/* Draft Actions: Edit Post + Delete icon */}
                             {activeTab === 'draft' && (
-                              <div className="flex items-center gap-3">
+                              <div className={`flex items-center ${isContributor ? 'gap-2.5' : 'gap-3'}`}>
                                 <Link
                                   href={editUrl}
                                   className="text-blue-600 hover:text-blue-800 text-xs font-semibold cursor-pointer"
@@ -926,11 +1001,11 @@ function WriterDashboardInner() {
 
                             {/* Pending Review Actions: REASON + Edit Post + Delete icon */}
                             {activeTab === 'pending_review' && (
-                              <div className="flex items-center gap-2.5">
+                              <div className={`flex items-center ${isContributor ? 'gap-2' : 'gap-2.5'}`}>
                                 <button
                                   type="button"
                                   onClick={() => setReasonModalArticle(art)}
-                                  className="bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded shadow-2xs transition-colors cursor-pointer"
+                                  className={`bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider ${isContributor ? 'px-2' : 'px-2.5'} py-1 rounded shadow-2xs transition-colors cursor-pointer`}
                                 >
                                   REASON
                                 </button>
@@ -953,7 +1028,7 @@ function WriterDashboardInner() {
 
                             {/* Rejected Actions: REASON + Edit Post */}
                             {activeTab === 'rejected' && (
-                              <div className="flex items-center gap-2.5">
+                              <div className={`flex items-center ${isContributor ? 'gap-2' : 'gap-2.5'}`}>
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -961,7 +1036,7 @@ function WriterDashboardInner() {
                                       setReasonModalArticle(art);
                                     }
                                   }}
-                                  className="bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded shadow-2xs transition-colors cursor-pointer"
+                                  className={`bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider ${isContributor ? 'px-2' : 'px-2.5'} py-1 rounded shadow-2xs transition-colors cursor-pointer`}
                                 >
                                   REASON
                                 </button>
@@ -984,7 +1059,7 @@ function WriterDashboardInner() {
 
                             {/* Trash Actions: Restore + Delete Permanently */}
                             {activeTab === 'trash' && (
-                              <div className="flex items-center gap-3.5">
+                              <div className={`flex items-center ${isContributor ? 'gap-2.5' : 'gap-3.5'}`}>
                                 <button
                                   type="button"
                                   onClick={() => handleRestore(art)}
@@ -1080,6 +1155,24 @@ function WriterDashboardInner() {
               </div>
             </div>
           </div>
+
+          {isContributor && (
+            <div className="w-full lg:w-[300px] xl:w-[320px] shrink-0">
+              <ContributorQuotaBanner
+                user={user}
+                variant="sidebar"
+                onQuotaLoaded={(quota) => {
+                  setIsAccountHoldLocked(Boolean(quota.isOnHold));
+                  updateUser({
+                    writerType: quota.writerType,
+                    accountHold: quota.isOnHold,
+                    quota,
+                  });
+                }}
+              />
+            </div>
+          )}
+        </div>
         </main>
     </div>
   );

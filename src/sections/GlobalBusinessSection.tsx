@@ -120,8 +120,8 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
     <section className="bg-white pt-3 sm:pt-4 pb-3 sm:pb-4 w-full">
       {/* Section Header */}
       <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-        <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
-          <span className="inline-block w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2.5 shrink-0 self-center" aria-hidden="true" />
+        <h2 className="text-[19px] sm:text-2xl font-serif font-bold text-slate-900 tracking-tight flex items-center">
+          <span className="inline-block w-[15px] h-[15px] sm:w-[19px] sm:h-[19px] border-[2px] border-[#c61830] bg-transparent rounded-none mr-2 sm:mr-2.5 shrink-0 self-center" aria-hidden="true" />
           <Link href="/topic/global-business" className="hover:text-[#c61830] transition-colors no-underline hover:no-underline active:no-underline focus:no-underline">
             Global Business
           </Link>
@@ -153,7 +153,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
         {/* Left Column: Big Lead Story with Pure Photograph Background & HTML Text Overlay matching Image 4 */}
         <div className="lg:col-span-6 flex flex-col justify-between h-full lg:pr-5 xl:pr-6 lg:border-r lg:border-slate-200">
           <article className="group flex flex-col justify-between w-full h-full">
-            <div className="relative h-full flex-1 w-full rounded-none overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[460px] sm:min-h-[500px] lg:min-h-[520px] shadow-sm">
+            <div className="relative h-full flex-1 w-full rounded-none overflow-hidden bg-[#070b19] text-white flex flex-col justify-end min-h-[460px] sm:min-h-[500px] lg:min-h-[520px] shadow-none">
               {/* Clean Photo Background - strictly no embedded text */}
               <img
                 src={featured.imageUrl}
@@ -167,7 +167,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
               {/* Text Overlay: 100% Real Selectable Vector Typography */}
               <div className="relative z-10 p-5 sm:p-7 flex flex-col justify-end">
                 {/* Category Badge */}
-                <span className="inline-block bg-[#c61830] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-xs mb-2.5 w-fit font-sans">
+                <span className="inline-block bg-transparent border-[1.5px] border-[#c61830] rounded-none text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 mb-2.5 w-fit font-sans">
                   {featured.category}
                 </span>
 
@@ -236,7 +236,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                   aria-label={card.title}
                 >
                   <div>
-                    <figure className="relative w-full aspect-[16/9] overflow-hidden rounded-none mb-1.5 border border-slate-200/90 bg-slate-100 flex-shrink-0">
+                    <figure className="relative w-full aspect-[16/9] overflow-hidden rounded-none mb-1.5 border-0 bg-transparent flex-shrink-0">
                       <img
                         src={card.imageUrl}
                         alt={card.title}
@@ -278,7 +278,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                   aria-label={item.title}
                 >
                   {/* Thumbnail */}
-                  <figure className="relative w-28 sm:w-32 md:w-36 lg:w-32 xl:w-36 aspect-[16/9.5] rounded-none overflow-hidden flex-shrink-0 border border-slate-200/90 bg-slate-100">
+                  <figure className="relative w-28 sm:w-32 md:w-36 lg:w-32 xl:w-36 aspect-[16/9.5] rounded-none overflow-hidden flex-shrink-0 border-0 bg-transparent">
                     <img
                       src={item.imageUrl}
                       alt={item.title}

@@ -20,16 +20,18 @@ async function ensureNewslettersColumn() {
 function normalizeNewsletterLabel(raw: string): string {
   const trimmed = String(raw || '').trim();
   if (!trimmed) return '';
-  const slug = trimmed.replace(/^newsletter-/i, '').toLowerCase();
+  const noPrefix = trimmed.replace(/^newsletter-/i, '').trim();
+  const slug = noPrefix.toLowerCase();
   const matched = MAIN_CATEGORIES.find(
     (c) =>
+      String(c.id) === noPrefix ||
       c.slug.toLowerCase() === slug ||
-      c.name.toLowerCase() === trimmed.toLowerCase() ||
-      c.aliases?.some((a) => a.toLowerCase() === slug)
+      c.name.toLowerCase() === noPrefix.toLowerCase() ||
+      (c.id === 1 && slug === 'breaking-business-news') ||
+      (c.id === 7 && (slug === 'technology-ai' || slug === 'technology-and-ai'))
   );
   if (matched) return matched.name.toUpperCase();
-  return trimmed
-    .replace(/^newsletter-/i, '')
+  return noPrefix
     .replace(/-/g, ' ')
     .toUpperCase();
 }

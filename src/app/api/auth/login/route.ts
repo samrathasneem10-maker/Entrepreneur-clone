@@ -1,9 +1,19 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { query } from '@/lib/db';
+import {
+  BLOCKED_ACCOUNT_MESSAGE,
+  ensureWriterQuotaColumns,
+  evaluateAndSyncWriterQuota,
+  normalizeAccountStatus,
+  normalizeUserRole,
+  normalizeWriterType,
+} from '@/lib/writerQuota';
+import { runContributorWeeklySchedulerTick } from '@/lib/contributorAutomation';
 
 export async function POST(request: Request) {
   try {
+    await ensureWriterQuotaColumns();
     const body = await request.json();
     const { email, password } = body;
 
@@ -35,7 +45,7 @@ export async function POST(request: Request) {
 
     // Query MySQL database for user by email
     const users = await query<any[]>(
-      'SELECT id, name, email, password_hash, role, avatar FROM users WHERE LOWER(email) = ? LIMIT 1',
+      'SELECT id, name, email, password_hash, role, writer_type, account_hold, quota_week_start, account_status, writer_name, avatar FROM users WHERE LOWER(email) = ? LIMIT 1',
       [cleanEmail]
     );
 
@@ -46,7 +56,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const user = users[0];
+    let user = users[0];
 
     if (!user.password_hash) {
       return NextResponse.json(
@@ -65,6 +75,46 @@ export async function POST(request: Request) {
       );
     }
 
+    // Sync any missed weekly deadline/blocking state for active Contributors before checking login
+    if (
+      normalizeUserRole(user.role) === 'writer' &&
+      normalizeWriterType(user.writer_type) === 'contributor' &&
+      normalizeAccountStatus(user.account_status) !== 'blocked'
+    ) {
+      try {
+        await runContributorWeeklySchedulerTick({ onlyUserId: Number(user.id) });
+        const refreshedRows = await query<any[]>(
+          'SELECT id, name, email, password_hash, role, writer_type, account_hold, quota_week_start, account_status, writer_name, avatar FROM users WHERE id = ? LIMIT 1',
+          [user.id]
+        );
+        if (refreshedRows?.[0]) {
+          user = refreshedRows[0];
+        }
+      } catch {}
+    }
+
+    // Enforce admin / automated block restriction in backend authentication
+    if (normalizeAccountStatus(user.account_status) === 'blocked') {
+      const blockedRes = NextResponse.json(
+        {
+          success: false,
+          blocked: true,
+          error: BLOCKED_ACCOUNT_MESSAGE,
+        },
+        { status: 403 }
+      );
+      blockedRes.cookies.delete('user_role');
+      blockedRes.cookies.delete('user_email');
+      blockedRes.cookies.set('logged_out', 'true', {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+      });
+      return blockedRes;
+    }
+
     // Determine dashboard redirect based on role
     const normalizedRole = (user.role || 'reader').toLowerCase();
     let redirectUrl = '/dashboard';
@@ -75,11 +125,17 @@ export async function POST(request: Request) {
       redirectUrl = '/dashboard/admin';
     }
 
+    const quota = await evaluateAndSyncWriterQuota({ ...user, role: normalizedRole });
+
     const userProfile = {
       id: user.id,
       name: user.name,
       email: user.email,
       role: normalizedRole,
+      writerType: quota.writerType,
+      accountHold: quota.isOnHold,
+      accountStatus: 'active' as const,
+      quota,
       avatar: user.avatar || '/images/user-avatar-butterfly.png',
     };
 

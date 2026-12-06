@@ -7,7 +7,7 @@ import { useAuth } from './AuthContext';
 
 export const LoginForm: React.FC = () => {
   const router = useRouter();
-  const { openSignup, loginUser, closeAuth } = useAuth();
+  const { openSignup, loginUser, closeAuth, authBlockedNotice, setAuthBlockedNotice } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,6 +49,7 @@ export const LoginForm: React.FC = () => {
     setEmailError('');
     setPasswordError('');
     setAuthError('');
+    setAuthBlockedNotice(null);
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email.trim() || !emailRegex.test(email.trim())) {
@@ -123,10 +124,10 @@ export const LoginForm: React.FC = () => {
       </div>
 
       {/* Auth Error Banner */}
-      {authError && (
+      {(authError || authBlockedNotice) && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-none text-left animate-in fade-in duration-200">
           <p className="text-xs font-sans text-red-700 font-medium my-0 leading-snug">
-            {authError}
+            {authError || authBlockedNotice}
           </p>
         </div>
       )}

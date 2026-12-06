@@ -62,8 +62,12 @@ import {
   Copy,
   Pause,
   Shield,
+  Ban,
+  AlertTriangle,
 } from 'lucide-react';
 import ProfileSettingsModal from '@/components/writer/ProfileSettingsModal';
+import { AdDimensionBox } from '@/components/common/AdDimensionBox';
+import { ManageAdsSection } from '@/components/admin/ManageAdsSection';
 import { MAIN_CATEGORIES, MAIN_CATEGORIES_20 } from '@/data/categoriesData';
 import { convertImageToWebP } from '@/lib/imageUtils';
 import { getStablePlatformThumbnail } from '@/lib/shortsThumbnails';
@@ -80,7 +84,7 @@ export type AdminTab =
   | 'backups'
   | 'shorts';
 
-export type UserRoleTab = 'all' | 'admin' | 'writer' | 'reader';
+export type UserRoleTab = 'all' | 'admin' | 'writer' | 'reader' | 'blocked';
 
 export interface PendingArticle {
   id: string | number;
@@ -111,6 +115,8 @@ export interface PendingArticle {
   focusKeyword?: string;
   metaDescription?: string;
   cardSummary?: string;
+  targetedEmails?: string[];
+  broadcastToSubscribers?: boolean;
 }
 
 export interface AdminAuthorProfile {
@@ -280,6 +286,18 @@ export interface UserItem {
   name: string;
   email: string;
   role: 'admin' | 'writer' | 'reader';
+  writerType?: 'staff' | 'contributor';
+  accountHold?: boolean;
+  accountStatus?: 'active' | 'blocked';
+  blockedAt?: string | null;
+  blockedBy?: string | null;
+  unblockedAt?: string | null;
+  unblockedBy?: string | null;
+  blockingReason?: string | null;
+  lastWeekSubmittedCount?: number | null;
+  weeklySubmitted?: number;
+  weeklyTarget?: number;
+  weekEndsAt?: string | null;
   isDefaultAdmin?: boolean;
   avatar?: string;
   bio?: string;
@@ -634,6 +652,7 @@ function computeUserCounts(list: UserItem[]) {
     admins: list.filter((u) => u.role === 'admin').length,
     writers: list.filter((u) => u.role === 'writer').length,
     readers: list.filter((u) => u.role === 'reader').length,
+    blocked: list.filter((u) => u.accountStatus === 'blocked').length,
   };
 }
 
@@ -769,13 +788,63 @@ export default function AdminDashboardContent() {
 
   // Users Desk Data
   const [usersList, setUsersList] = useState<UserItem[]>([]);
-  const [userCounts, setUserCounts] = useState({ all: 40, admins: 8, writers: 12, readers: 20 });
+  const [userCounts, setUserCounts] = useState({ all: 40, admins: 8, writers: 12, readers: 20, blocked: 0 });
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
 
   // Newsletter Subscribers Data
   const [subscribersList, setSubscribersList] = useState<SubscriberItem[]>([]);
   const [selectedSubscriberEmails, setSelectedSubscriberEmails] = useState<string[]>([]);
   const [isLoadingSubscribers, setIsLoadingSubscribers] = useState(false);
+
+  // Newsletter Email Automation & Delivery History State
+  const [newsletterDeliveries, setNewsletterDeliveries] = useState<any[]>([]);
+  const [deliverySummary, setDeliverySummary] = useState<{ total: number; sent: number; failed: number }>({
+    total: 0,
+    sent: 0,
+    failed: 0,
+  });
+  const [isLoadingDeliveries, setIsLoadingDeliveries] = useState(false);
+  const [emailConfigStatus, setEmailConfigStatus] = useState<{
+    configured: boolean;
+    provider: string;
+    smtpHost: string;
+    smtpPort: number;
+    smtpSecure: boolean;
+    smtpUser: string;
+    hasPassword: boolean;
+    fromName: string;
+    fromEmail: string;
+    replyToEmail: string;
+    enabled: boolean;
+  }>({
+    configured: false,
+    provider: 'none',
+    smtpHost: 'smtp.gmail.com',
+    smtpPort: 587,
+    smtpSecure: false,
+    smtpUser: '',
+    hasPassword: false,
+    fromName: 'United States Today',
+    fromEmail: 'headlines@united-statestoday.com',
+    replyToEmail: 'headlines@united-statestoday.com',
+    enabled: true,
+  });
+  const [showEmailSettingsModal, setShowEmailSettingsModal] = useState(false);
+  const [smtpHostInput, setSmtpHostInput] = useState('smtp.gmail.com');
+  const [smtpPortInput, setSmtpPortInput] = useState('587');
+  const [smtpSecureInput, setSmtpSecureInput] = useState(false);
+  const [smtpUserInput, setSmtpUserInput] = useState('');
+  const [smtpPassInput, setSmtpPassInput] = useState('');
+  const [fromNameInput, setFromNameInput] = useState('United States Today');
+  const [fromEmailInput, setFromEmailInput] = useState('headlines@united-statestoday.com');
+  const [replyToInput, setReplyToInput] = useState('headlines@united-statestoday.com');
+  const [emailEnabledInput, setEmailEnabledInput] = useState(true);
+  const [isSavingEmailSettings, setIsSavingEmailSettings] = useState(false);
+  const [testEmailInput, setTestEmailInput] = useState('');
+  const [isSendingTestEmail, setIsSendingTestEmail] = useState(false);
+  const [showEmailPreviewModal, setShowEmailPreviewModal] = useState(false);
+  const [emailPreviewHtml, setEmailPreviewHtml] = useState('');
+  const [emailPreviewSubject, setEmailPreviewSubject] = useState('');
 
   // Pending Articles List (Overview Tab)
   const [isLoadingPending, setIsLoadingPending] = useState(true);
@@ -897,11 +966,10 @@ export default function AdminDashboardContent() {
   const [reviewHomepagePlacement, setReviewHomepagePlacement] = useState('none');
   const [reviewNewsletterBanner, setReviewNewsletterBanner] = useState('auto');
   const [showEmailDistModal, setShowEmailDistModal] = useState(false);
-  const [distEmails, setDistEmails] = useState<string[]>([
-    'vip@unitedstatestoday.com',
-    'press@partnerdesk.org',
-  ]);
+  const [distEmails, setDistEmails] = useState<string[]>([]);
+  const [broadcastToSubscribers, setBroadcastToSubscribers] = useState(true);
   const [newDistEmail, setNewDistEmail] = useState('');
+  const [isSavingRecipients, setIsSavingRecipients] = useState(false);
   const [isGeneratingSeo, setIsGeneratingSeo] = useState(false);
 
   // Published Articles & DB Status
@@ -935,15 +1003,23 @@ export default function AdminDashboardContent() {
   const [showAddUserModal, setShowAddUserModal] = useState(() => searchParams?.get('addUser') === 'true');
   const [showEditUserModal, setShowEditUserModal] = useState(false);
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
+  const [showBlockUserModal, setShowBlockUserModal] = useState(false);
+  const [showUnblockUserModal, setShowUnblockUserModal] = useState(false);
   const [userToEdit, setUserToEdit] = useState<UserItem | null>(null);
   const [userToDelete, setUserToDelete] = useState<UserItem | null>(null);
+  const [userToBlock, setUserToBlock] = useState<UserItem | null>(null);
+  const [userToUnblock, setUserToUnblock] = useState<UserItem | null>(null);
+  const [isTogglingBlock, setIsTogglingBlock] = useState(false);
 
   // Form states for Add / Edit User
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formRole, setFormRole] = useState<'admin' | 'writer' | 'reader'>('writer');
+  const [formWriterType, setFormWriterType] = useState<'staff' | 'contributor'>('staff');
+  const [formAccountHold, setFormAccountHold] = useState<boolean>(false);
   const [formPassword, setFormPassword] = useState('');
   const [showEditPassword, setShowEditPassword] = useState(false);
+  const [openWriterTypeMenuEmail, setOpenWriterTypeMenuEmail] = useState<string | null>(null);
 
   // Pagination states
   const [overviewPage, setOverviewPage] = useState(1);
@@ -2610,6 +2686,149 @@ export default function AdminDashboardContent() {
     }
   };
 
+  // Fetch Newsletter Delivery History & Email Service Config
+  const fetchNewsletterDeliveries = async () => {
+    setIsLoadingDeliveries(true);
+    try {
+      const res = await fetch('/api/newsletter/deliveries', { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        setNewsletterDeliveries(Array.isArray(data.deliveries) ? data.deliveries : []);
+        setDeliverySummary(data.summary || { total: 0, sent: 0, failed: 0 });
+        if (data.settings) {
+          setEmailConfigStatus(data.settings);
+          setSmtpHostInput(data.settings.smtpHost || 'smtp.gmail.com');
+          setSmtpPortInput(String(data.settings.smtpPort || 587));
+          setSmtpSecureInput(Boolean(data.settings.smtpSecure));
+          setSmtpUserInput(data.settings.smtpUser || '');
+          setFromNameInput(data.settings.fromName || 'United States Today');
+          setFromEmailInput(data.settings.fromEmail || 'headlines@united-statestoday.com');
+          setReplyToInput(data.settings.replyToEmail || 'headlines@united-statestoday.com');
+          setEmailEnabledInput(data.settings.enabled !== false);
+        }
+      }
+    } catch {} finally {
+      setIsLoadingDeliveries(false);
+    }
+  };
+
+  const handleSaveEmailSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingEmailSettings(true);
+    try {
+      const res = await fetch('/api/newsletter/deliveries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_settings',
+          smtpHost: smtpHostInput,
+          smtpPort: Number(smtpPortInput) || 587,
+          smtpSecure: smtpSecureInput,
+          smtpUser: smtpUserInput,
+          smtpPass: smtpPassInput,
+          fromName: fromNameInput,
+          fromEmail: fromEmailInput,
+          replyToEmail: replyToInput,
+          enabled: emailEnabledInput,
+        }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        await fetchNewsletterDeliveries();
+        setSmtpPassInput('');
+        if (data.verified) {
+          showToast(data.message || 'Email settings saved & SMTP verified!');
+          setShowEmailSettingsModal(false);
+        } else if (data.verifyError) {
+          showToast(data.message, 'warning');
+        } else {
+          showToast(data.message || 'Email settings saved.');
+          setShowEmailSettingsModal(false);
+        }
+      } else {
+        showToast(data?.error || 'Failed to save email settings.', 'error');
+      }
+    } catch {
+      showToast('Failed to save email settings.', 'error');
+    } finally {
+      setIsSavingEmailSettings(false);
+    }
+  };
+
+  const handleSendTestNewsletter = async () => {
+    if (!testEmailInput.trim() || !testEmailInput.includes('@')) {
+      showToast('Please enter a valid recipient email for test delivery.', 'error');
+      return;
+    }
+    setIsSendingTestEmail(true);
+    try {
+      const res = await fetch('/api/newsletter/deliveries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_test',
+          testEmail: testEmailInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        showToast(data.message || `Test newsletter sent to ${testEmailInput.trim()}!`);
+      } else {
+        showToast(data?.error || 'Failed to send test newsletter.', 'error');
+      }
+    } catch {
+      showToast('Network error sending test email.', 'error');
+    } finally {
+      setIsSendingTestEmail(false);
+    }
+  };
+
+  const handlePreviewNewsletterEmail = async (articleSlug?: string) => {
+    try {
+      const res = await fetch('/api/newsletter/deliveries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'preview', articleSlug }),
+      });
+      const data = await res.json();
+      if (data?.success && data.html) {
+        setEmailPreviewSubject(data.subject || 'United States Today Newsletter');
+        setEmailPreviewHtml(data.html);
+        setShowEmailPreviewModal(true);
+      } else {
+        showToast('Could not generate newsletter email preview.', 'error');
+      }
+    } catch {
+      showToast('Could not generate newsletter email preview.', 'error');
+    }
+  };
+
+  const handleRetryNewsletterDelivery = async (articleSlug: string) => {
+    try {
+      const res = await fetch('/api/newsletter/deliveries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'resend_article', articleSlug, forceResend: true }),
+      });
+      const data = await res.json();
+      await fetchNewsletterDeliveries();
+      if (data?.success && data.summary) {
+        const s = data.summary;
+        if (s.sentCount > 0) {
+          showToast(`Newsletter sent to ${s.sentCount} subscriber(s).`);
+        } else if (s.failedCount > 0) {
+          showToast(`Delivery failed for ${s.failedCount} recipient(s). Check Email Settings.`, 'error');
+        } else {
+          showToast(s.skippedReason || 'No matching subscribers found.', 'warning');
+        }
+      } else {
+        showToast(data?.error || 'Retry failed.', 'error');
+      }
+    } catch {
+      showToast('Retry failed.', 'error');
+    }
+  };
+
   // Fetch Stats & Pending Review Articles
   const fetchStats = async () => {
     try {
@@ -2666,6 +2885,8 @@ export default function AdminDashboardContent() {
             focusKeyword: a.focusKeyword,
             metaDescription: a.metaDescription,
             cardSummary: a.cardSummary,
+            targetedEmails: Array.isArray(a.targetedEmails) ? a.targetedEmails : [],
+            broadcastToSubscribers: a.broadcastToSubscribers !== undefined ? Boolean(a.broadcastToSubscribers) : true,
           };
         });
         setPendingArticles(mapped);
@@ -2724,6 +2945,7 @@ export default function AdminDashboardContent() {
     fetchUsers();
     fetchStats();
     fetchSubscribers();
+    fetchNewsletterDeliveries();
     fetchPublishedArticles();
     fetchDbStatus();
 
@@ -2739,13 +2961,17 @@ export default function AdminDashboardContent() {
   // Filtered Users based on selected role tab & search input
   const displayedUsers = usersList.filter((u) => {
     const matchesRole =
-      activeUserRoleTab === 'all' || u.role.toLowerCase() === activeUserRoleTab;
+      activeUserRoleTab === 'all' ||
+      (activeUserRoleTab === 'blocked'
+        ? u.accountStatus === 'blocked'
+        : u.role.toLowerCase() === activeUserRoleTab);
     const q = userSearchQuery.trim().toLowerCase();
     const matchesQuery =
       !q ||
       u.name.toLowerCase().includes(q) ||
       u.email.toLowerCase().includes(q) ||
-      u.role.toLowerCase().includes(q);
+      u.role.toLowerCase().includes(q) ||
+      (u.blockingReason || '').toLowerCase().includes(q);
     return matchesRole && matchesQuery;
   });
 
@@ -2848,6 +3074,7 @@ export default function AdminDashboardContent() {
     router.replace(`/admin?tab=${tab}`);
     if (tab === 'newsletter') {
       fetchSubscribers();
+      fetchNewsletterDeliveries();
     }
   };
 
@@ -2942,6 +3169,12 @@ export default function AdminDashboardContent() {
       setReviewCardSummary(art.cardSummary || art.excerpt || '');
     }
 
+    setDistEmails(Array.isArray(art.targetedEmails) ? art.targetedEmails : []);
+    setBroadcastToSubscribers(
+      art.broadcastToSubscribers !== undefined ? Boolean(art.broadcastToSubscribers) : true
+    );
+    setNewDistEmail('');
+
     // Build initial editor HTML (unescape any stored HTML entities)
     let initialHtml = art.content || '';
     if (initialHtml.includes('&lt;p') || initialHtml.includes('&lt;figure') || initialHtml.includes('&lt;div')) {
@@ -3033,6 +3266,8 @@ export default function AdminDashboardContent() {
           readTime: reviewReadDuration,
           placement: reviewHomepagePlacement,
           newsletterBanner: reviewNewsletterBanner,
+          targetedEmails: distEmails,
+          broadcastToSubscribers,
         }),
       });
       const data = await res.json().catch(() => ({ success: res.ok }));
@@ -3049,7 +3284,20 @@ export default function AdminDashboardContent() {
       setSelectedReviewArticle(null);
       fetchStats();
       fetchPublishedArticles();
-      showToast(`Article "${reviewTitle.slice(0, 35)}..." Approved & Published successfully!`);
+      fetchNewsletterDeliveries();
+      const nlInfo = data?.newsletterDelivery;
+      if (nlInfo?.triggered && nlInfo.sentCount > 0) {
+        showToast(
+          `Article "${reviewTitle.slice(0, 30)}..." published & newsletter sent to ${nlInfo.sentCount} subscriber(s)!`
+        );
+      } else if (nlInfo?.triggered && nlInfo.failedCount > 0) {
+        showToast(
+          `Article published! Newsletter logged (${nlInfo.failedCount} failed — configure SMTP in Newsletter tab).`,
+          'warning'
+        );
+      } else {
+        showToast(`Article "${reviewTitle.slice(0, 35)}..." Approved & Published successfully!`);
+      }
     } catch {
       showToast('Error approving article.', 'error');
     } finally {
@@ -3136,7 +3384,20 @@ export default function AdminDashboardContent() {
       setCompletedReleasesCount((prev) => prev + 1);
       setSelectedReviewArticle(null);
       fetchPublishedArticles();
-      showToast(`Article "${article.title.slice(0, 35)}..." has been Approved & Published!`);
+      fetchNewsletterDeliveries();
+      const nlInfo = data?.newsletterDelivery;
+      if (nlInfo?.triggered && nlInfo.sentCount > 0) {
+        showToast(
+          `Article "${article.title.slice(0, 30)}..." published & newsletter sent to ${nlInfo.sentCount} subscriber(s)!`
+        );
+      } else if (nlInfo?.triggered && nlInfo.failedCount > 0) {
+        showToast(
+          `Article published! Newsletter logged (${nlInfo.failedCount} failed — configure SMTP in Newsletter tab).`,
+          'warning'
+        );
+      } else {
+        showToast(`Article "${article.title.slice(0, 35)}..." has been Approved & Published!`);
+      }
     } catch {
       showToast('Error approving article.', 'error');
     } finally {
@@ -3223,6 +3484,7 @@ export default function AdminDashboardContent() {
           name: formName.trim(),
           email: formEmail.trim(),
           role: formRole,
+          writerType: formRole === 'writer' ? formWriterType : 'staff',
           password: formPassword || 'Password123!',
         }),
       });
@@ -3237,6 +3499,7 @@ export default function AdminDashboardContent() {
         setShowAddUserModal(false);
         setFormName('');
         setFormEmail('');
+        setFormWriterType('staff');
         setFormPassword('Password123!');
         showToast(`User ${data.user.name} successfully added!`);
       } else {
@@ -3244,6 +3507,46 @@ export default function AdminDashboardContent() {
       }
     } catch {
       showToast('Failed to add user.', 'error');
+    }
+  };
+
+  // Quick-switch Writer Account Type (Staff Writer <-> Contributor) or Lift Hold
+  const handleQuickWriterTypeChange = async (
+    targetUser: UserItem,
+    nextWriterType: 'staff' | 'contributor',
+    nextAccountHold?: boolean
+  ) => {
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: targetUser.id,
+          name: targetUser.name,
+          email: targetUser.email,
+          originalEmail: targetUser.email,
+          role: 'writer',
+          writerType: nextWriterType,
+          accountHold: typeof nextAccountHold === 'boolean' ? nextAccountHold : false,
+          requesterEmail: user?.email,
+        }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setOpenWriterTypeMenuEmail(null);
+        await fetchUsers();
+        if (nextAccountHold === false && targetUser.accountHold) {
+          showToast(`Restored Contributor access for ${targetUser.name}!`);
+        } else {
+          showToast(
+            `Updated ${targetUser.name} to ${nextWriterType === 'contributor' ? 'Contributor' : 'Staff Writer'}.`
+          );
+        }
+      } else {
+        showToast(data?.error || 'Failed to update writer access.', 'error');
+      }
+    } catch {
+      showToast('Failed to update writer access.', 'error');
     }
   };
 
@@ -3262,19 +3565,15 @@ export default function AdminDashboardContent() {
           email: formEmail.trim(),
           originalEmail: userToEdit.email,
           role: formRole,
+          writerType: formRole === 'writer' ? formWriterType : 'staff',
+          accountHold: formRole === 'writer' && formWriterType === 'contributor' ? formAccountHold : false,
           password: formPassword.trim() || undefined,
           requesterEmail: user?.email,
         }),
       });
       const data = await res.json();
       if (data?.success) {
-        const updated = usersList.map((u) =>
-          u.id === userToEdit.id
-            ? { ...u, name: formName.trim(), email: formEmail.trim().toLowerCase(), role: formRole }
-            : u
-        );
-        setUsersList(updated);
-        setUserCounts(computeUserCounts(updated));
+        await fetchUsers();
         setShowEditUserModal(false);
         setUserToEdit(null);
         showToast('User updated successfully!');
@@ -3310,6 +3609,106 @@ export default function AdminDashboardContent() {
       showToast(`User ${removedName} deleted.`);
     } catch {
       showToast('Failed to delete user.', 'error');
+    }
+  };
+
+  // Block Writer Account
+  const handleBlockUserConfirm = async () => {
+    if (!userToBlock || isTogglingBlock) return;
+    setIsTogglingBlock(true);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: userToBlock.id,
+          name: userToBlock.name,
+          email: userToBlock.email,
+          originalEmail: userToBlock.email,
+          role: userToBlock.role,
+          writerType: userToBlock.writerType || 'staff',
+          action: 'block',
+          requesterEmail: user?.email,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        showToast(data?.error || 'Failed to block user account.', 'error');
+        return;
+      }
+      const targetEmailLower = String(userToBlock.email || '').toLowerCase().trim();
+      setUsersList((prev) =>
+        prev.map((u) =>
+          String(u.email || '').toLowerCase().trim() === targetEmailLower
+            ? {
+                ...u,
+                accountStatus: 'blocked',
+                blockedAt: data?.user?.blockedAt || new Date().toISOString(),
+                blockedBy: data?.user?.blockedBy || user?.email || 'admin',
+              }
+            : u
+        )
+      );
+      const blockedName = userToBlock.name;
+      setShowBlockUserModal(false);
+      setUserToBlock(null);
+      showToast(`Blocked login access for ${blockedName}.`);
+      fetchUsers();
+    } catch {
+      showToast('Failed to block user account.', 'error');
+    } finally {
+      setIsTogglingBlock(false);
+    }
+  };
+
+  // Unblock Writer Account
+  const handleUnblockUserConfirm = async () => {
+    if (!userToUnblock || isTogglingBlock) return;
+    setIsTogglingBlock(true);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: userToUnblock.id,
+          name: userToUnblock.name,
+          email: userToUnblock.email,
+          originalEmail: userToUnblock.email,
+          role: userToUnblock.role,
+          writerType: userToUnblock.writerType || 'staff',
+          action: 'unblock',
+          requesterEmail: user?.email,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        showToast(data?.error || 'Failed to unblock user account.', 'error');
+        return;
+      }
+      const targetEmailLower = String(userToUnblock.email || '').toLowerCase().trim();
+      setUsersList((prev) =>
+        prev.map((u) =>
+          String(u.email || '').toLowerCase().trim() === targetEmailLower
+            ? {
+                ...u,
+                accountStatus: 'active',
+                accountHold: false,
+                blockingReason: null,
+                unblockedAt: data?.user?.unblockedAt || new Date().toISOString(),
+                unblockedBy: data?.user?.unblockedBy || user?.email || 'admin',
+              }
+            : u
+        )
+      );
+      const unblockedName = userToUnblock.name;
+      setShowUnblockUserModal(false);
+      setUserToUnblock(null);
+      showToast(`Restored login access for ${unblockedName}.`);
+      fetchUsers();
+    } catch {
+      showToast('Failed to unblock user account.', 'error');
+    } finally {
+      setIsTogglingBlock(false);
     }
   };
 
@@ -4308,7 +4707,11 @@ export default function AdminDashboardContent() {
                         className="w-full mt-1 py-1.5 px-3 bg-white hover:bg-slate-50 border border-blue-200 rounded-xl text-xs font-semibold text-blue-700 transition-colors shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Mail className="w-3.5 h-3.5 text-blue-600" />
-                        <span>Mail Box (Add Recipients)</span>
+                        <span>
+                          {distEmails.length > 0
+                            ? `Mail Box (${distEmails.length} Recipient${distEmails.length === 1 ? '' : 's'})`
+                            : 'Mail Box (Add Recipients)'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -4723,14 +5126,10 @@ export default function AdminDashboardContent() {
                     <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
                       ADVERTISEMENT
                     </p>
-                    <div className="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none">
-                      <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans tracking-wide">
-                        300 × 400 Banner
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                        Your Advertisement Here
-                      </span>
-                    </div>
+                    <AdDimensionBox
+                      fallbackSize="760 × 144 Banner"
+                      className="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none"
+                    />
                   </div>
 
                   {/* Join the Conversation Section */}
@@ -4781,14 +5180,10 @@ export default function AdminDashboardContent() {
                     <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
                       ADVERTISEMENT
                     </p>
-                    <div className="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none">
-                      <span className="text-xs sm:text-[13px] font-semibold text-slate-600 font-sans tracking-wide">
-                        300 × 400 Banner
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-sans mt-0.5">
-                        Your Advertisement Here
-                      </span>
-                    </div>
+                    <AdDimensionBox
+                      fallbackSize="340 × 192 Banner"
+                      className="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-5 text-center shadow-2xs rounded-none"
+                    />
                   </div>
 
                   {/* Horizontal Line before Latest Article */}
@@ -5173,76 +5568,215 @@ export default function AdminDashboardContent() {
         {/* Targeted Email Distribution Modal */}
         {showEmailDistModal && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-blue-600" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 m-0">
-                    Targeted Email Distribution
-                  </h3>
+            <div className="bg-white rounded-2xl max-w-[490px] w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 mt-0.5">
+                    <Mail className="w-4 h-4 text-[#0B4F8A]" />
+                  </div>
+                  <div>
+                    <h3 className="text-[15px] font-bold text-slate-900 m-0 leading-snug">
+                      Article Mail Box &amp; Targeted Distribution
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1 mb-0 leading-relaxed">
+                      Add specific emails (VIPs, clients, sponsors) to receive this article upon publication.
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowEmailDistModal(false)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <p className="text-xs text-slate-500 mt-2">
-                Recipients added here will automatically receive a curated edition of this story upon approval.
-              </p>
-
-              <div className="mt-4 flex flex-col gap-2">
+              <div className="mt-5 flex flex-col gap-2">
+                <label className="text-xs font-bold text-slate-800">
+                  Add Recipient Emails
+                </label>
                 <div className="flex items-center gap-2">
                   <input
-                    type="email"
+                    type="text"
                     value={newDistEmail}
-                    onChange={(e) => setNewDistEmail(e.target.value)}
-                    placeholder="Enter recipient email..."
-                    className="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#1642D0]"
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val.includes(',')) {
+                        const parts = val.split(',');
+                        const trailing = parts.pop() || '';
+                        const candidates = parts
+                          .map((p) => p.trim())
+                          .filter((p) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p));
+                        if (candidates.length > 0) {
+                          setDistEmails((prev) => {
+                            const existing = new Set(prev.map((x) => x.toLowerCase()));
+                            const added = candidates.filter((c) => !existing.has(c.toLowerCase()));
+                            return [...prev, ...added];
+                          });
+                        }
+                        setNewDistEmail(trailing.trimStart());
+                      } else {
+                        setNewDistEmail(val);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ',') {
+                        e.preventDefault();
+                        const candidates = newDistEmail
+                          .split(/[\s,;]+/)
+                          .map((p) => p.trim())
+                          .filter((p) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p));
+                        if (candidates.length > 0) {
+                          setDistEmails((prev) => {
+                            const existing = new Set(prev.map((x) => x.toLowerCase()));
+                            const added = candidates.filter((c) => !existing.has(c.toLowerCase()));
+                            return [...prev, ...added];
+                          });
+                          setNewDistEmail('');
+                        } else if (newDistEmail.trim()) {
+                          showToast('Please enter a valid email address.', 'error');
+                        }
+                      }
+                    }}
+                    placeholder="e.g. client@company.com, editor@partner.com"
+                    className="flex-1 px-3.5 py-2.5 border border-slate-200 rounded-xl text-xs placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#0B4F8A] focus:border-[#0B4F8A]"
                   />
                   <button
                     type="button"
                     onClick={() => {
-                      if (newDistEmail.trim() && !distEmails.includes(newDistEmail.trim())) {
-                        setDistEmails([...distEmails, newDistEmail.trim()]);
+                      const candidates = newDistEmail
+                        .split(/[\s,;]+/)
+                        .map((p) => p.trim())
+                        .filter((p) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p));
+                      if (candidates.length > 0) {
+                        setDistEmails((prev) => {
+                          const existing = new Set(prev.map((x) => x.toLowerCase()));
+                          const added = candidates.filter((c) => !existing.has(c.toLowerCase()));
+                          return [...prev, ...added];
+                        });
                         setNewDistEmail('');
+                      } else if (newDistEmail.trim()) {
+                        showToast('Please enter a valid email address.', 'error');
                       }
                     }}
-                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl cursor-pointer"
+                    className="px-4 py-2.5 bg-[#0B4F8A] hover:bg-[#093D6B] text-white text-xs font-bold rounded-xl cursor-pointer whitespace-nowrap transition-colors"
                   >
-                    Add
+                    + Add
                   </button>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 mt-2 max-h-36 overflow-y-auto p-1">
-                  {distEmails.map((em, idx) => (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 border border-blue-200"
-                    >
-                      <span>{em}</span>
-                      <button
-                        type="button"
-                        onClick={() => setDistEmails(distEmails.filter((_, i) => i !== idx))}
-                        className="hover:text-red-500 cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
+                <p className="text-[11px] text-slate-400 m-0">
+                  Press <strong>Enter</strong> or <strong>comma (,)</strong> to add. You can also paste multiple comma-separated emails.
+                </p>
+
+                <div className="mt-2">
+                  <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    CONFIGURED RECIPIENTS ({distEmails.length})
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 min-h-[78px] max-h-36 overflow-y-auto p-3 flex flex-wrap items-center gap-1.5">
+                    {distEmails.length === 0 ? (
+                      <div className="w-full text-center text-xs text-slate-400 py-2">
+                        No custom emails added yet.
+                      </div>
+                    ) : (
+                      distEmails.map((em, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 shadow-2xs"
+                        >
+                          <span>{em}</span>
+                          <button
+                            type="button"
+                            onClick={() => setDistEmails(distEmails.filter((_, i) => i !== idx))}
+                            className="text-slate-400 hover:text-red-500 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))
+                    )}
+                  </div>
                 </div>
+
+                <label className="mt-2 rounded-xl border border-slate-200 bg-white p-3.5 flex items-start gap-2.5 cursor-pointer hover:bg-slate-50/60 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={broadcastToSubscribers}
+                    onChange={(e) => setBroadcastToSubscribers(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300 accent-[#0B4F8A] cursor-pointer"
+                  />
+                  <div>
+                    <div className="text-xs font-bold text-slate-800">
+                      Broadcast to newsletter subscribers list
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                      Send this article notification to all general newsletter subscribers matching this article category.
+                    </div>
+                  </div>
+                </label>
               </div>
 
-              <div className="mt-5 flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="mt-5 flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowEmailDistModal(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors"
                 >
-                  Done
+                  Close
+                </button>
+                <button
+                  type="button"
+                  disabled={isSavingRecipients}
+                  onClick={async () => {
+                    // Flush any single typed email in input before saving
+                    let finalList = [...distEmails];
+                    const trailing = newDistEmail
+                      .split(/[\s,;]+/)
+                      .map((p) => p.trim())
+                      .filter((p) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p));
+                    if (trailing.length > 0) {
+                      const existing = new Set(finalList.map((x) => x.toLowerCase()));
+                      trailing.forEach((c) => {
+                        if (!existing.has(c.toLowerCase())) {
+                          finalList.push(c);
+                          existing.add(c.toLowerCase());
+                        }
+                      });
+                      setDistEmails(finalList);
+                      setNewDistEmail('');
+                    }
+                    if (selectedReviewArticle) {
+                      setIsSavingRecipients(true);
+                      try {
+                        const res = await fetch('/api/articles', {
+                          method: 'PUT',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            id: selectedReviewArticle.slug || selectedReviewArticle.id,
+                            dbId: selectedReviewArticle.dbId,
+                            targetedEmails: finalList,
+                            broadcastToSubscribers,
+                          }),
+                        });
+                        if (res.ok) {
+                          setSelectedReviewArticle({
+                            ...selectedReviewArticle,
+                            targetedEmails: finalList,
+                            broadcastToSubscribers,
+                          });
+                        }
+                      } catch {} finally {
+                        setIsSavingRecipients(false);
+                      }
+                    }
+                    setShowEmailDistModal(false);
+                    showToast(`Saved ${finalList.length} targeted recipient${finalList.length === 1 ? '' : 's'}.`);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B4F8A] hover:bg-[#093D6B] text-white text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{isSavingRecipients ? 'Saving...' : 'Save Recipients'}</span>
                 </button>
               </div>
             </div>
@@ -5716,6 +6250,8 @@ export default function AdminDashboardContent() {
                     setFormName('');
                     setFormEmail('');
                     setFormRole('writer');
+                    setFormWriterType('staff');
+                    setFormAccountHold(false);
                     setFormPassword('Password123!');
                     setShowAddUserModal(true);
                   }}
@@ -5776,12 +6312,24 @@ export default function AdminDashboardContent() {
               >
                 READERS ({userCounts.readers})
               </button>
+              <button
+                type="button"
+                onClick={() => setActiveUserRoleTab('blocked')}
+                className={`pb-2.5 transition-colors cursor-pointer border-b-2 inline-flex items-center gap-1.5 ${
+                  activeUserRoleTab === 'blocked'
+                    ? 'border-red-600 text-red-600'
+                    : 'border-transparent text-slate-400 hover:text-red-600'
+                }`}
+              >
+                <Ban className="w-3 h-3" />
+                <span>BLOCKED ACCOUNTS ({userCounts.blocked ?? 0})</span>
+              </button>
             </div>
 
             {/* Sub-heading + Quick Filter */}
             <div className="mt-5 mb-3 flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-serif font-bold text-sm text-[#020618] my-0">
-                User Workspace Roles
+                {activeUserRoleTab === 'blocked' ? 'Blocked Contributor & Writer Accounts' : 'User Workspace Roles'}
               </h3>
 
               <div className="relative w-full sm:w-64">
@@ -5796,7 +6344,98 @@ export default function AdminDashboardContent() {
               </div>
             </div>
 
-            <div className="overflow-x-auto no-scrollbar">
+            <div className="overflow-x-auto lg:overflow-visible no-scrollbar">
+              {activeUserRoleTab === 'blocked' ? (
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200/80 text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">
+                      <th className="py-3 px-3">NAME</th>
+                      <th className="py-3 px-3">EMAIL ADDRESS</th>
+                      <th className="py-3 px-3">PREVIOUS WEEK COUNT</th>
+                      <th className="py-3 px-3">BLOCKING DATE</th>
+                      <th className="py-3 px-3">BLOCKING REASON</th>
+                      <th className="py-3 px-3 text-right">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {paginatedUsers.map((u) => {
+                      const prevCountText =
+                        u.role === 'writer' && u.writerType === 'contributor'
+                          ? `${u.lastWeekSubmittedCount ?? u.weeklySubmitted ?? 0}/5 Articles`
+                          : '—';
+                      const blockedDateText = u.blockedAt
+                        ? new Date(u.blockedAt).toLocaleString('en-US', {
+                            month: 'short',
+                            day: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            timeZone: 'Asia/Colombo',
+                          })
+                        : '—';
+                      const reasonText =
+                        u.blockingReason ||
+                        (u.blockedBy === 'system-weekly-quota'
+                          ? 'Weekly requirement (5 articles) not completed'
+                          : 'Blocked by administrator');
+
+                      return (
+                        <tr key={u.id} className="hover:bg-red-50/30 transition-colors">
+                          <td className="py-3.5 px-3 whitespace-nowrap">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-slate-900 text-[13px]">{u.name}</span>
+                              <span className="px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                                {u.role === 'writer'
+                                  ? u.writerType === 'contributor'
+                                    ? 'CONTRIBUTOR'
+                                    : 'STAFF WRITER'
+                                  : u.role.toUpperCase()}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap text-slate-600 font-mono text-[11px]">
+                            {u.email}
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
+                              {prevCountText}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap text-slate-600 text-[11.5px]">
+                            {blockedDateText}
+                          </td>
+                          <td className="py-3.5 px-3 text-slate-700 text-[11.5px] max-w-xs">
+                            {reasonText}
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap text-right">
+                            <div className="inline-flex items-center gap-2 justify-end">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setUserToUnblock(u);
+                                  setShowUnblockUserModal(true);
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold text-white bg-red-600 hover:bg-red-700 border border-red-600 shadow-2xs transition-colors cursor-pointer"
+                                title="Unblock Account"
+                              >
+                                <Ban className="w-3 h-3" />
+                                <span>Unblock</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {!isLoadingUsers && displayedUsers.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="py-12 text-center text-slate-400">
+                          No blocked accounts found.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              ) : (
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200/80 text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">
@@ -5807,7 +6446,7 @@ export default function AdminDashboardContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {paginatedUsers.map((u) => {
+                  {paginatedUsers.map((u, uIdx) => {
                     const isCurrentUserDefaultAdmin = checkIsDefaultAdmin(user);
                     const targetEmail = String(u.email || '').toLowerCase().trim();
                     const loggedInEmail = String(user?.email || '').toLowerCase().trim();
@@ -5855,6 +6494,8 @@ export default function AdminDashboardContent() {
                                   setFormName(u.name);
                                   setFormEmail(u.email);
                                   setFormRole(u.role);
+                                  setFormWriterType(u.writerType || 'staff');
+                                  setFormAccountHold(Boolean(u.accountHold));
                                   setFormPassword('');
                                   setShowEditPassword(false);
                                   setShowEditUserModal(true);
@@ -5882,21 +6523,141 @@ export default function AdminDashboardContent() {
                         </td>
 
                         <td className="py-3.5 px-3 whitespace-nowrap">
-                          <span
-                            className={`px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                              u.role === 'admin'
-                                ? 'bg-rose-50 text-rose-700 border-rose-200'
-                                : u.role === 'writer'
-                                ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            }`}
-                          >
-                            {u.role}
-                          </span>
+                          {u.role === 'writer' ? (
+                            <div className="relative inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={!canEdit}
+                                title={canEdit ? 'Click to switch Staff Writer / Contributor access' : undefined}
+                                onClick={() => {
+                                  if (!canEdit) return;
+                                  setOpenWriterTypeMenuEmail((prev) =>
+                                    prev === u.email ? null : u.email
+                                  );
+                                }}
+                                className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider border transition-all ${
+                                  u.writerType === 'contributor'
+                                    ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+                                    : 'bg-[#EFF4FA] text-slate-800 border-slate-300 hover:bg-slate-200/70'
+                                } ${canEdit ? 'cursor-pointer' : 'cursor-default'}`}
+                              >
+                                {u.writerType === 'contributor' ? 'CONTRIBUTOR' : 'STAFF WRITER'}
+                              </button>
+
+                              {u.writerType === 'contributor' && (
+                                <span className="text-[10px] font-semibold text-slate-500">
+                                  {u.weeklySubmitted ?? 0}/5 wk
+                                </span>
+                              )}
+
+                              {u.writerType === 'contributor' && u.accountHold && (
+                                <span className="px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-red-50 text-red-700 border border-red-200">
+                                  ON HOLD
+                                </span>
+                              )}
+
+                              {u.accountStatus === 'blocked' && (
+                                <span className="px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-red-600 text-white">
+                                  BLOCKED
+                                </span>
+                              )}
+
+                              {canEdit && openWriterTypeMenuEmail === u.email && (
+                                <div
+                                  className={`absolute left-0 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 z-40 animate-in fade-in zoom-in-95 duration-100 ${
+                                    uIdx >= paginatedUsers.length - 2 ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+                                  }`}
+                                >
+                                  <div className="px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                                    Author Account Type
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickWriterTypeChange(u, 'staff', false)}
+                                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between ${
+                                      (u.writerType || 'staff') === 'staff'
+                                        ? 'bg-slate-100 font-bold text-slate-900'
+                                        : 'text-slate-700 hover:bg-slate-50'
+                                    }`}
+                                  >
+                                    <div>
+                                      <div className="font-bold text-[11px] uppercase tracking-wider">STAFF WRITER</div>
+                                      <div className="text-[10px] text-slate-500 font-normal">Submit anytime • No hold</div>
+                                    </div>
+                                    {(u.writerType || 'staff') === 'staff' && <CheckCircle className="w-3.5 h-3.5 text-slate-700 shrink-0" />}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickWriterTypeChange(u, 'contributor', false)}
+                                    className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between mt-0.5 ${
+                                      u.writerType === 'contributor'
+                                        ? 'bg-amber-50 font-bold text-amber-900'
+                                        : 'text-slate-700 hover:bg-slate-50'
+                                    }`}
+                                  >
+                                    <div>
+                                      <div className="font-bold text-[11px] uppercase tracking-wider text-amber-800">CONTRIBUTOR</div>
+                                      <div className="text-[10px] text-slate-500 font-normal">5 articles/week • Hold if missed</div>
+                                    </div>
+                                    {u.writerType === 'contributor' && <CheckCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" />}
+                                  </button>
+                                  {u.writerType === 'contributor' && u.accountHold && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleQuickWriterTypeChange(u, 'contributor', false)}
+                                      className="w-full text-left px-2.5 py-2 mt-1 border-t border-slate-100 rounded-lg text-[11px] font-bold text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                    >
+                                      Restore Access (Lift Hold)
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span
+                              className={`px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                                u.role === 'admin'
+                                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              }`}
+                            >
+                              {u.role}
+                            </span>
+                          )}
                         </td>
 
                         <td className="py-3.5 px-3 whitespace-nowrap text-right">
                           <div className="inline-flex items-center gap-2 justify-end">
+                            {u.role === 'writer' && canEdit && !isTargetCurrentUser && !isTargetDefaultAdmin && (
+                              u.accountStatus === 'blocked' ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUserToUnblock(u);
+                                    setShowUnblockUserModal(true);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold text-white bg-red-600 hover:bg-red-700 border border-red-600 shadow-2xs transition-colors cursor-pointer"
+                                  title="Unblock Writer Account"
+                                >
+                                  <Ban className="w-3 h-3" />
+                                  <span>Unblock</span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUserToBlock(u);
+                                    setShowBlockUserModal(true);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors cursor-pointer"
+                                  title="Block Writer Account"
+                                >
+                                  <Ban className="w-3 h-3" />
+                                  <span>Block</span>
+                                </button>
+                              )
+                            )}
+
                             {canView && (
                               <button
                                 type="button"
@@ -5916,6 +6677,8 @@ export default function AdminDashboardContent() {
                                   setFormName(u.name);
                                   setFormEmail(u.email);
                                   setFormRole(u.role);
+                                  setFormWriterType(u.writerType || 'staff');
+                                  setFormAccountHold(Boolean(u.accountHold));
                                   setFormPassword('');
                                   setShowEditPassword(false);
                                   setShowEditUserModal(true);
@@ -5980,6 +6743,7 @@ export default function AdminDashboardContent() {
                   )}
                 </tbody>
               </table>
+              )}
             </div>
 
             <TablePagination
@@ -6515,46 +7279,7 @@ export default function AdminDashboardContent() {
         {/* TAB 5: MANAGE ADS                                         */}
         {/* ========================================================= */}
         {activeTab === 'manage_ads' && (
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0 mb-4">
-              Advertising Placements Desk
-            </h2>
-            <div className="space-y-3">
-              {adPlacements.map((ad) => (
-                <div
-                  key={ad.id}
-                  className="p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-4"
-                >
-                  <div>
-                    <div className="font-bold text-sm text-slate-900">{ad.title}</div>
-                    <div className="text-xs text-slate-500">
-                      Placement: {ad.placement} • Dimensions: {ad.size}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAdPlacements((prev) =>
-                        prev.map((item) =>
-                          item.id === ad.id ? { ...item, active: !item.active } : item
-                        )
-                      );
-                      showToast(
-                        `${ad.title} ${ad.active ? 'paused' : 'activated'}.`
-                      );
-                    }}
-                    className={`px-3 py-1 rounded-full text-[10px] font-bold border cursor-pointer transition-colors ${
-                      ad.active
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-slate-100 text-slate-500 border-slate-200'
-                    }`}
-                  >
-                    {ad.active ? 'LIVE' : 'PAUSED'}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ManageAdsSection showToast={showToast} />
         )}
 
         {/* ========================================================= */}
@@ -7300,6 +8025,49 @@ export default function AdminDashboardContent() {
                 </div>
               </div>
 
+              {/* Field 5: AUTHOR ACCOUNT TYPE (when Writer is selected) */}
+              {formRole === 'writer' && (
+                <div>
+                  <label className="block text-[11px] font-sans font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                    AUTHOR ACCOUNT TYPE
+                  </label>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setFormWriterType('staff')}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        formWriterType === 'staff'
+                          ? 'bg-[#EFF4FA] border-slate-400 ring-1 ring-slate-400'
+                          : 'bg-white border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-900">
+                        STAFF WRITER
+                      </div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                        Submit anytime • Never held
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormWriterType('contributor')}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        formWriterType === 'contributor'
+                          ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-400'
+                          : 'bg-white border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="text-[10.5px] font-bold uppercase tracking-wider text-amber-800">
+                        CONTRIBUTOR
+                      </div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                        5 articles/week • Hold if missed
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Action Buttons: CANCEL and CREATE USER */}
               <div className="pt-3 flex items-center justify-center gap-3.5">
                 <button
@@ -7475,6 +8243,80 @@ export default function AdminDashboardContent() {
                 </div>
               </div>
 
+              {/* Field 5: AUTHOR ACCOUNT TYPE & HOLD CONTROL (for Writers) */}
+              {formRole === 'writer' && (
+                <div className="space-y-3 pt-1">
+                  <div>
+                    <label className="block text-[10.5px] font-mono font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                      AUTHOR ACCOUNT TYPE
+                    </label>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormWriterType('staff');
+                          setFormAccountHold(false);
+                        }}
+                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                          formWriterType === 'staff'
+                            ? 'bg-[#EFF4FA] border-slate-400 ring-1 ring-slate-400'
+                            : 'bg-white border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-900">
+                          STAFF WRITER
+                        </div>
+                        <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                          Unlimited • Never suspended
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormWriterType('contributor')}
+                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                          formWriterType === 'contributor'
+                            ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-400'
+                            : 'bg-white border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="text-[10.5px] font-bold uppercase tracking-wider text-amber-800">
+                          CONTRIBUTOR
+                        </div>
+                        <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">
+                          5 articles/wk • Hold if missed
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  {formWriterType === 'contributor' && (
+                    <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                      <div>
+                        <div className="text-[11px] font-bold text-slate-800">
+                          Account Submission Status
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {formAccountHold
+                            ? 'On Hold — contributor cannot submit articles'
+                            : `Active — ${userToEdit.weeklySubmitted ?? 0}/5 articles submitted this week`}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setFormAccountHold((prev) => !prev)}
+                        className={`px-3 py-1.5 rounded-lg text-[10.5px] font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                          formAccountHold
+                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
+                            : 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
+                        }`}
+                      >
+                        {formAccountHold ? 'Lift Hold' : 'Put On Hold'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Action Buttons: CANCEL + SAVE CHANGES */}
               <div className="pt-3 flex items-center gap-3">
                 <button
@@ -7523,6 +8365,325 @@ export default function AdminDashboardContent() {
               >
                 Delete User
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Block Account Confirmation Modal */}
+      {showBlockUserModal && userToBlock && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150">
+            <div className="flex items-start gap-3 mb-3.5">
+              <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-red-600" />
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-base sm:text-lg text-slate-900 my-0">
+                  Confirm Block Account
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 my-0">
+                  Prevent this user from logging in.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed my-0 mb-5">
+              Are you sure you want to block{' '}
+              <strong className="text-slate-900">{userToBlock.name}</strong> ({userToBlock.email})?
+              The user will not be able to sign into their account.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={isTogglingBlock}
+                onClick={() => {
+                  setShowBlockUserModal(false);
+                  setUserToBlock(null);
+                }}
+                className="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isTogglingBlock}
+                onClick={handleBlockUserConfirm}
+                className="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg cursor-pointer shadow-sm transition-colors disabled:opacity-50"
+              >
+                {isTogglingBlock ? 'Blocking...' : 'Confirm Block'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Unblock Account Confirmation Modal */}
+      {showUnblockUserModal && userToUnblock && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-150">
+            <div className="flex items-start gap-3 mb-3.5">
+              <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-slate-700" />
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-base sm:text-lg text-slate-900 my-0">
+                  Confirm Unblock Account
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 my-0">
+                  Restore login access for this writer.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed my-0 mb-3.5">
+              Are you sure you want to unblock{' '}
+              <strong className="text-slate-900">{userToUnblock.name}</strong> ({userToUnblock.email})?
+              The user will be able to sign into their account again.
+            </p>
+
+            <div className="mb-5 p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[11.5px] text-amber-900 leading-relaxed space-y-1">
+              <div>
+                <strong>Account Access:</strong> This writer will regain normal login access according to their existing{' '}
+                {userToUnblock.writerType === 'contributor' ? 'Contributor' : 'Staff Writer'} permissions. All articles and profile data remain intact.
+              </div>
+              {userToUnblock.blockingReason && (
+                <div>
+                  <strong>Blocking Reason:</strong> {userToUnblock.blockingReason}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={isTogglingBlock}
+                onClick={() => {
+                  setShowUnblockUserModal(false);
+                  setUserToUnblock(null);
+                }}
+                className="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isTogglingBlock}
+                onClick={handleUnblockUserConfirm}
+                className="px-4 py-2 text-xs font-bold text-white bg-[#020618] hover:bg-slate-800 rounded-lg cursor-pointer shadow-sm transition-colors disabled:opacity-50"
+              >
+                {isTogglingBlock ? 'Unblocking...' : 'Confirm Unblock'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Newsletter Email Settings & Test Modal */}
+      {showEmailSettingsModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[#c61830]" />
+                <h3 className="font-serif font-bold text-base text-slate-900 my-0">
+                  United States Today Email Delivery Settings
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEmailSettingsModal(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEmailSettings} className="mt-4 space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    SENDER NAME
+                  </label>
+                  <input
+                    type="text"
+                    value={fromNameInput}
+                    onChange={(e) => setFromNameInput(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    SENDER EMAIL (FROM)
+                  </label>
+                  <input
+                    type="email"
+                    value={fromEmailInput}
+                    onChange={(e) => setFromEmailInput(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  REPLY-TO EMAIL
+                </label>
+                <input
+                  type="email"
+                  value={replyToInput}
+                  onChange={(e) => setReplyToInput(e.target.value)}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    SMTP HOST
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. smtp.gmail.com"
+                    value={smtpHostInput}
+                    onChange={(e) => setSmtpHostInput(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    SMTP PORT
+                  </label>
+                  <input
+                    type="number"
+                    value={smtpPortInput}
+                    onChange={(e) => setSmtpPortInput(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    SMTP USERNAME
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="SMTP login email or username"
+                    value={smtpUserInput}
+                    onChange={(e) => setSmtpUserInput(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    SMTP PASSWORD / APP PASSWORD
+                  </label>
+                  <input
+                    type="password"
+                    placeholder={emailConfigStatus.hasPassword ? '•••••••• (Saved)' : 'Enter SMTP password'}
+                    value={smtpPassInput}
+                    onChange={(e) => setSmtpPassInput(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={smtpSecureInput}
+                    onChange={(e) => setSmtpSecureInput(e.target.checked)}
+                    className="rounded border-slate-300 accent-[#c61830]"
+                  />
+                  <span>Use SSL/TLS (port 465)</span>
+                </label>
+
+                <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={emailEnabledInput}
+                    onChange={(e) => setEmailEnabledInput(e.target.checked)}
+                    className="rounded border-slate-300 accent-[#c61830]"
+                  />
+                  <span>Auto-send on publish</span>
+                </label>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100">
+                <label className="block text-[10.5px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  SEND TEST NEWSLETTER TO
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="email"
+                    placeholder="Enter your email to receive a test"
+                    value={testEmailInput}
+                    onChange={(e) => setTestEmailInput(e.target.value)}
+                    className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#c61830]"
+                  />
+                  <button
+                    type="button"
+                    disabled={isSendingTestEmail}
+                    onClick={handleSendTestNewsletter}
+                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {isSendingTestEmail ? 'Sending...' : 'Send Test'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-3 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowEmailSettingsModal(false)}
+                  className="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+                >
+                  CANCEL
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEmailSettings}
+                  className="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-[#c61830] hover:bg-[#a51226] rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingEmailSettings ? 'SAVING...' : 'SAVE & VERIFY'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Newsletter Email HTML Preview Modal */}
+      {showEmailPreviewModal && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div>
+                <h3 className="font-serif font-bold text-base text-slate-900 my-0">
+                  United States Today Newsletter Email Preview
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 my-0">
+                  Subject: <strong>{emailPreviewSubject}</strong> &bull; From: United States Today &lt;{emailConfigStatus.fromEmail}&gt; &bull; Reply-To: {emailConfigStatus.replyToEmail}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEmailPreviewModal(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="mt-4 flex-1 overflow-auto rounded-xl border border-slate-200 bg-slate-50">
+              <iframe
+                title="Newsletter Email Preview"
+                srcDoc={emailPreviewHtml}
+                className="w-full h-[540px] border-0 bg-white"
+              />
             </div>
           </div>
         </div>

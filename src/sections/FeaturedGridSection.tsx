@@ -35,7 +35,15 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
             imageUrl: a.imageUrl || '',
           }));
 
-          const combined = [...dbArticles];
+          const combined: Article[] = [];
+          const seenSlugs = new Set<string>();
+          dbArticles.forEach((item) => {
+            const k = (item.slug || item.id || '').toLowerCase();
+            if (!k || !seenSlugs.has(k)) {
+              if (k) seenSlugs.add(k);
+              combined.push(item);
+            }
+          });
           BASELINE_LATEST_NEWS_9.forEach((item) => {
             if (!combined.some((c) => c.slug === item.slug || c.title.toLowerCase() === item.title.toLowerCase())) {
               combined.push(item);
@@ -56,7 +64,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
     <section className="bg-white pt-4 pb-8 w-full border-b border-slate-200/80 mb-8">
       <div className="w-full">
         {/* 4 Dedicated Slots Grid: Exact Reference Image 2 Layout */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-9 sm:gap-7 lg:gap-8 items-stretch">
           {gridArticles.slice(0, 4).map((article, idx) => {
             const articleUrl = getArticleUrl(article);
             const authorSlug = (article.author?.name || 'author')
@@ -65,11 +73,11 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
               .replace(/^-+|-+$/g, '');
 
             return (
-              <article key={article.id || `grid-${idx}`} className="group flex flex-col justify-between w-full h-full">
+              <article key={`${article.id || article.slug || 'grid'}-${idx}`} className="group flex flex-col justify-between w-full h-full">
                 <div className="flex flex-col justify-between h-full no-underline text-inherit">
                   {/* Card Image: Sharp square/rectangular corners matching Reference Image 2 */}
                   <figure
-                    className="relative w-full aspect-[16/10] max-h-[195px] overflow-hidden rounded-none mb-3 border border-slate-200/90 bg-slate-100 flex-shrink-0"
+                    className="relative w-full aspect-[16/10] max-h-[195px] overflow-hidden rounded-none mb-3 border-0 bg-transparent flex-shrink-0"
                     style={{ aspectRatio: '16 / 10' }}
                   >
                     <Link href={articleUrl} className="block w-full h-full cursor-pointer">
@@ -84,7 +92,7 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                             target.src = '/images/home-hero/grid-card-1.png';
                           }
                         }}
-                        className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300 rounded-none"
+                        className="w-full h-full object-cover scale-[1.03] group-hover:scale-105 transition-transform duration-300 rounded-none"
                       />
                     </Link>
                   </figure>

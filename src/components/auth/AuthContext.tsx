@@ -1,12 +1,17 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import type { WriterQuotaStatus, WriterType } from '@/lib/writerQuota';
 
 export interface UserProfile {
   id?: number;
   name: string;
   email: string;
   role: 'reader' | 'writer' | 'admin' | string;
+  writerType?: WriterType;
+  accountHold?: boolean;
+  accountStatus?: 'active' | 'blocked';
+  quota?: WriterQuotaStatus;
   avatar?: string;
   bio?: string;
   title?: string;
@@ -20,6 +25,8 @@ interface AuthContextType {
   user: UserProfile | null;
   isOpen: boolean;
   mode: AuthMode;
+  authBlockedNotice: string | null;
+  setAuthBlockedNotice: (msg: string | null) => void;
   openLogin: () => void;
   openSignup: () => void;
   closeAuth: () => void;
@@ -35,8 +42,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>('login');
+  const [authBlockedNotice, setAuthBlockedNotice] = useState<string | null>(null);
 
-  // Hydrate user session from localStorage and verify with /api/auth/me on mount
+  // Hydrate user session from localStorage and verify with /api/auth/me on mount & focus
   useEffect(() => {
     try {
       const stored = localStorage.getItem('entrepreneur_user');
@@ -47,20 +55,41 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // ignore
     }
 
-    // Verify session with server
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.authenticated && data?.user) {
-          setUser(data.user);
-          try {
-            localStorage.setItem('entrepreneur_user', JSON.stringify(data.user));
-          } catch {
-            // ignore
+    const syncSessionWithServer = () => {
+      fetch('/api/auth/me', { cache: 'no-store' })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.authenticated && data?.user) {
+            setUser(data.user);
+            setAuthBlockedNotice(null);
+            try {
+              localStorage.setItem('entrepreneur_user', JSON.stringify(data.user));
+            } catch {
+              // ignore
+            }
+          } else if (data?.blocked || data?.authenticated === false) {
+            setUser(null);
+            try {
+              localStorage.removeItem('entrepreneur_user');
+            } catch {
+              // ignore
+            }
+            if (data?.blocked && data?.error) {
+              setAuthBlockedNotice(data.error);
+            }
           }
-        }
-      })
-      .catch(() => {});
+        })
+        .catch(() => {});
+    };
+
+    syncSessionWithServer();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncSessionWithServer();
+      }
+    };
+
     // Listen for cross-component user updates
     const handleUserUpdated = (e: any) => {
       if (e?.detail) {
@@ -68,7 +97,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
     };
     window.addEventListener('entrepreneur_user_updated', handleUserUpdated);
-    return () => window.removeEventListener('entrepreneur_user_updated', handleUserUpdated);
+    window.addEventListener('focus', syncSessionWithServer);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      window.removeEventListener('entrepreneur_user_updated', handleUserUpdated);
+      window.removeEventListener('focus', syncSessionWithServer);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
   }, []);
 
   const openLogin = () => {
@@ -129,6 +164,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         user,
         isOpen,
         mode,
+        authBlockedNotice,
+        setAuthBlockedNotice,
         openLogin,
         openSignup,
         closeAuth,
