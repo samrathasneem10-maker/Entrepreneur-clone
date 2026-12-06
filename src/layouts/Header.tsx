@@ -335,7 +335,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
         </div>
 
         {/* Lower Header Bar: Category Navigation matching Reference Image */}
-        <div className="border-t border-slate-200 bg-white">
+        <div className="hidden md:block border-t border-slate-200 bg-white">
           <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-4 md:px-3 lg:px-4 xl:px-6 2xl:px-8">
             <nav className="overflow-x-auto no-scrollbar font-sans py-2 sm:py-2.5">
               <ul className="flex items-center justify-between gap-1.5 sm:gap-2 md:gap-1 lg:gap-1.5 xl:gap-2 2xl:gap-3.5 whitespace-nowrap min-w-max md:min-w-0 w-full">
