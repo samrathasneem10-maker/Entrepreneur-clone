@@ -7481,6 +7481,7 @@ export default function AdminDashboardContent() {
                   <span>{isPingingDb ? 'CREATING...' : 'CREATE B2 BACKUP'}</span>
                 </button>
                 <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
                   <span>UPLOAD JSON RESTORE</span>
                   <input type="file" accept=".json" className="hidden" />
                 </label>
