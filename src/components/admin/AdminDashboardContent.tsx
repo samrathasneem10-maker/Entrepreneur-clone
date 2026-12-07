@@ -1026,6 +1026,7 @@ export default function AdminDashboardContent() {
   const [selectedContactItem, setSelectedContactItem] = useState<any | null>(null);
   const [isLoadingContact, setIsLoadingContact] = useState(false);
   const [advertiseLeads, setAdvertiseLeads] = useState<any[]>([]);
+  const [selectedLeadItem, setSelectedLeadItem] = useState<any | null>(null);
   const [isLoadingLeads, setIsLoadingLeads] = useState(false);
 
   const loadContactSubmissions = async () => {
@@ -7570,17 +7571,27 @@ export default function AdminDashboardContent() {
                           </select>
                         </td>
                         <td className="py-3 px-3 align-top text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await fetch(`/api/advertise-leads?id=${lead.id}`, { method: 'DELETE' });
-                              setAdvertiseLeads((prev) => prev.filter((row) => row.id !== lead.id));
-                            }}
-                            className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedLeadItem(lead)}
+                              className="p-1.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+                              title="View Lead Details"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await fetch(`/api/advertise-leads?id=${lead.id}`, { method: 'DELETE' });
+                                setAdvertiseLeads((prev) => prev.filter((row) => row.id !== lead.id));
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -7697,6 +7708,122 @@ export default function AdminDashboardContent() {
                     <button
                       type="button"
                       onClick={() => setSelectedContactItem(null)}
+                      className="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                    >
+                      CLOSE
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {selectedLeadItem && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+                <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg p-6 relative">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedLeadItem(null)}
+                    className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label="Close"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold mb-2">
+                    {selectedLeadItem.budget || 'Publish Company Article'}
+                  </span>
+                  <h3 className="font-serif font-bold text-lg text-[#020618] my-0">
+                    Advertise Client Lead Details
+                  </h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5 mb-4 pb-3 border-b border-slate-100">
+                    Submitted on{' '}
+                    {selectedLeadItem.created_at
+                      ? new Date(selectedLeadItem.created_at).toLocaleString()
+                      : '—'}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-4 text-xs mb-4">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                        SUBMITTER NAME
+                      </div>
+                      <div className="font-semibold text-slate-900">{selectedLeadItem.name}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                        COMPANY
+                      </div>
+                      <div className="font-semibold text-slate-900">{selectedLeadItem.company || '—'}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                        EMAIL ADDRESS
+                      </div>
+                      <div className="font-semibold text-[#1642D0] break-all">{selectedLeadItem.email}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                        STATUS
+                      </div>
+                      <select
+                        value={selectedLeadItem.status || 'new'}
+                        onChange={async (e) => {
+                          const nextStatus = e.target.value;
+                          await fetch('/api/advertise-leads', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: selectedLeadItem.id, status: nextStatus }),
+                          });
+                          setSelectedLeadItem((prev: any) => (prev ? { ...prev, status: nextStatus } : null));
+                          setAdvertiseLeads((prev) =>
+                            prev.map((row) => (row.id === selectedLeadItem.id ? { ...row, status: nextStatus } : row))
+                          );
+                        }}
+                        className="px-2.5 py-1 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-800"
+                      >
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="closed">Closed</option>
+                      </select>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                        PHONE NUMBER
+                      </div>
+                      <div className="font-semibold text-slate-800">{selectedLeadItem.phone || '—'}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
+                        WHATSAPP
+                      </div>
+                      <div className="font-semibold text-slate-800">{selectedLeadItem.whatsapp || '—'}</div>
+                    </div>
+                  </div>
+
+                  <div className="mb-5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                      REQUIREMENTS / INQUIRY DETAILS
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 whitespace-pre-wrap min-h-[72px]">
+                      {selectedLeadItem.message}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2.5">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await fetch(`/api/advertise-leads?id=${selectedLeadItem.id}`, { method: 'DELETE' });
+                        setAdvertiseLeads((prev) => prev.filter((row) => row.id !== selectedLeadItem.id));
+                        setSelectedLeadItem(null);
+                      }}
+                      className="px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                    >
+                      DELETE LEAD
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLeadItem(null)}
                       className="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer"
                     >
                       CLOSE
