@@ -73,7 +73,7 @@ export const CANONICAL_AD_SLOTS: CanonicalAdSlotDef[] = [
     slotCategory: 'category',
     title: 'Category Page Slot 1',
     description: 'Displayed in the top right-side advertisement position of Category pages.',
-    width: 475,
+    width: 515,
     height: 400,
   },
   {
@@ -82,7 +82,7 @@ export const CANONICAL_AD_SLOTS: CanonicalAdSlotDef[] = [
     slotCategory: 'category',
     title: 'Category Page Slot 2',
     description: 'Displayed in the lower vertical advertisement position of Category pages.',
-    width: 475,
+    width: 515,
     height: 700,
   },
   {
