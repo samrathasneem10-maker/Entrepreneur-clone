@@ -63,8 +63,16 @@ export default function AdvertiseWithUsPage() {
     <div className="min-h-screen flex flex-col bg-white text-[#020618]">
       <Header />
 
-      <main className="flex-1 w-full bg-gradient-to-br from-slate-50 via-white to-slate-100 py-12 sm:py-16">
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <main className="flex-1 w-full relative overflow-hidden py-12 sm:py-16">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000&auto=format&fit=crop')",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/25" />
+        <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: Hero & Advertising Services */}
           <div className="lg:col-span-6 space-y-8">
             <div>
