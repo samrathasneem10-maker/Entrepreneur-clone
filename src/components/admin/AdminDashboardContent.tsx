@@ -1021,6 +1021,43 @@ export default function AdminDashboardContent() {
   const [showEditPassword, setShowEditPassword] = useState(false);
   const [openWriterTypeMenuEmail, setOpenWriterTypeMenuEmail] = useState<string | null>(null);
 
+  // Contact Us Submissions & Advertise Leads state
+  const [contactSubmissions, setContactSubmissions] = useState<any[]>([]);
+  const [isLoadingContact, setIsLoadingContact] = useState(false);
+  const [advertiseLeads, setAdvertiseLeads] = useState<any[]>([]);
+  const [isLoadingLeads, setIsLoadingLeads] = useState(false);
+
+  const loadContactSubmissions = async () => {
+    setIsLoadingContact(true);
+    try {
+      const res = await fetch('/api/contact');
+      const data = await res.json();
+      setContactSubmissions(Array.isArray(data?.submissions) ? data.submissions : []);
+    } catch {
+      setContactSubmissions([]);
+    } finally {
+      setIsLoadingContact(false);
+    }
+  };
+
+  const loadAdvertiseLeads = async () => {
+    setIsLoadingLeads(true);
+    try {
+      const res = await fetch('/api/advertise-leads');
+      const data = await res.json();
+      setAdvertiseLeads(Array.isArray(data?.leads) ? data.leads : []);
+    } catch {
+      setAdvertiseLeads([]);
+    } finally {
+      setIsLoadingLeads(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'contact') loadContactSubmissions();
+    if (activeTab === 'leads') loadAdvertiseLeads();
+  }, [activeTab]);
+
   // Pagination states
   const [overviewPage, setOverviewPage] = useState(1);
   const [usersPage, setUsersPage] = useState(1);
@@ -7174,12 +7211,97 @@ export default function AdminDashboardContent() {
         {/* ========================================================= */}
         {activeTab === 'contact' && (
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0 mb-3">
-              Contact Us Submissions Desk
-            </h2>
-            <p className="text-xs text-slate-500">
-              No unread contact inquiries at this time. All inbound reader & press inquiries have been processed.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0">
+                  Contact Us Submissions Desk
+                </h2>
+                <p className="text-xs text-slate-400 font-sans mt-0.5 my-0">
+                  Inbound reader, editorial, and press inquiries ({contactSubmissions.length} total)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={loadContactSubmissions}
+                disabled={isLoadingContact}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingContact ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            {isLoadingContact ? (
+              <div className="py-10 text-center text-xs text-slate-400">Loading contact submissions...</div>
+            ) : contactSubmissions.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                No unread contact inquiries at this time. All inbound reader &amp; press inquiries have been processed.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <th className="py-2.5 px-3">Sender</th>
+                      <th className="py-2.5 px-3">Subject &amp; Message</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-3">Received</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {contactSubmissions.map((item) => (
+                      <tr key={item.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-3 align-top">
+                          <div className="font-semibold text-slate-900">{item.name}</div>
+                          <div className="text-[11px] text-slate-500">{item.email}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top max-w-md">
+                          <div className="font-semibold text-slate-800">{item.subject || 'General Inquiry'}</div>
+                          <div className="text-[11px] text-slate-600 mt-0.5 whitespace-pre-wrap">{item.message}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top">
+                          <select
+                            value={item.status || 'unread'}
+                            onChange={async (e) => {
+                              const nextStatus = e.target.value;
+                              await fetch('/api/contact', {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ id: item.id, status: nextStatus }),
+                              });
+                              setContactSubmissions((prev) =>
+                                prev.map((row) => (row.id === item.id ? { ...row, status: nextStatus } : row))
+                              );
+                            }}
+                            className="px-2 py-1 rounded border border-slate-200 bg-white text-[11px] font-semibold text-slate-700"
+                          >
+                            <option value="unread">Unread</option>
+                            <option value="read">Read</option>
+                            <option value="resolved">Resolved</option>
+                          </select>
+                        </td>
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-500 whitespace-nowrap">
+                          {item.created_at ? new Date(item.created_at).toLocaleDateString() : '—'}
+                        </td>
+                        <td className="py-3 px-3 align-top text-right">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await fetch(`/api/contact?id=${item.id}`, { method: 'DELETE' });
+                              setContactSubmissions((prev) => prev.filter((row) => row.id !== item.id));
+                            }}
+                            className="px-2.5 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-semibold cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 
@@ -7188,12 +7310,101 @@ export default function AdminDashboardContent() {
         {/* ========================================================= */}
         {activeTab === 'leads' && (
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
-            <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0 mb-3">
-              Corporate & Commercial Advertising Leads
-            </h2>
-            <p className="text-xs text-slate-500">
-              Inbound marketing inquiries from partners and brands seeking editorial sponsorship and sponsored campaign slots.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0">
+                  Corporate &amp; Commercial Advertising Leads
+                </h2>
+                <p className="text-xs text-slate-400 font-sans mt-0.5 my-0">
+                  Inbound marketing inquiries from partners and brands seeking editorial sponsorship ({advertiseLeads.length} total)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={loadAdvertiseLeads}
+                disabled={isLoadingLeads}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLeads ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            {isLoadingLeads ? (
+              <div className="py-10 text-center text-xs text-slate-400">Loading advertising leads...</div>
+            ) : advertiseLeads.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                No advertising leads received yet. Inbound brand &amp; sponsorship inquiries will appear here.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <th className="py-2.5 px-3">Contact</th>
+                      <th className="py-2.5 px-3">Company &amp; Budget</th>
+                      <th className="py-2.5 px-3">Campaign Details</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-3">Received</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {advertiseLeads.map((lead) => (
+                      <tr key={lead.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-3 align-top">
+                          <div className="font-semibold text-slate-900">{lead.name}</div>
+                          <div className="text-[11px] text-slate-500">{lead.email}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top">
+                          <div className="font-semibold text-slate-800">{lead.company || '—'}</div>
+                          <div className="text-[11px] text-slate-500">{lead.budget || 'Budget N/A'}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top max-w-md">
+                          <div className="text-[11px] text-slate-600 whitespace-pre-wrap">{lead.message}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top">
+                          <select
+                            value={lead.status || 'new'}
+                            onChange={async (e) => {
+                              const nextStatus = e.target.value;
+                              await fetch('/api/advertise-leads', {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ id: lead.id, status: nextStatus }),
+                              });
+                              setAdvertiseLeads((prev) =>
+                                prev.map((row) => (row.id === lead.id ? { ...row, status: nextStatus } : row))
+                              );
+                            }}
+                            className="px-2 py-1 rounded border border-slate-200 bg-white text-[11px] font-semibold text-slate-700"
+                          >
+                            <option value="new">New</option>
+                            <option value="contacted">Contacted</option>
+                            <option value="closed">Closed</option>
+                          </select>
+                        </td>
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-500 whitespace-nowrap">
+                          {lead.created_at ? new Date(lead.created_at).toLocaleDateString() : '—'}
+                        </td>
+                        <td className="py-3 px-3 align-top text-right">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await fetch(`/api/advertise-leads?id=${lead.id}`, { method: 'DELETE' });
+                              setAdvertiseLeads((prev) => prev.filter((row) => row.id !== lead.id));
+                            }}
+                            className="px-2.5 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-semibold cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 
