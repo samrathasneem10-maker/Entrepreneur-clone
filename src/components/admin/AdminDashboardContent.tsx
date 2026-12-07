@@ -7567,7 +7567,9 @@ export default function AdminDashboardContent() {
                           >
                             <option value="new">New</option>
                             <option value="contacted">Contacted</option>
-                            <option value="closed">Closed</option>
+                            <option value="proposal_sent">Proposal Sent</option>
+                            <option value="won">Won</option>
+                            <option value="lost">Lost</option>
                           </select>
                         </td>
                         <td className="py-3 px-3 align-top text-right whitespace-nowrap">
@@ -7783,7 +7785,9 @@ export default function AdminDashboardContent() {
                       >
                         <option value="new">New</option>
                         <option value="contacted">Contacted</option>
-                        <option value="closed">Closed</option>
+                        <option value="proposal_sent">Proposal Sent</option>
+                        <option value="won">Won</option>
+                        <option value="lost">Lost</option>
                       </select>
                     </div>
                     <div>

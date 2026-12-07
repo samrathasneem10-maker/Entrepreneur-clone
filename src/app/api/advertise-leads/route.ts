@@ -12,7 +12,7 @@ async function ensureAdvertiseLeadsTable() {
       whatsapp VARCHAR(100) NOT NULL DEFAULT '',
       budget VARCHAR(100) NOT NULL DEFAULT '',
       message TEXT NOT NULL,
-      status ENUM('new', 'contacted', 'closed') NOT NULL DEFAULT 'new',
+      status ENUM('new', 'contacted', 'proposal_sent', 'won', 'lost', 'closed') NOT NULL DEFAULT 'new',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -74,7 +74,7 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const id = Number(body?.id);
     const status = String(body?.status || '').trim();
-    if (!id || !['new', 'contacted', 'closed'].includes(status)) {
+    if (!id || !['new', 'contacted', 'proposal_sent', 'won', 'lost', 'closed'].includes(status)) {
       return NextResponse.json({ error: 'Invalid id or status.' }, { status: 400 });
     }
     await ensureAdvertiseLeadsTable();
