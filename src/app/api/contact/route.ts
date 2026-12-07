@@ -7,19 +7,34 @@ async function ensureContactTable() {
       id INT AUTO_INCREMENT PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
       email VARCHAR(255) NOT NULL,
+      phone VARCHAR(100) NOT NULL DEFAULT '',
+      whatsapp VARCHAR(100) NOT NULL DEFAULT '',
+      company VARCHAR(255) NOT NULL DEFAULT '',
       subject VARCHAR(500) NOT NULL DEFAULT '',
       message TEXT NOT NULL,
       status ENUM('unread', 'read', 'resolved') NOT NULL DEFAULT 'unread',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  // Ensure new columns exist if table was created earlier
+  for (const col of [
+    "ADD COLUMN IF NOT EXISTS phone VARCHAR(100) NOT NULL DEFAULT ''",
+    "ADD COLUMN IF NOT EXISTS whatsapp VARCHAR(100) NOT NULL DEFAULT ''",
+    "ADD COLUMN IF NOT EXISTS company VARCHAR(255) NOT NULL DEFAULT ''",
+  ]) {
+    try {
+      await query(`ALTER TABLE contact_submissions ${col}`);
+    } catch {
+      // Ignore if already exists or unsupported syntax
+    }
+  }
 }
 
 export async function GET() {
   try {
     await ensureContactTable();
     const rows = await query<any[]>(
-      'SELECT id, name, email, subject, message, status, created_at FROM contact_submissions ORDER BY created_at DESC LIMIT 200'
+      'SELECT id, name, email, phone, whatsapp, company, subject, message, status, created_at FROM contact_submissions ORDER BY created_at DESC LIMIT 200'
     );
     return NextResponse.json({ submissions: Array.isArray(rows) ? rows : [] });
   } catch (error) {
@@ -33,6 +48,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const name = String(body?.name || '').trim();
     const email = String(body?.email || '').trim();
+    const phone = String(body?.phone || '').trim();
+    const whatsapp = String(body?.whatsapp || '').trim();
+    const company = String(body?.company || '').trim();
     const subject = String(body?.subject || 'General Inquiry').trim();
     const message = String(body?.message || '').trim();
 
@@ -42,8 +60,8 @@ export async function POST(req: NextRequest) {
 
     await ensureContactTable();
     await query(
-      'INSERT INTO contact_submissions (name, email, subject, message, status) VALUES (?, ?, ?, ?, ?)',
-      [name, email, subject, message, 'unread']
+      'INSERT INTO contact_submissions (name, email, phone, whatsapp, company, subject, message, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [name, email, phone, whatsapp, company, subject, message, 'unread']
     );
 
     return NextResponse.json({ success: true, message: 'Inquiry submitted successfully.' }, { status: 201 });

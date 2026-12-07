@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
       { label: 'Start Your LLC', href: '/start-llc' },
       { label: 'Purchase Your Magazine Subscription', href: '/magazine-subscription' },
       { label: 'Manage Magazine Subscription', href: '/manage-subscription' },
-      { label: 'Advertise with United States Today', href: '/advertise' },
+      { label: 'Advertise with Us', href: '/advertise' },
       { label: 'About Us', href: '/about' },
     ],
     // Column 3
@@ -69,7 +69,7 @@ export const Footer: React.FC = () => {
       { label: 'Cookies Policy', href: '/cookies' },
       { label: 'Accessibility Statement', href: '/accessibility' },
       { label: 'Site Map', href: '/sitemap' },
-      { label: 'Contact Support', href: '/contact' },
+      { label: 'Contact Us', href: '/contact-us' },
       { label: 'Cookie Management', href: '/cookie-management' },
       { label: 'Reprints, Plaques & Badge Licensing', href: '/licensing' },
     ],
