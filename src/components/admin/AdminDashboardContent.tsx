@@ -7214,51 +7214,78 @@ export default function AdminDashboardContent() {
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
               <div>
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0">
-                  Contact Us Submissions Desk
+                  Contact Us Submissions
                 </h2>
                 <p className="text-xs text-slate-400 font-sans mt-0.5 my-0">
-                  Inbound reader, editorial, and press inquiries ({contactSubmissions.length} total)
+                  View and manage messages submitted by readers and partners on the Contact Us page.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={loadContactSubmissions}
-                disabled={isLoadingContact}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingContact ? 'animate-spin' : ''}`} />
-                <span>Refresh</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <input
+                  type="text"
+                  placeholder="Search name, email, message..."
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 w-52 focus:outline-none focus:border-[#EA580C]"
+                />
+                <select className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-medium">
+                  <option value="all">All Inquiry Types</option>
+                  <option value="Editorial">Editorial</option>
+                  <option value="General">General</option>
+                  <option value="Support">Support</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={loadContactSubmissions}
+                  disabled={isLoadingContact}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingContact ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
             </div>
 
             {isLoadingContact ? (
               <div className="py-10 text-center text-xs text-slate-400">Loading contact submissions...</div>
             ) : contactSubmissions.length === 0 ? (
               <p className="text-xs text-slate-500">
-                No unread contact inquiries at this time. All inbound reader &amp; press inquiries have been processed.
+                No contact inquiries found.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      <th className="py-2.5 px-3">Sender</th>
-                      <th className="py-2.5 px-3">Subject &amp; Message</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3">Received</th>
-                      <th className="py-2.5 px-3 text-right">Actions</th>
+                      <th className="py-2.5 px-3">DATE</th>
+                      <th className="py-2.5 px-3">NAME / COMPANY</th>
+                      <th className="py-2.5 px-3">EMAIL</th>
+                      <th className="py-2.5 px-3">PHONE / WHATSAPP</th>
+                      <th className="py-2.5 px-3">TYPE</th>
+                      <th className="py-2.5 px-3">MESSAGE</th>
+                      <th className="py-2.5 px-3">STATUS</th>
+                      <th className="py-2.5 px-3 text-right">ACTIONS</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
                     {contactSubmissions.map((item) => (
                       <tr key={item.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-500 whitespace-nowrap">
+                          {item.created_at ? new Date(item.created_at).toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
+                        </td>
                         <td className="py-3 px-3 align-top">
                           <div className="font-semibold text-slate-900">{item.name}</div>
-                          <div className="text-[11px] text-slate-500">{item.email}</div>
+                          <div className="text-[11px] text-slate-400">{item.company || 'N/A'}</div>
                         </td>
-                        <td className="py-3 px-3 align-top max-w-md">
-                          <div className="font-semibold text-slate-800">{item.subject || 'General Inquiry'}</div>
-                          <div className="text-[11px] text-slate-600 mt-0.5 whitespace-pre-wrap">{item.message}</div>
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-700">{item.email}</td>
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-500">
+                          <div>P: {item.phone || '—'}</div>
+                          <div>W: {item.whatsapp || '—'}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                            {item.subject || 'Editorial'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 align-top max-w-xs">
+                          <div className="text-[11px] text-slate-600 truncate">{item.message}</div>
                         </td>
                         <td className="py-3 px-3 align-top">
                           <select
@@ -7276,24 +7303,22 @@ export default function AdminDashboardContent() {
                             }}
                             className="px-2 py-1 rounded border border-slate-200 bg-white text-[11px] font-semibold text-slate-700"
                           >
-                            <option value="unread">Unread</option>
-                            <option value="read">Read</option>
+                            <option value="unread">New</option>
+                            <option value="read">In Progress</option>
                             <option value="resolved">Resolved</option>
                           </select>
                         </td>
-                        <td className="py-3 px-3 align-top text-[11px] text-slate-500 whitespace-nowrap">
-                          {item.created_at ? new Date(item.created_at).toLocaleDateString() : '—'}
-                        </td>
-                        <td className="py-3 px-3 align-top text-right">
+                        <td className="py-3 px-3 align-top text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={async () => {
                               await fetch(`/api/contact?id=${item.id}`, { method: 'DELETE' });
                               setContactSubmissions((prev) => prev.filter((row) => row.id !== item.id));
                             }}
-                            className="px-2.5 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-semibold cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                            title="Delete"
                           >
-                            Delete
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </td>
                       </tr>
@@ -7313,21 +7338,32 @@ export default function AdminDashboardContent() {
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
               <div>
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0">
-                  Corporate &amp; Commercial Advertising Leads
+                  Advertise Client Leads
                 </h2>
                 <p className="text-xs text-slate-400 font-sans mt-0.5 my-0">
-                  Inbound marketing inquiries from partners and brands seeking editorial sponsorship ({advertiseLeads.length} total)
+                  View and manage leads submitted by businesses and partners on the Advertise page.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={loadAdvertiseLeads}
-                disabled={isLoadingLeads}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLeads ? 'animate-spin' : ''}`} />
-                <span>Refresh</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <input
+                  type="text"
+                  placeholder="Search name, company, message..."
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 w-52 focus:outline-none focus:border-[#EA580C]"
+                />
+                <select className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-medium">
+                  <option value="all">All Services</option>
+                  <option value="Publish Company Article">Publish Company Article</option>
+                  <option value="Display Banner">Display Banner</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={loadAdvertiseLeads}
+                  disabled={isLoadingLeads}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLeads ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
             </div>
 
             {isLoadingLeads ? (
@@ -7341,27 +7377,38 @@ export default function AdminDashboardContent() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      <th className="py-2.5 px-3">Contact</th>
-                      <th className="py-2.5 px-3">Company &amp; Budget</th>
-                      <th className="py-2.5 px-3">Campaign Details</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3">Received</th>
-                      <th className="py-2.5 px-3 text-right">Actions</th>
+                      <th className="py-2.5 px-3">DATE</th>
+                      <th className="py-2.5 px-3">SUBMITTER / COMPANY</th>
+                      <th className="py-2.5 px-3">EMAIL</th>
+                      <th className="py-2.5 px-3">PHONE / WHATSAPP</th>
+                      <th className="py-2.5 px-3">SERVICE OPTION</th>
+                      <th className="py-2.5 px-3">REQUIREMENTS</th>
+                      <th className="py-2.5 px-3">STATUS</th>
+                      <th className="py-2.5 px-3 text-right">ACTIONS</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
                     {advertiseLeads.map((lead) => (
                       <tr key={lead.id} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-500 whitespace-nowrap">
+                          {lead.created_at ? new Date(lead.created_at).toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'}
+                        </td>
                         <td className="py-3 px-3 align-top">
                           <div className="font-semibold text-slate-900">{lead.name}</div>
-                          <div className="text-[11px] text-slate-500">{lead.email}</div>
+                          <div className="text-[11px] text-slate-400">{lead.company || '—'}</div>
+                        </td>
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-700">{lead.email}</td>
+                        <td className="py-3 px-3 align-top text-[11px] text-slate-500">
+                          <div>P: {lead.phone || '—'}</div>
+                          <div>W: {lead.whatsapp || '—'}</div>
                         </td>
                         <td className="py-3 px-3 align-top">
-                          <div className="font-semibold text-slate-800">{lead.company || '—'}</div>
-                          <div className="text-[11px] text-slate-500">{lead.budget || 'Budget N/A'}</div>
+                          <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-semibold">
+                            {lead.budget || 'Publish Company Article'}
+                          </span>
                         </td>
-                        <td className="py-3 px-3 align-top max-w-md">
-                          <div className="text-[11px] text-slate-600 whitespace-pre-wrap">{lead.message}</div>
+                        <td className="py-3 px-3 align-top max-w-xs">
+                          <div className="text-[11px] text-slate-600 truncate">{lead.message}</div>
                         </td>
                         <td className="py-3 px-3 align-top">
                           <select
@@ -7384,19 +7431,17 @@ export default function AdminDashboardContent() {
                             <option value="closed">Closed</option>
                           </select>
                         </td>
-                        <td className="py-3 px-3 align-top text-[11px] text-slate-500 whitespace-nowrap">
-                          {lead.created_at ? new Date(lead.created_at).toLocaleDateString() : '—'}
-                        </td>
-                        <td className="py-3 px-3 align-top text-right">
+                        <td className="py-3 px-3 align-top text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={async () => {
                               await fetch(`/api/advertise-leads?id=${lead.id}`, { method: 'DELETE' });
                               setAdvertiseLeads((prev) => prev.filter((row) => row.id !== lead.id));
                             }}
-                            className="px-2.5 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-semibold cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                            title="Delete"
                           >
-                            Delete
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </td>
                       </tr>
