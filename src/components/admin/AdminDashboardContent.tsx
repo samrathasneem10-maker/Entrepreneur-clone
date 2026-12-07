@@ -7228,9 +7228,10 @@ export default function AdminDashboardContent() {
                 />
                 <select className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-medium">
                   <option value="all">All Inquiry Types</option>
+                  <option value="Business / Advertising">Business / Advertising</option>
                   <option value="Editorial">Editorial</option>
-                  <option value="General">General</option>
-                  <option value="Support">Support</option>
+                  <option value="Technical glitch">Technical glitch</option>
+                  <option value="General / Others">General / Others</option>
                 </select>
                 <button
                   type="button"
@@ -7353,7 +7354,9 @@ export default function AdminDashboardContent() {
                 <select className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 font-medium">
                   <option value="all">All Services</option>
                   <option value="Publish Company Article">Publish Company Article</option>
-                  <option value="Display Banner">Display Banner</option>
+                  <option value="Publish CEO Profile">Publish CEO Profile</option>
+                  <option value="Report News">Report News</option>
+                  <option value="United States Today Magazine">United States Today Magazine</option>
                 </select>
                 <button
                   type="button"
