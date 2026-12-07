@@ -120,20 +120,34 @@ export default function ContactUsPage() {
               Please, fill out the form below and submit your inquiry.
             </p>
 
-            {submitted && (
-              <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-2.5 text-xs text-emerald-800 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Your inquiry has been submitted successfully. Our team will get back to you soon.</span>
+            {submitted ? (
+              <div className="p-8 rounded-xl bg-emerald-50/80 border border-emerald-200 text-center space-y-3">
+                <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <h3 className="font-serif font-bold text-lg text-[#020618] my-0">
+                  Query Submitted Successfully!
+                </h3>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
+                  Thank you for reaching out to United States Today. Our editorial or support team will review your inquiry and get back to you shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  className="inline-flex items-center justify-center px-5 py-2 rounded bg-[#0F4C81] hover:bg-[#0B3A63] text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Send Another Message
+                </button>
               </div>
-            )}
+            ) : (
+              <>
+                {errorMsg && (
+                  <div className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                    {errorMsg}
+                  </div>
+                )}
 
-            {errorMsg && (
-              <div className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-                {errorMsg}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
@@ -251,6 +265,8 @@ export default function ContactUsPage() {
                 <span>{isSubmitting ? 'SUBMITTING...' : 'SUBMIT INQUIRY'}</span>
               </button>
             </form>
+              </>
+            )}
           </div>
         </div>
       </main>
