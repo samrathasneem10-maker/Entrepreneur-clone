@@ -12,7 +12,7 @@ async function ensureContactTable() {
       company VARCHAR(255) NOT NULL DEFAULT '',
       subject VARCHAR(500) NOT NULL DEFAULT '',
       message TEXT NOT NULL,
-      status ENUM('unread', 'read', 'resolved') NOT NULL DEFAULT 'unread',
+      status ENUM('unread', 'read', 'resolved', 'archived') NOT NULL DEFAULT 'unread',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -76,7 +76,7 @@ export async function PATCH(req: NextRequest) {
     const body = await req.json();
     const id = Number(body?.id);
     const status = String(body?.status || '').trim();
-    if (!id || !['unread', 'read', 'resolved'].includes(status)) {
+    if (!id || !['unread', 'read', 'resolved', 'archived'].includes(status)) {
       return NextResponse.json({ error: 'Invalid id or status.' }, { status: 400 });
     }
     await ensureContactTable();

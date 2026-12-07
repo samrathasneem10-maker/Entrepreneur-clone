@@ -7314,6 +7314,7 @@ export default function AdminDashboardContent() {
                             <option value="unread">New</option>
                             <option value="read">In Progress</option>
                             <option value="resolved">Resolved</option>
+                            <option value="archived">Archived</option>
                           </select>
                         </td>
                         <td className="py-3 px-3 align-top text-right whitespace-nowrap">
@@ -7413,6 +7414,7 @@ export default function AdminDashboardContent() {
                         <option value="unread">New</option>
                         <option value="read">In Progress</option>
                         <option value="resolved">Resolved</option>
+                        <option value="archived">Archived</option>
                       </select>
                     </div>
                     <div>
@@ -7654,6 +7656,7 @@ export default function AdminDashboardContent() {
                         <option value="unread">New</option>
                         <option value="read">In Progress</option>
                         <option value="resolved">Resolved</option>
+                        <option value="archived">Archived</option>
                       </select>
                     </div>
                     <div>
