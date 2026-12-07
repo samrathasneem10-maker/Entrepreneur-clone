@@ -7543,30 +7543,6 @@ export default function AdminDashboardContent() {
                 </tbody>
               </table>
             </div>
-
-            {dbStatus?.tables && dbStatus.tables.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
-                {dbStatus.tables.map((t) => (
-                  <div key={t.name} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      {t.name}
-                    </div>
-                    <div className="font-serif font-black text-xl text-slate-900 mt-1">
-                      {t.rows} rows
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleBackupSnapshot}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Take Backup Snapshot</span>
-            </button>
           </div>
         )}
 
