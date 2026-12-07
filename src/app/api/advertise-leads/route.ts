@@ -8,19 +8,31 @@ async function ensureAdvertiseLeadsTable() {
       name VARCHAR(255) NOT NULL,
       email VARCHAR(255) NOT NULL,
       company VARCHAR(255) NOT NULL DEFAULT '',
+      phone VARCHAR(100) NOT NULL DEFAULT '',
+      whatsapp VARCHAR(100) NOT NULL DEFAULT '',
       budget VARCHAR(100) NOT NULL DEFAULT '',
       message TEXT NOT NULL,
       status ENUM('new', 'contacted', 'closed') NOT NULL DEFAULT 'new',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  for (const col of [
+    "ADD COLUMN IF NOT EXISTS phone VARCHAR(100) NOT NULL DEFAULT ''",
+    "ADD COLUMN IF NOT EXISTS whatsapp VARCHAR(100) NOT NULL DEFAULT ''",
+  ]) {
+    try {
+      await query(`ALTER TABLE advertise_leads ${col}`);
+    } catch {
+      // Ignore if already exists
+    }
+  }
 }
 
 export async function GET() {
   try {
     await ensureAdvertiseLeadsTable();
     const rows = await query<any[]>(
-      'SELECT id, name, email, company, budget, message, status, created_at FROM advertise_leads ORDER BY created_at DESC LIMIT 200'
+      'SELECT id, name, email, company, phone, whatsapp, budget, message, status, created_at FROM advertise_leads ORDER BY created_at DESC LIMIT 200'
     );
     return NextResponse.json({ leads: Array.isArray(rows) ? rows : [] });
   } catch (error) {
@@ -35,6 +47,8 @@ export async function POST(req: NextRequest) {
     const name = String(body?.name || '').trim();
     const email = String(body?.email || '').trim();
     const company = String(body?.company || '').trim();
+    const phone = String(body?.phone || '').trim();
+    const whatsapp = String(body?.whatsapp || '').trim();
     const budget = String(body?.budget || '').trim();
     const message = String(body?.message || '').trim();
 
@@ -44,8 +58,8 @@ export async function POST(req: NextRequest) {
 
     await ensureAdvertiseLeadsTable();
     await query(
-      'INSERT INTO advertise_leads (name, email, company, budget, message, status) VALUES (?, ?, ?, ?, ?, ?)',
-      [name, email, company, budget, message, 'new']
+      'INSERT INTO advertise_leads (name, email, company, phone, whatsapp, budget, message, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [name, email, company, phone, whatsapp, budget, message, 'new']
     );
 
     return NextResponse.json({ success: true, message: 'Advertising lead submitted successfully.' }, { status: 201 });
