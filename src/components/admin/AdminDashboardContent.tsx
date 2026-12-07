@@ -84,7 +84,7 @@ export type AdminTab =
   | 'backups'
   | 'shorts';
 
-export type UserRoleTab = 'all' | 'admin' | 'writer' | 'reader' | 'blocked';
+export type UserRoleTab = 'all' | 'admin' | 'writer' | 'reader';
 
 export interface PendingArticle {
   id: string | number;
@@ -2961,10 +2961,7 @@ export default function AdminDashboardContent() {
   // Filtered Users based on selected role tab & search input
   const displayedUsers = usersList.filter((u) => {
     const matchesRole =
-      activeUserRoleTab === 'all' ||
-      (activeUserRoleTab === 'blocked'
-        ? u.accountStatus === 'blocked'
-        : u.role.toLowerCase() === activeUserRoleTab);
+      activeUserRoleTab === 'all' || u.role.toLowerCase() === activeUserRoleTab;
     const q = userSearchQuery.trim().toLowerCase();
     const matchesQuery =
       !q ||
@@ -6312,24 +6309,12 @@ export default function AdminDashboardContent() {
               >
                 READERS ({userCounts.readers})
               </button>
-              <button
-                type="button"
-                onClick={() => setActiveUserRoleTab('blocked')}
-                className={`pb-2.5 transition-colors cursor-pointer border-b-2 inline-flex items-center gap-1.5 ${
-                  activeUserRoleTab === 'blocked'
-                    ? 'border-red-600 text-red-600'
-                    : 'border-transparent text-slate-400 hover:text-red-600'
-                }`}
-              >
-                <Ban className="w-3 h-3" />
-                <span>BLOCKED ACCOUNTS ({userCounts.blocked ?? 0})</span>
-              </button>
             </div>
 
             {/* Sub-heading + Quick Filter */}
             <div className="mt-5 mb-3 flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-serif font-bold text-sm text-[#020618] my-0">
-                {activeUserRoleTab === 'blocked' ? 'Blocked Contributor & Writer Accounts' : 'User Workspace Roles'}
+                User Workspace Roles
               </h3>
 
               <div className="relative w-full sm:w-64">
@@ -6345,97 +6330,6 @@ export default function AdminDashboardContent() {
             </div>
 
             <div className="overflow-x-auto lg:overflow-visible no-scrollbar">
-              {activeUserRoleTab === 'blocked' ? (
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200/80 text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">
-                      <th className="py-3 px-3">NAME</th>
-                      <th className="py-3 px-3">EMAIL ADDRESS</th>
-                      <th className="py-3 px-3">PREVIOUS WEEK COUNT</th>
-                      <th className="py-3 px-3">BLOCKING DATE</th>
-                      <th className="py-3 px-3">BLOCKING REASON</th>
-                      <th className="py-3 px-3 text-right">ACTIONS</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {paginatedUsers.map((u) => {
-                      const prevCountText =
-                        u.role === 'writer' && u.writerType === 'contributor'
-                          ? `${u.lastWeekSubmittedCount ?? u.weeklySubmitted ?? 0}/5 Articles`
-                          : '—';
-                      const blockedDateText = u.blockedAt
-                        ? new Date(u.blockedAt).toLocaleString('en-US', {
-                            month: 'short',
-                            day: '2-digit',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            timeZone: 'Asia/Colombo',
-                          })
-                        : '—';
-                      const reasonText =
-                        u.blockingReason ||
-                        (u.blockedBy === 'system-weekly-quota'
-                          ? 'Weekly requirement (5 articles) not completed'
-                          : 'Blocked by administrator');
-
-                      return (
-                        <tr key={u.id} className="hover:bg-red-50/30 transition-colors">
-                          <td className="py-3.5 px-3 whitespace-nowrap">
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold text-slate-900 text-[13px]">{u.name}</span>
-                              <span className="px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
-                                {u.role === 'writer'
-                                  ? u.writerType === 'contributor'
-                                    ? 'CONTRIBUTOR'
-                                    : 'STAFF WRITER'
-                                  : u.role.toUpperCase()}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap text-slate-600 font-mono text-[11px]">
-                            {u.email}
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
-                              {prevCountText}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap text-slate-600 text-[11.5px]">
-                            {blockedDateText}
-                          </td>
-                          <td className="py-3.5 px-3 text-slate-700 text-[11.5px] max-w-xs">
-                            {reasonText}
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap text-right">
-                            <div className="inline-flex items-center gap-2 justify-end">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setUserToUnblock(u);
-                                  setShowUnblockUserModal(true);
-                                }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold text-white bg-red-600 hover:bg-red-700 border border-red-600 shadow-2xs transition-colors cursor-pointer"
-                                title="Unblock Account"
-                              >
-                                <Ban className="w-3 h-3" />
-                                <span>Unblock</span>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    {!isLoadingUsers && displayedUsers.length === 0 && (
-                      <tr>
-                        <td colSpan={6} className="py-12 text-center text-slate-400">
-                          No blocked accounts found.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              ) : (
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200/80 text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">
@@ -6553,12 +6447,6 @@ export default function AdminDashboardContent() {
                               {u.writerType === 'contributor' && u.accountHold && (
                                 <span className="px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-red-50 text-red-700 border border-red-200">
                                   ON HOLD
-                                </span>
-                              )}
-
-                              {u.accountStatus === 'blocked' && (
-                                <span className="px-2 py-0.5 rounded text-[9.5px] font-bold uppercase tracking-wider bg-red-600 text-white">
-                                  BLOCKED
                                 </span>
                               )}
 
@@ -6743,7 +6631,6 @@ export default function AdminDashboardContent() {
                   )}
                 </tbody>
               </table>
-              )}
             </div>
 
             <TablePagination

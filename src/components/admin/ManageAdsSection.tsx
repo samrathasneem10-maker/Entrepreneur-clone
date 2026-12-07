@@ -406,7 +406,6 @@ export const ManageAdsSection: React.FC<{
     { id: 'category', label: 'CATEGORY PAGE SLOTS', count: counts.category },
     { id: 'article', label: 'ARTICLE PAGE SLOTS', count: counts.article },
     { id: 'author', label: 'AUTHOR PAGE SLOTS', count: counts.author },
-    { id: 'other', label: 'OTHER PAGE SLOTS', count: counts.other },
   ];
 
   const categoryBadgeLabel = (cat: AdSlotRecord['slotCategory']) => {
@@ -620,7 +619,8 @@ export const ManageAdsSection: React.FC<{
                         }}
                         className="w-full px-3 py-2.5 text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#EA580C] cursor-pointer"
                       >
-                        <option value="external_url">External Link (URL)</option>
+                        <option value="">Select Option</option>
+                        <option value="external_url">External Link URL</option>
                         <option value="internal_article">Internal Promoted Article</option>
                       </select>
                     </div>
