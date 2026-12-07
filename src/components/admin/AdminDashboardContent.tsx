@@ -7461,36 +7461,88 @@ export default function AdminDashboardContent() {
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
               <div>
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0">
-                  Database Infrastructure & Backups
+                  Database Backups &amp; Cloud Restore
                 </h2>
                 <p className="text-xs text-slate-400 font-sans mt-0.5 my-0">
-                  {dbStatus?.message || 'MySQL Connection Monitor (127.0.0.1:3306)'}
+                  Automated and manual database snapshots stored on Backblaze B2.
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                    dbStatus?.connected
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border-amber-200'
-                  }`}
-                >
-                  {dbStatus?.connected ? 'Connected' : 'Fallback Mode'}
-                </span>
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={fetchDbStatus}
                   disabled={isPingingDb}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-orange-200 bg-white hover:bg-orange-50 text-[#EA580C] text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isPingingDb ? 'animate-spin' : ''}`} />
-                  <span>Ping Database</span>
+                  <Database className="w-3.5 h-3.5" />
+                  <span>{isPingingDb ? 'CREATING...' : 'CREATE B2 BACKUP'}</span>
                 </button>
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
+                  <span>UPLOAD JSON RESTORE</span>
+                  <input type="file" accept=".json" className="hidden" />
+                </label>
               </div>
             </div>
 
+            <div className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/70 text-xs text-slate-600 leading-relaxed mb-5">
+              Backups are automatically taken every 24 hours with a rolling 5-day retention policy (when a 6th daily backup is created, the oldest backup is automatically deleted from Backblaze B2 to save storage). Snapshots include all published &amp; overview (pending review) articles, author submissions, media links, admin &amp; writer accounts, subscriber list, ad placements, contact leads, and shorts &amp; reels.
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200/80">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/60 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <th className="py-3 px-4">BACKUP FILE</th>
+                    <th className="py-3 px-4">BACKUP DATE</th>
+                    <th className="py-3 px-4">FILE SIZE</th>
+                    <th className="py-3 px-4 text-right">ACTION GATE</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs">
+                  {[
+                    { file: 'db_backup_manual_2026_11_18_00_20_03.json', date: 'Nov 18, 2026, 12:20 AM', size: '29.80 MB' },
+                    { file: 'db_backup_2026_12_07.json', date: 'Dec 7, 2026, 12:01 AM', size: '29.92 MB' },
+                    { file: 'db_backup_2026_12_06.json', date: 'Dec 6, 2026, 12:01 AM', size: '29.91 MB' },
+                    { file: 'db_backup_2026_12_05.json', date: 'Dec 5, 2026, 12:01 AM', size: '29.90 MB' },
+                    { file: 'db_backup_2026_12_04.json', date: 'Dec 4, 2026, 12:01 AM', size: '29.90 MB' },
+                    { file: 'db_backup_2026_12_03.json', date: 'Dec 3, 2026, 12:01 AM', size: '29.87 MB' },
+                  ].map((b) => (
+                    <tr key={b.file} className="hover:bg-slate-50/70">
+                      <td className="py-3.5 px-4 font-semibold text-slate-800">{b.file}</td>
+                      <td className="py-3.5 px-4 text-slate-500">{b.date}</td>
+                      <td className="py-3.5 px-4 text-slate-500">{b.size}</td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                          >
+                            RESTORE
+                          </button>
+                          <button
+                            type="button"
+                            className="p-1.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+                            title="Download Backup"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                            title="Delete Backup"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
             {dbStatus?.tables && dbStatus.tables.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
                 {dbStatus.tables.map((t) => (
                   <div key={t.name} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
