@@ -668,11 +668,14 @@ export const ManageAdsSection: React.FC<{
                             className="w-full pl-8 pr-3 py-2.5 text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#EA580C] cursor-pointer"
                           >
                             <option value="">-- Choose Published Story --</option>
-                            {publishedArticles.map((art) => (
-                              <option key={art.id} value={art.id}>
-                                [{art.category}] {art.title}
-                              </option>
-                            ))}
+                            {publishedArticles.map((art) => {
+                              const label = `[${art.category}] ${art.title}`;
+                              return (
+                                <option key={art.id} value={art.id}>
+                                  {label.length > 55 ? `${label.slice(0, 52)}...` : label}
+                                </option>
+                              );
+                            })}
                           </select>
                         </div>
                       </div>
@@ -743,7 +746,7 @@ export const ManageAdsSection: React.FC<{
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] font-bold uppercase tracking-wider shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        <span>{draft.isSaving ? 'SAVING...' : 'Save & Configure'}</span>
+                        <span>{draft.isSaving ? 'SAVING...' : 'SAVE AD CONFIG'}</span>
                       </button>
                     </div>
                   </div>
