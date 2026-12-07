@@ -179,7 +179,7 @@ export default function AdvertiseWithUsPage() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="inline-flex items-center justify-center px-5 py-2 rounded bg-[#0F4C81] hover:bg-[#0B3A63] text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center px-5 py-2 rounded bg-[#c61830] hover:bg-[#a61226] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Submit Another Lead
                 </button>

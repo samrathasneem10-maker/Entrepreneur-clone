@@ -134,7 +134,7 @@ export default function ContactUsPage() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="inline-flex items-center justify-center px-5 py-2 rounded bg-[#0F4C81] hover:bg-[#0B3A63] text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center px-5 py-2 rounded bg-[#c61830] hover:bg-[#a61226] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Send Another Message
                 </button>
@@ -259,7 +259,7 @@ export default function ContactUsPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[#1642D0] hover:bg-[#1235A8] text-white text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[#c61830] hover:bg-[#a61226] text-white text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{isSubmitting ? 'SUBMITTING...' : 'SUBMIT INQUIRY'}</span>
