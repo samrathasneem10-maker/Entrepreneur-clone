@@ -1029,26 +1029,32 @@ export default function AdminDashboardContent() {
 
   const loadContactSubmissions = async () => {
     setIsLoadingContact(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const res = await fetch('/api/contact');
+      const res = await fetch('/api/contact', { signal: controller.signal });
       const data = await res.json();
       setContactSubmissions(Array.isArray(data?.submissions) ? data.submissions : []);
     } catch {
       setContactSubmissions([]);
     } finally {
+      clearTimeout(timer);
       setIsLoadingContact(false);
     }
   };
 
   const loadAdvertiseLeads = async () => {
     setIsLoadingLeads(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const res = await fetch('/api/advertise-leads');
+      const res = await fetch('/api/advertise-leads', { signal: controller.signal });
       const data = await res.json();
       setAdvertiseLeads(Array.isArray(data?.leads) ? data.leads : []);
     } catch {
       setAdvertiseLeads([]);
     } finally {
+      clearTimeout(timer);
       setIsLoadingLeads(false);
     }
   };
