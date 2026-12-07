@@ -620,9 +620,8 @@ export const ManageAdsSection: React.FC<{
                         }}
                         className="w-full px-3 py-2.5 text-xs font-medium text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#EA580C] cursor-pointer"
                       >
-                        <option value="external_url">External Link URL</option>
+                        <option value="external_url">External Link (URL)</option>
                         <option value="internal_article">Internal Promoted Article</option>
-                        <option value="image_upload">Image Upload</option>
                       </select>
                     </div>
 
