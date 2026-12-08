@@ -1260,15 +1260,15 @@ export default function DynamicTopicPage() {
                 />
               </div>
 
-              <div className="w-full text-center flex flex-col">
+              <div className="w-full text-center flex flex-col flex-1 min-h-[700px]">
                 <span className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 block mb-2 flex-shrink-0">
                   ADVERTISEMENT
                 </span>
                 <AdSlotDisplay
                   slotKey="category_slot_2"
                   fallbackSize="515 × 700 Banner"
-                  className="w-full h-[700px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
-                  placeholderClassName="w-full h-[700px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
+                  className="w-full flex-1 min-h-[700px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+                  placeholderClassName="w-full flex-1 min-h-[700px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
                 />
               </div>
 
