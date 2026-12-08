@@ -83,7 +83,7 @@ export const CANONICAL_AD_SLOTS: CanonicalAdSlotDef[] = [
     title: 'Category Page Slot 2',
     description: 'Displayed in the lower vertical advertisement position of Category pages.',
     width: 515,
-    height: 700,
+    height: 1178,
   },
   {
     slotKey: 'article_slot_1',
