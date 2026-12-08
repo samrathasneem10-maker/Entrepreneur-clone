@@ -513,7 +513,7 @@ export const ManageAdsSection: React.FC<{
                       <img
                         src={draft.imageUrl}
                         alt={`${slot.title} preview`}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                       />
                     ) : (
                       <div className="p-3 flex flex-col items-center justify-center">
