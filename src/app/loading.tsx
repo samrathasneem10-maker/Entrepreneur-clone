@@ -1,14 +1,13 @@
+import { Header } from '@/layouts/Header';
+
 export default function HomeLoading() {
   return (
-    <div className="min-h-screen bg-white animate-pulse">
-      {/* Header + Category Bar + Red Bar */}
-      <div className="h-16 border-b border-slate-200 bg-white" />
-      <div className="hidden md:block h-10 border-b border-slate-200 bg-white" />
-      <div className="h-9 bg-[#c61830]/80" />
+    <div className="min-h-screen bg-white">
+      <Header />
 
       {/* 3-Column Hero Layout matching Homepage */}
-      <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-6 animate-pulse">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: Latest */}
           <div className="lg:col-span-3 space-y-5">
             <div className="flex items-center justify-between">
@@ -34,7 +33,7 @@ export default function HomeLoading() {
             <div className="h-8 w-5/6 bg-slate-200 rounded" />
             <div className="h-8 w-2/3 bg-slate-200 rounded" />
             <div className="h-3 w-32 bg-slate-200 rounded" />
-            <div className="w-full h-80 sm:h-96 bg-slate-200 rounded mt-2" />
+            <div className="w-full h-80 sm:h-[420px] bg-slate-200 rounded mt-2" />
           </div>
 
           {/* Right Column: Top Card + List */}
