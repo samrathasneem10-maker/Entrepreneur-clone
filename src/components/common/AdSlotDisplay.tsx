@@ -63,7 +63,7 @@ export const AdSlotDisplay: React.FC<AdSlotDisplayProps> = ({
     <img
       src={slot.imageUrl}
       alt={slot.title || 'Advertisement'}
-      className="w-full h-full object-contain block"
+      className="w-full h-full object-cover block"
     />
   );
 
