@@ -1254,7 +1254,7 @@ export default function DynamicTopicPage() {
               <div className="w-full text-center flex-shrink-0">
                 <AdSlotDisplay
                   slotKey="category_slot_1"
-                  fallbackSize="475 × 400 Banner"
+                  fallbackSize="515 × 400 Banner"
                   className="w-full h-[400px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
                   placeholderClassName="w-full h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
                 />
@@ -1266,7 +1266,7 @@ export default function DynamicTopicPage() {
                 </span>
                 <AdSlotDisplay
                   slotKey="category_slot_2"
-                  fallbackSize="475 × 700 Banner"
+                  fallbackSize="515 × 700 Banner"
                   className="w-full h-[700px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
                   placeholderClassName="w-full h-[700px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
                 />
