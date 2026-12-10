@@ -159,7 +159,7 @@ export const MarketingBrandingSection: React.FC<MarketingSectionProps> = ({ init
 
                     {/* Title */}
                     <h3
-                      className="text-[16px] sm:text-[17px] lg:text-[18px] font-serif font-bold text-slate-900 leading-[1.28] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-2"
+                      className="text-[16px] sm:text-[17px] lg:text-[18px] font-serif font-bold text-slate-900 leading-[1.28] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-2 min-h-[44px] sm:min-h-[46px]"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
@@ -172,7 +172,7 @@ export const MarketingBrandingSection: React.FC<MarketingSectionProps> = ({ init
 
                     {/* Excerpt */}
                     <p
-                      className="text-xs sm:text-[13px] text-slate-600 font-serif leading-relaxed mb-3 line-clamp-3"
+                      className="text-xs sm:text-[13px] text-slate-600 font-serif leading-relaxed mb-3 line-clamp-3 min-h-[58px]"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 3,
