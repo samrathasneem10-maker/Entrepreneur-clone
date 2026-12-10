@@ -2139,20 +2139,22 @@ function WriterEditorMain() {
     }
 
     try {
-      const { webpDataUrl, webpFileName } = await convertImageToWebP(file);
-      setUploadedFileName(webpFileName);
-      setModalImageUrl(webpDataUrl);
-      showToast('Image converted to WebP format successfully!', 'success');
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data?.url) {
+        setUploadedFileName(file.name);
+        setModalImageUrl(data.url);
+        showToast('Image uploaded to Backblaze B2 successfully!', 'success');
+      } else {
+        showToast(data?.error || 'Failed to upload image.', 'error');
+      }
     } catch {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          setModalImageUrl(event.target.result as string);
-          setUploadedFileName(file.name);
-          showToast('Image file loaded successfully!');
-        }
-      };
-      reader.readAsDataURL(file);
+      showToast('Failed to upload image. Please try again.', 'error');
     }
   };
 
@@ -3916,20 +3918,6 @@ function WriterEditorMain() {
                 </div>
                 <Upload className="w-4 h-4 text-slate-400 shrink-0" />
               </div>
-
-              {/* Compressed & Uploaded to Cloud Confirmation matching Reference Image 2 */}
-              {uploadedFileName && (
-                <div className="flex flex-col gap-0.5 pt-1">
-                  <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                    ✓ FILE &quot;{uploadedFileName.toUpperCase()}&quot; COMPRESSED &amp; UPLOADED TO CLOUD!
-                  </span>
-                  {modalImageUrl && (
-                    <span className="text-[10px] text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200/80 truncate block font-mono">
-                      {modalImageUrl}
-                    </span>
-                  )}
-                </div>
-              )}
             </div>
 
             {/* IMAGE SEO KEYWORDS HIGHLIGHTED CARD */}
