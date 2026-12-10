@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { writeFile } from 'fs/promises';
 import path from 'path';
 import fs from 'fs';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 
 export async function POST(request: Request) {
   try {
@@ -25,24 +26,53 @@ export async function POST(request: Request) {
     const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'];
     const ext = preserveFormat && allowedExts.includes(rawExt) ? rawExt : '.webp';
     const filename = `upload_${timestamp}_${cleanName}${ext}`;
-    
-    // Save to frontend public uploads
+
+    const b2KeyId = process.env.B2_KEY_ID;
+    const b2AppKey = process.env.B2_APPLICATION_KEY;
+    const b2Bucket = process.env.B2_BUCKET_NAME;
+    const b2Endpoint = process.env.B2_ENDPOINT;
+    const b2Region = process.env.B2_REGION || 'us-east-005';
+
+    if (b2KeyId && b2AppKey && b2Bucket && b2Endpoint) {
+      try {
+        const s3 = new S3Client({
+          region: b2Region,
+          endpoint: `https://${b2Endpoint}`,
+          credentials: {
+            accessKeyId: b2KeyId,
+            secretAccessKey: b2AppKey,
+          },
+          forcePathStyle: true,
+        });
+
+        const objectKey = `uploads/${filename}`;
+        await s3.send(
+          new PutObjectCommand({
+            Bucket: b2Bucket,
+            Key: objectKey,
+            Body: buffer,
+            ContentType: file.type || 'image/webp',
+          })
+        );
+
+        const b2Url = `https://${b2Bucket}.${b2Endpoint}/${objectKey}`;
+        return NextResponse.json({
+          success: true,
+          url: b2Url,
+          message: 'Photo uploaded to Backblaze B2 successfully.',
+        });
+      } catch (b2Error) {
+        console.error('Backblaze B2 upload failed, falling back to local:', b2Error);
+      }
+    }
+
+    // Fallback: Save to frontend public uploads
     const frontendUploadDir = path.join(process.cwd(), 'public', 'uploads');
     if (!fs.existsSync(frontendUploadDir)) {
       fs.mkdirSync(frontendUploadDir, { recursive: true });
     }
     const frontendFilePath = path.join(frontendUploadDir, filename);
     await writeFile(frontendFilePath, buffer);
-
-    // Also sync to backend uploads
-    const backendUploadDir = path.join(process.cwd(), '..', 'backend', 'uploads');
-    if (!fs.existsSync(backendUploadDir)) {
-      fs.mkdirSync(backendUploadDir, { recursive: true });
-    }
-    const backendFilePath = path.join(backendUploadDir, filename);
-    try {
-      await writeFile(backendFilePath, buffer);
-    } catch {}
 
     const publicUrl = `/uploads/${filename}`;
 
