@@ -161,7 +161,7 @@ export const RetailEcommerceSection: React.FC<RetailSectionProps> = ({ initialAr
 
                     {/* Title */}
                     <h3
-                      className="text-[16px] sm:text-[17px] lg:text-[18px] font-serif font-bold text-slate-900 leading-[1.3] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-3 min-h-[64px] sm:min-h-[70px]"
+                      className="text-[16px] sm:text-[17px] lg:text-[18px] font-serif font-bold text-slate-900 leading-[1.3] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-3"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 3,
@@ -174,7 +174,7 @@ export const RetailEcommerceSection: React.FC<RetailSectionProps> = ({ initialAr
 
                     {/* Excerpt */}
                     <p
-                      className="text-xs sm:text-[13px] text-slate-600 font-serif leading-relaxed mb-3 line-clamp-3 min-h-[58px]"
+                      className="text-xs sm:text-[13px] text-slate-600 font-serif leading-relaxed mb-3 line-clamp-3"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 3,
