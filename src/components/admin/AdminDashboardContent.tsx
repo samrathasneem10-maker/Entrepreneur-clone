@@ -1028,6 +1028,22 @@ export default function AdminDashboardContent() {
   const [advertiseLeads, setAdvertiseLeads] = useState<any[]>([]);
   const [selectedLeadItem, setSelectedLeadItem] = useState<any | null>(null);
   const [isLoadingLeads, setIsLoadingLeads] = useState(false);
+  const [backupFiles, setBackupFiles] = useState<Array<{ file: string; date: string; size: string }>>([]);
+  const [isLoadingBackups, setIsLoadingBackups] = useState(false);
+  const [isCreatingBackup, setIsCreatingBackup] = useState(false);
+
+  const loadBackups = async () => {
+    setIsLoadingBackups(true);
+    try {
+      const res = await fetch('/api/admin/backups');
+      const data = await res.json();
+      setBackupFiles(Array.isArray(data?.backups) ? data.backups : []);
+    } catch {
+      setBackupFiles([]);
+    } finally {
+      setIsLoadingBackups(false);
+    }
+  };
 
   const loadContactSubmissions = async () => {
     setIsLoadingContact(true);
@@ -1064,6 +1080,7 @@ export default function AdminDashboardContent() {
   useEffect(() => {
     if (activeTab === 'contact') loadContactSubmissions();
     if (activeTab === 'leads') loadAdvertiseLeads();
+    if (activeTab === 'backups') loadBackups();
   }, [activeTab]);
 
   // Pagination states
@@ -7856,17 +7873,55 @@ export default function AdminDashboardContent() {
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={fetchDbStatus}
-                  disabled={isPingingDb}
+                  onClick={async () => {
+                    setIsCreatingBackup(true);
+                    try {
+                      const res = await fetch('/api/admin/backups', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'create' }),
+                      });
+                      const data = await res.json();
+                      if (res.ok) {
+                        showToast(data?.message || 'Backup created successfully!', 'success');
+                        loadBackups();
+                      } else {
+                        showToast(data?.error || 'Failed to create backup.', 'error');
+                      }
+                    } catch {
+                      showToast('Failed to create backup.', 'error');
+                    } finally {
+                      setIsCreatingBackup(false);
+                    }
+                  }}
+                  disabled={isCreatingBackup}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-orange-200 bg-white hover:bg-orange-50 text-[#EA580C] text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50"
                 >
                   <Database className="w-3.5 h-3.5" />
-                  <span>{isPingingDb ? 'CREATING...' : 'CREATE B2 BACKUP'}</span>
+                  <span>{isCreatingBackup ? 'CREATING...' : 'CREATE B2 BACKUP'}</span>
                 </button>
                 <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   <span>UPLOAD JSON RESTORE</span>
-                  <input type="file" accept=".json" className="hidden" />
+                  <input
+                    type="file"
+                    accept=".json"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const formData = new FormData();
+                      formData.append('file', file);
+                      try {
+                        const res = await fetch('/api/admin/backups', { method: 'POST', body: formData });
+                        const data = await res.json();
+                        showToast(data?.message || 'JSON backup restored.', res.ok ? 'success' : 'error');
+                      } catch {
+                        showToast('Failed to restore JSON backup.', 'error');
+                      }
+                      e.target.value = '';
+                    }}
+                  />
                 </label>
               </div>
             </div>
@@ -7886,44 +7941,67 @@ export default function AdminDashboardContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
-                  {[
-                    { file: 'db_backup_manual_2026_11_18_00_20_03.json', date: 'Nov 18, 2026, 12:20 AM', size: '29.80 MB' },
-                    { file: 'db_backup_2026_12_07.json', date: 'Dec 7, 2026, 12:01 AM', size: '29.92 MB' },
-                    { file: 'db_backup_2026_12_06.json', date: 'Dec 6, 2026, 12:01 AM', size: '29.91 MB' },
-                    { file: 'db_backup_2026_12_05.json', date: 'Dec 5, 2026, 12:01 AM', size: '29.90 MB' },
-                    { file: 'db_backup_2026_12_04.json', date: 'Dec 4, 2026, 12:01 AM', size: '29.90 MB' },
-                    { file: 'db_backup_2026_12_03.json', date: 'Dec 3, 2026, 12:01 AM', size: '29.87 MB' },
-                  ].map((b) => (
-                    <tr key={b.file} className="hover:bg-slate-50/70">
-                      <td className="py-3.5 px-4 font-semibold text-slate-800">{b.file}</td>
-                      <td className="py-3.5 px-4 text-slate-500">{b.date}</td>
-                      <td className="py-3.5 px-4 text-slate-500">{b.size}</td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase tracking-wider cursor-pointer"
-                          >
-                            RESTORE
-                          </button>
-                          <button
-                            type="button"
-                            className="p-1.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
-                            title="Download Backup"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
-                            title="Delete Backup"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                  {isLoadingBackups ? (
+                    <tr>
+                      <td colSpan={4} className="py-8 text-center text-slate-400">
+                        Loading Backblaze B2 backups...
                       </td>
                     </tr>
-                  ))}
+                  ) : backupFiles.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="py-8 text-center text-slate-400">
+                        No backups found yet. Click CREATE B2 BACKUP to create your first snapshot.
+                      </td>
+                    </tr>
+                  ) : (
+                    backupFiles.map((b) => (
+                      <tr key={b.file} className="hover:bg-slate-50/70">
+                        <td className="py-3.5 px-4 font-semibold text-slate-800">{b.file}</td>
+                        <td className="py-3.5 px-4 text-slate-500">{b.date}</td>
+                        <td className="py-3.5 px-4 text-slate-500">{b.size}</td>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const res = await fetch('/api/admin/backups', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ action: 'restore', file: b.file }),
+                                });
+                                const data = await res.json();
+                                showToast(data?.message || 'Restore initiated.', res.ok ? 'success' : 'error');
+                              }}
+                              className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                            >
+                              RESTORE
+                            </button>
+                            <a
+                              href={`/api/admin/backups?download=${encodeURIComponent(b.file)}`}
+                              className="p-1.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer inline-flex"
+                              title="Download Backup"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await fetch(`/api/admin/backups?file=${encodeURIComponent(b.file)}`, {
+                                  method: 'DELETE',
+                                });
+                                setBackupFiles((prev) => prev.filter((row) => row.file !== b.file));
+                                showToast(`Deleted ${b.file}`, 'success');
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                              title="Delete Backup"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
