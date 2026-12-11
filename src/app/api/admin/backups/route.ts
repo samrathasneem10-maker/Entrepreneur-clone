@@ -177,7 +177,7 @@ export async function POST(req: NextRequest) {
     )}_${pad(now.getHours())}_${pad(now.getMinutes())}_${pad(now.getSeconds())}.json`;
 
     const jsonString = JSON.stringify(
-      { createdAt: now.toISOString(), tables: snapshot },
+      { version: 1, backupDate: now.toISOString(), data: snapshot },
       null,
       2
     );
