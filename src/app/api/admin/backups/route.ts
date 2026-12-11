@@ -45,12 +45,12 @@ export async function GET(req: NextRequest) {
           const obj = await b2.client.send(
             new GetObjectCommand({ Bucket: b2.bucket, Key: `backups/${downloadFile}` })
           );
-          const text = await obj.Body?.transformToString();
-          if (text) {
-            return new NextResponse(text, {
+          const bytes = await obj.Body?.transformToByteArray();
+          if (bytes) {
+            return new NextResponse(Buffer.from(bytes), {
               headers: {
-                'Content-Type': 'application/json',
-                'Content-Disposition': `attachment; filename="${downloadFile}"`,
+                'Content-Type': 'application/octet-stream',
+                'Content-Disposition': `attachment; filename="${path.basename(downloadFile)}"`,
               },
             });
           }

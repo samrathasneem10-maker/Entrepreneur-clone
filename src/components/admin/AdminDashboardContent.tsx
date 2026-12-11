@@ -7978,6 +7978,7 @@ export default function AdminDashboardContent() {
                             </button>
                             <a
                               href={`/api/admin/backups?download=${encodeURIComponent(b.file)}`}
+                              download={b.file}
                               className="p-1.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer inline-flex"
                               title="Download Backup"
                             >
