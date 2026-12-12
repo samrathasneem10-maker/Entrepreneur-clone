@@ -147,81 +147,23 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Create new backup snapshot in Washington Times format: users first, then articles, etc.
-    const rawUsers = await query<any[]>('SELECT * FROM users').catch(() => []);
-    const rawArticles = await query<any[]>('SELECT * FROM articles').catch(() => []);
-
-    const parseJsonArr = (val: any) => {
-      if (Array.isArray(val)) return val;
-      if (typeof val === 'string' && val.trim()) {
-        try {
-          const parsed = JSON.parse(val);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      }
-      return [];
-    };
-
-    const formattedUsers = (Array.isArray(rawUsers) ? rawUsers : []).map((u) => ({
-      id: u.id,
-      name: u.name || '',
-      email: u.email || '',
-      password: u.password || '',
-      role: u.role ? String(u.role).charAt(0).toUpperCase() + String(u.role).slice(1) : 'Reader',
-      bookmarks: parseJsonArr(u.bookmarks),
-      likes: parseJsonArr(u.likes),
-      bio: u.bio || '',
-      avatar: u.avatar || null,
-      linkedin: u.linkedin_url || u.linkedin || null,
-      reset_password_token: u.reset_password_token || null,
-      reset_password_expires: u.reset_password_expires || null,
-      is_blocked: u.account_status === 'blocked' ? 1 : 0,
-      block_reason: u.blocking_reason || null,
-    }));
-
-    const formattedArticles = (Array.isArray(rawArticles) ? rawArticles : []).map((a) => ({
-      id: a.id,
-      title: a.title || '',
-      subtitle: a.excerpt || '',
-      category: a.category_name || '',
-      subCategories: parseJsonArr(a.sub_categories),
-      tags: parseJsonArr(a.tags),
-      summary: a.card_summary || a.excerpt || '',
-      fullContent: a.content || '',
-      image: a.image_url || '',
-      readTime: a.read_time || '5 min read',
-      author: a.author_name || '',
-      writerId: a.submitted_by_user_id || a.author_id || null,
-      status: a.status || 'Published',
-      date: a.published_at || a.created_at || a.date || '',
-      likes: [],
-      comments: [],
-      spotlightPosition: a.placement_order ?? null,
-      homeSection: a.placement || '',
-      newsletterBanner: a.newsletter_banner || '',
-      focusKeyword: a.focus_keyword || '',
-      metaDescription: a.meta_description || '',
-      customRecipients: parseJsonArr(a.targeted_emails),
-      views: Number(a.views || 0),
-    }));
-
-    const otherTables = [
-      'authors',
-      'categories',
+    // Create new backup snapshot
+    const tables = [
+      'users',
+      'articles',
+      'newsletter_settings',
+      'newsletter_deliveries',
+      'subscribers',
       'ad_slots',
       'contact_submissions',
       'advertise_leads',
-      'subscribers',
-      'comments',
       'shorts_reels',
+      'authors',
+      'categories',
+      'comments',
     ];
-    const snapshot: Record<string, any[]> = {
-      users: formattedUsers,
-      articles: formattedArticles,
-    };
-    for (const t of otherTables) {
+    const snapshot: Record<string, any[]> = {};
+    for (const t of tables) {
       try {
         const rows = await query<any[]>(`SELECT * FROM ${t}`);
         snapshot[t] = Array.isArray(rows) ? rows : [];
