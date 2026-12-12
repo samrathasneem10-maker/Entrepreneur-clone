@@ -148,27 +148,27 @@ export async function POST(req: NextRequest) {
     }
 
     // Create new backup snapshot
-    const tables = [
-      'users',
-      'articles',
-      'newsletter_settings',
-      'newsletter_deliveries',
-      'subscribers',
-      'ad_slots',
-      'contact_submissions',
-      'advertise_leads',
-      'shorts_reels',
-      'authors',
-      'categories',
-      'comments',
+    const tableMapping: Array<{ key: string; table: string | null }> = [
+      { key: 'users', table: 'users' },
+      { key: 'articles', table: 'articles' },
+      { key: 'newsletter_subscribers', table: 'subscribers' },
+      { key: 'submissions', table: null },
+      { key: 'ads', table: 'ad_slots' },
+      { key: 'contact_messages', table: 'contact_submissions' },
+      { key: 'advertise_leads', table: 'advertise_leads' },
+      { key: 'shorts', table: 'shorts_reels' },
     ];
     const snapshot: Record<string, any[]> = {};
-    for (const t of tables) {
+    for (const item of tableMapping) {
+      if (!item.table) {
+        snapshot[item.key] = [];
+        continue;
+      }
       try {
-        const rows = await query<any[]>(`SELECT * FROM ${t}`);
-        snapshot[t] = Array.isArray(rows) ? rows : [];
+        const rows = await query<any[]>(`SELECT * FROM ${item.table}`);
+        snapshot[item.key] = Array.isArray(rows) ? rows : [];
       } catch {
-        snapshot[t] = [];
+        snapshot[item.key] = [];
       }
     }
 
