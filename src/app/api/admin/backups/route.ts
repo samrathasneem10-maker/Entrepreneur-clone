@@ -117,7 +117,7 @@ export async function GET(req: NextRequest) {
     }
 
     backups.sort((a, b) => b.file.localeCompare(a.file));
-    return NextResponse.json({ backups });
+    return NextResponse.json({ backups: backups.slice(0, 5) });
   } catch (error) {
     console.error('GET /api/admin/backups error:', error);
     return NextResponse.json({ backups: [] });
@@ -133,9 +133,23 @@ export async function POST(req: NextRequest) {
       if (!file) return NextResponse.json({ error: 'No JSON file uploaded.' }, { status: 400 });
       const text = await file.text();
       const parsed = JSON.parse(text);
+      const safeName = path.basename(file.name).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const b2 = getB2Client();
+      if (b2) {
+        await b2.client.send(
+          new PutObjectCommand({
+            Bucket: b2.bucket,
+            Key: `backups/${safeName}`,
+            Body: Buffer.from(text, 'utf-8'),
+            ContentType: 'application/json',
+          })
+        );
+      } else {
+        fs.writeFileSync(path.join(getLocalBackupDir(), safeName), text, 'utf-8');
+      }
       return NextResponse.json({
         success: true,
-        message: `Validated backup "${file.name}" (${Object.keys(parsed || {}).length} sections).`,
+        message: `Uploaded & validated "${safeName}" (${Object.keys(parsed?.data || parsed || {}).length} sections).`,
       });
     }
 
@@ -190,6 +204,19 @@ export async function POST(req: NextRequest) {
           ContentType: 'application/json',
         })
       );
+      // Enforce rolling 5-backup retention policy on Backblaze B2
+      try {
+        const listed = await b2.client.send(
+          new ListObjectsV2Command({ Bucket: b2.bucket, Prefix: 'backups/' })
+        );
+        const keys = (listed.Contents || [])
+          .map((c) => c.Key || '')
+          .filter((k) => k.endsWith('.json'))
+          .sort((a, b) => b.localeCompare(a));
+        for (const oldKey of keys.slice(5)) {
+          await b2.client.send(new DeleteObjectCommand({ Bucket: b2.bucket, Key: oldKey }));
+        }
+      } catch {}
     } else {
       fs.writeFileSync(path.join(getLocalBackupDir(), filename), jsonString, 'utf-8');
     }

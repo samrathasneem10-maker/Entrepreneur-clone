@@ -7916,6 +7916,7 @@ export default function AdminDashboardContent() {
                         const res = await fetch('/api/admin/backups', { method: 'POST', body: formData });
                         const data = await res.json();
                         showToast(data?.message || 'JSON backup restored.', res.ok ? 'success' : 'error');
+                        if (res.ok) loadBackups();
                       } catch {
                         showToast('Failed to restore JSON backup.', 'error');
                       }
