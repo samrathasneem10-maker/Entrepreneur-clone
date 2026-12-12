@@ -147,30 +147,26 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Create new backup snapshot
-    const tableMapping: Array<{ key: string; table: string | null }> = [
-      { key: 'users', table: 'users' },
-      { key: 'articles', table: 'articles' },
-      { key: 'newsletter_subscribers', table: 'subscribers' },
-      { key: 'submissions', table: null },
-      { key: 'ads', table: 'ad_slots' },
-      { key: 'contact_messages', table: 'contact_submissions' },
-      { key: 'advertise_leads', table: 'advertise_leads' },
-      { key: 'shorts', table: 'shorts_reels' },
-    ];
-    const snapshot: Record<string, any[]> = {};
-    for (const item of tableMapping) {
-      if (!item.table) {
-        snapshot[item.key] = [];
-        continue;
-      }
+    // Create new backup snapshot in exact Washington Times JSON format & order
+    const safeSelect = async (sql: string) => {
       try {
-        const rows = await query<any[]>(`SELECT * FROM ${item.table}`);
-        snapshot[item.key] = Array.isArray(rows) ? rows : [];
+        const rows = await query<any[]>(sql);
+        return Array.isArray(rows) ? rows : [];
       } catch {
-        snapshot[item.key] = [];
+        return [];
       }
-    }
+    };
+
+    const dataPayload = {
+      users: await safeSelect('SELECT * FROM users'),
+      articles: await safeSelect('SELECT * FROM articles'),
+      newsletter_subscribers: await safeSelect('SELECT * FROM subscribers'),
+      submissions: [],
+      ads: await safeSelect('SELECT * FROM ad_slots'),
+      contact_messages: await safeSelect('SELECT * FROM contact_submissions'),
+      advertise_leads: await safeSelect('SELECT * FROM advertise_leads'),
+      shorts: await safeSelect('SELECT * FROM shorts_reels'),
+    };
 
     const now = new Date();
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -179,7 +175,7 @@ export async function POST(req: NextRequest) {
     )}_${pad(now.getHours())}_${pad(now.getMinutes())}_${pad(now.getSeconds())}.json`;
 
     const jsonString = JSON.stringify(
-      { version: 1, backupDate: now.toISOString(), data: snapshot },
+      { version: 1, backupDate: now.toISOString(), data: dataPayload },
       null,
       2
     );
