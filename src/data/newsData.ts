@@ -1093,7 +1093,7 @@ export const RETAIL_ECOMMERCE_SECTION: Article[] = [
     excerpt: 'Micro-fulfillment urban centers and predictive inventory staging enable retailers to deliver products faster with minimal overhead.',
     date: 'Oct 23, 2026',
     readTime: '5 min read',
-    imageUrl: '/images/retail-ecommerce/retail_1.png',
+    imageUrl: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Dana Brooks' },
   },
   {
@@ -1104,7 +1104,7 @@ export const RETAIL_ECOMMERCE_SECTION: Article[] = [
     excerpt: 'Personalized interactive recommendation engines increase mobile cart sizes by double digits across DTC consumer brands.',
     date: 'Oct 23, 2026',
     readTime: '4 min read',
-    imageUrl: '/images/retail-ecommerce/retail_2.png',
+    imageUrl: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Nathaniel Cole' },
   },
   {
@@ -1115,7 +1115,7 @@ export const RETAIL_ECOMMERCE_SECTION: Article[] = [
     excerpt: 'Brands combine bespoke VIP lounges, digital fitting rooms, and architectural installations to create destination shopping.',
     date: 'Oct 23, 2026',
     readTime: '5 min read',
-    imageUrl: '/images/retail-ecommerce/retail_3.png',
+    imageUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Isabelle Martin' },
   },
   {
@@ -1126,7 +1126,7 @@ export const RETAIL_ECOMMERCE_SECTION: Article[] = [
     excerpt: 'Robotic pick-and-pack machines streamline return management and optimize customized cardboard sizing for sustainability.',
     date: 'Oct 23, 2026',
     readTime: '6 min read',
-    imageUrl: '/images/retail-ecommerce/retail_4.png',
+    imageUrl: 'https://images.unsplash.com/photo-1553413077-190dd305871c?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Simon Gallagher' },
   },
 ];
@@ -1140,7 +1140,7 @@ export const RESEARCH_INSIGHTS_SECTION: Article[] = [
     excerpt: 'Enterprise analytics software aggregates operational telemetry to forecast quarterly revenue shifts before balance sheet close.',
     date: 'Oct 23, 2026',
     readTime: '6 min read',
-    imageUrl: '/images/research-insights/research_1.png',
+    imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Dr. Aris Thorne' },
   },
   {
@@ -1151,7 +1151,7 @@ export const RESEARCH_INSIGHTS_SECTION: Article[] = [
     excerpt: 'A comprehensive study analyzing 500 patent portfolios reveals the direct correlation between scientific breakthroughs and equity valuation.',
     date: 'Oct 23, 2026',
     readTime: '5 min read',
-    imageUrl: '/images/research-insights/research_2.png',
+    imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Vivian Chang' },
   },
   {
@@ -1162,7 +1162,7 @@ export const RESEARCH_INSIGHTS_SECTION: Article[] = [
     excerpt: 'Empirical economic data shows knowledge workers completing analytical pipelines 40% faster with assistive agentic tooling.',
     date: 'Oct 23, 2026',
     readTime: '6 min read',
-    imageUrl: '/images/research-insights/research_3.png',
+    imageUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Jonathan Pierce' },
   },
   {
@@ -1173,7 +1173,7 @@ export const RESEARCH_INSIGHTS_SECTION: Article[] = [
     excerpt: 'Research paper evaluates shifting bilateral supply treaties, nearshoring incentives, and maritime choke points.',
     date: 'Oct 23, 2026',
     readTime: '7 min read',
-    imageUrl: '/images/research-insights/research_4.png',
+    imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Helena Berg' },
   },
 ];
@@ -1187,7 +1187,7 @@ export const MARKETING_BRANDING_SECTION: Article[] = [
     excerpt: 'Why authentic narrative storytelling and distinctive human design principles are outperforming generic automated creative assets.',
     date: 'Oct 23, 2026',
     readTime: '5 min read',
-    imageUrl: '/images/marketing-branding/marketing_1.png',
+    imageUrl: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Chloe Dubois' },
   },
   {
@@ -1198,7 +1198,7 @@ export const MARKETING_BRANDING_SECTION: Article[] = [
     excerpt: 'How top consumer growth brands activate community-led flywheels and micro-creator ambassadors to slash customer acquisition costs.',
     date: 'Oct 23, 2026',
     readTime: '4 min read',
-    imageUrl: '/images/marketing-branding/marketing_2.png',
+    imageUrl: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Zachary Taylor' },
   },
   {
@@ -1209,7 +1209,7 @@ export const MARKETING_BRANDING_SECTION: Article[] = [
     excerpt: 'Case studies demonstrate how programmatic content architecture and programmatic landing pages drive millions of qualified leads.',
     date: 'Oct 23, 2026',
     readTime: '6 min read',
-    imageUrl: '/images/marketing-branding/marketing_3.png',
+    imageUrl: 'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Liam Sterling' },
   },
   {
@@ -1220,7 +1220,7 @@ export const MARKETING_BRANDING_SECTION: Article[] = [
     excerpt: 'Premium brands elevate post-purchase experiences with tactile, circular materials that resonate with eco-conscious discerning consumers.',
     date: 'Oct 23, 2026',
     readTime: '5 min read',
-    imageUrl: '/images/marketing-branding/marketing_4.png',
+    imageUrl: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=900&auto=format&fit=crop&q=85',
     author: { name: 'Nadia Laurent' },
   },
 ];
@@ -3705,7 +3705,7 @@ export const CATEGORY_TOPICS_DATA: Record<string, { title: string; description: 
         author: { name: 'TAYLOR BROOKS' },
         date: 'Oct 28, 2026',
         excerpt: 'BOPIS (buy-online-pickup-in-store) and ship-from-store fulfillments drive 35% higher basket size and eliminate cross-country last-mile transit costs.',
-        imageUrl: '/images/retail-ecommerce/retail_1.png',
+        imageUrl: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&auto=format&fit=crop&q=85',
       },
       {
         id: 'ret-2',
@@ -3714,7 +3714,7 @@ export const CATEGORY_TOPICS_DATA: Record<string, { title: string; description: 
         author: { name: 'AMANDA BREEN' },
         date: 'Oct 27, 2026',
         excerpt: 'Rising digital customer acquisition costs prompt leading venture-backed DTC brands to negotiate nationwide shelf placement in specialty department stores.',
-        imageUrl: '/images/retail-ecommerce/retail_2.png',
+        imageUrl: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&auto=format&fit=crop&q=85',
       },
       {
         id: 'ret-3',
@@ -3723,7 +3723,7 @@ export const CATEGORY_TOPICS_DATA: Record<string, { title: string; description: 
         author: { name: 'MARIA RODRIGUEZ' },
         date: 'Oct 26, 2026',
         excerpt: 'Automated guided vehicles and predictive replenishment algorithms transform regional urban warehouses into hyper-efficient local micro-hubs.',
-        imageUrl: '/images/retail-ecommerce/retail_3.png',
+        imageUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900&auto=format&fit=crop&q=85',
       },
     ],
   },
