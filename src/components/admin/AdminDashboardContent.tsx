@@ -6054,7 +6054,7 @@ export default function AdminDashboardContent() {
             onClick={() => handleSelectTab('leadership' as any)}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-left ${
               (activeTab as string) === 'leadership'
-                ? 'bg-[#c61830] text-white shadow-sm'
+                ? 'bg-[#EA580C] text-white shadow-sm'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
             }`}
           >
@@ -8087,7 +8087,7 @@ export default function AdminDashboardContent() {
                     setMemberFormImageUrl('');
                     setShowLeadershipMemberModal(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#c61830] hover:bg-[#a61226] text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer"
                 >
                   <span>+ ADD MEMBER</span>
                 </button>
@@ -8104,7 +8104,7 @@ export default function AdminDashboardContent() {
                 onClick={() => setLeadershipFilter('all')}
                 className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
                   leadershipFilter === 'all'
-                    ? 'border-[#c61830] text-[#c61830]'
+                    ? 'border-[#EA580C] text-[#EA580C]'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -8120,7 +8120,7 @@ export default function AdminDashboardContent() {
                     onClick={() => setLeadershipFilter(String(sec.id))}
                     className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#c61830] text-[#c61830]'
+                        ? 'border-[#EA580C] text-[#EA580C]'
                         : 'border-transparent text-slate-500 hover:text-slate-800'
                     }`}
                   >
@@ -8414,7 +8414,7 @@ export default function AdminDashboardContent() {
                         setShowLeadershipSectionsModal(false);
                         showToast('Leadership sections order saved.', 'success');
                       }}
-                      className="px-4 py-2 rounded-lg bg-[#c61830] hover:bg-[#a61226] text-white text-[11px] font-bold uppercase cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] font-bold uppercase cursor-pointer"
                     >
                       SAVE CHANGES
                     </button>
@@ -8568,7 +8568,7 @@ export default function AdminDashboardContent() {
                         setShowLeadershipMemberModal(false);
                         loadLeadership();
                       }}
-                      className="px-4 py-2 rounded-lg bg-[#c61830] hover:bg-[#a61226] text-white text-[11px] font-bold uppercase cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] font-bold uppercase cursor-pointer"
                     >
                       {editingLeadershipMember ? 'SAVE MEMBER' : 'ADD MEMBER'}
                     </button>
