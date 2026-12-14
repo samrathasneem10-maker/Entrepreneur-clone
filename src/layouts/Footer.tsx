@@ -44,7 +44,7 @@ export const Footer: React.FC = () => {
     ],
     // Column 2
     [
-      { label: 'Leadership', href: '/leadership-network' },
+      { label: 'Leadership', href: '/leadership' },
       { label: 'Publish Your Press Release', href: '/press-release' },
       { label: 'Get Unlimited Access on United States Today', href: '/subscribe' },
       { label: 'Start Your LLC', href: '/start-llc' },

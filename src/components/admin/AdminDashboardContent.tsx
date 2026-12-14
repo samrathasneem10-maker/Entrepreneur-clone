@@ -1032,6 +1032,37 @@ export default function AdminDashboardContent() {
   const [isLoadingBackups, setIsLoadingBackups] = useState(false);
   const [isCreatingBackup, setIsCreatingBackup] = useState(false);
 
+  // Leadership Team state
+  const [leadershipSections, setLeadershipSections] = useState<Array<{ id: number; name: string; display_order: number }>>([]);
+  const [leadershipMembers, setLeadershipMembers] = useState<Array<{ id: number; name: string; position: string; section_id: number; image_url: string; display_order: number }>>([]);
+  const [leadershipFilter, setLeadershipFilter] = useState<string>('all');
+  const [isLoadingLeadership, setIsLoadingLeadership] = useState(false);
+  const [showLeadershipSectionsModal, setShowLeadershipSectionsModal] = useState(false);
+  const [newLeadershipSectionName, setNewLeadershipSectionName] = useState('');
+  const [draggedSectionId, setDraggedSectionId] = useState<number | null>(null);
+  const [showLeadershipMemberModal, setShowLeadershipMemberModal] = useState(false);
+  const [editingLeadershipMember, setEditingLeadershipMember] = useState<any | null>(null);
+  const [memberFormName, setMemberFormName] = useState('');
+  const [memberFormPosition, setMemberFormPosition] = useState('');
+  const [memberFormSectionId, setMemberFormSectionId] = useState<number | ''>('');
+  const [memberFormImageUrl, setMemberFormImageUrl] = useState('');
+  const [isUploadingMemberPhoto, setIsUploadingMemberPhoto] = useState(false);
+
+  const loadLeadership = async () => {
+    setIsLoadingLeadership(true);
+    try {
+      const res = await fetch('/api/admin/leadership');
+      const data = await res.json();
+      setLeadershipSections(Array.isArray(data?.sections) ? data.sections : []);
+      setLeadershipMembers(Array.isArray(data?.members) ? data.members : []);
+    } catch {
+      setLeadershipSections([]);
+      setLeadershipMembers([]);
+    } finally {
+      setIsLoadingLeadership(false);
+    }
+  };
+
   const loadBackups = async () => {
     setIsLoadingBackups(true);
     try {
@@ -1081,6 +1112,7 @@ export default function AdminDashboardContent() {
     if (activeTab === 'contact') loadContactSubmissions();
     if (activeTab === 'leads') loadAdvertiseLeads();
     if (activeTab === 'backups') loadBackups();
+    if (activeTab === 'leadership') loadLeadership();
   }, [activeTab]);
 
   // Pagination states
@@ -6016,6 +6048,19 @@ export default function AdminDashboardContent() {
             <Play className="w-4 h-4 shrink-0" />
             <span>Shorts & Reels</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelectTab('leadership' as any)}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-left ${
+              (activeTab as string) === 'leadership'
+                ? 'bg-[#c61830] text-white shadow-sm'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+            }`}
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span>Leadership</span>
+          </button>
         </nav>
       </aside>
 
@@ -8007,6 +8052,530 @@ export default function AdminDashboardContent() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB 10: LEADERSHIP                                        */}
+        {/* ========================================================= */}
+        {(activeTab as string) === 'leadership' && (
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
+              <div>
+                <h2 className="font-serif font-bold text-lg sm:text-xl text-[#020618] my-0">
+                  Leadership Team
+                </h2>
+                <p className="text-xs text-slate-400 font-sans mt-0.5 my-0">
+                  Manage leadership sections, set their display order, and add member portraits and positions.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowLeadershipSectionsModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  <span>+ ADD LEADERSHIP SECTION</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingLeadershipMember(null);
+                    setMemberFormName('');
+                    setMemberFormPosition('');
+                    setMemberFormSectionId(leadershipSections[0]?.id || '');
+                    setMemberFormImageUrl('');
+                    setShowLeadershipMemberModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#c61830] hover:bg-[#a61226] text-white text-[11px] font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  <span>+ ADD MEMBER</span>
+                </button>
+                <span className="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  TOTAL: {leadershipMembers.length}
+                </span>
+              </div>
+            </div>
+
+            {/* Section Filter Tabs */}
+            <div className="flex flex-wrap items-center gap-5 border-b border-slate-200 mb-4 text-[11px] font-bold uppercase tracking-wider">
+              <button
+                type="button"
+                onClick={() => setLeadershipFilter('all')}
+                className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
+                  leadershipFilter === 'all'
+                    ? 'border-[#c61830] text-[#c61830]'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                ALL ({leadershipMembers.length})
+              </button>
+              {leadershipSections.map((sec) => {
+                const count = leadershipMembers.filter((m) => Number(m.section_id) === Number(sec.id)).length;
+                const active = leadershipFilter === String(sec.id);
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => setLeadershipFilter(String(sec.id))}
+                    className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#c61830] text-[#c61830]'
+                        : 'border-transparent text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {sec.name} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {isLoadingLeadership ? (
+              <div className="py-10 text-center text-xs text-slate-400">Loading leadership team...</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <th className="py-2.5 px-3">MEMBER</th>
+                      <th className="py-2.5 px-3">POSITION</th>
+                      <th className="py-2.5 px-3">SECTION</th>
+                      <th className="py-2.5 px-3 text-center">ORDER</th>
+                      <th className="py-2.5 px-3 text-right">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {leadershipMembers
+                      .filter((m) => leadershipFilter === 'all' || String(m.section_id) === leadershipFilter)
+                      .map((member, idx, arr) => {
+                        const sec = leadershipSections.find((s) => Number(s.id) === Number(member.section_id));
+                        return (
+                          <tr key={member.id} className="hover:bg-slate-50/70">
+                            <td className="py-3 px-3">
+                              <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-md bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
+                                  {member.image_url ? (
+                                    <img src={member.image_url} alt={member.name} className="w-full h-full object-cover" />
+                                  ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-[10px] text-slate-400">
+                                      —
+                                    </div>
+                                  )}
+                                </div>
+                                <span className="font-semibold text-slate-900">{member.name}</span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 text-slate-600">{member.position}</td>
+                            <td className="py-3 px-3">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                                {sec?.name || 'Section'}
+                              </span>
+                            </td>
+                            <td className="py-3 px-3 text-center">
+                              <div className="inline-flex items-center gap-1.5 text-slate-500">
+                                <button
+                                  type="button"
+                                  disabled={idx === 0}
+                                  onClick={async () => {
+                                    const prev = arr[idx - 1];
+                                    if (!prev) return;
+                                    await fetch('/api/admin/leadership', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({ type: 'member_order', id: member.id, display_order: prev.display_order }),
+                                    });
+                                    await fetch('/api/admin/leadership', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({ type: 'member_order', id: prev.id, display_order: member.display_order }),
+                                    });
+                                    loadLeadership();
+                                  }}
+                                  className="p-0.5 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                                >
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="text-[11px] font-semibold">{idx + 1}</span>
+                                <button
+                                  type="button"
+                                  disabled={idx === arr.length - 1}
+                                  onClick={async () => {
+                                    const next = arr[idx + 1];
+                                    if (!next) return;
+                                    await fetch('/api/admin/leadership', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({ type: 'member_order', id: member.id, display_order: next.display_order }),
+                                    });
+                                    await fetch('/api/admin/leadership', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({ type: 'member_order', id: next.id, display_order: member.display_order }),
+                                    });
+                                    loadLeadership();
+                                  }}
+                                  className="p-0.5 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                                >
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingLeadershipMember(member);
+                                    setMemberFormName(member.name);
+                                    setMemberFormPosition(member.position);
+                                    setMemberFormSectionId(member.section_id);
+                                    setMemberFormImageUrl(member.image_url || '');
+                                    setShowLeadershipMemberModal(true);
+                                  }}
+                                  className="px-2.5 py-1 rounded border border-slate-200 text-slate-700 hover:bg-slate-50 text-[10px] font-bold uppercase cursor-pointer"
+                                >
+                                  EDIT
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`/api/admin/leadership?type=member&id=${member.id}`, { method: 'DELETE' });
+                                    loadLeadership();
+                                  }}
+                                  className="px-2.5 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[10px] font-bold uppercase cursor-pointer"
+                                >
+                                  DELETE
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Leadership Sections Modal (with Drag & Drop + Arrows) */}
+            {showLeadershipSectionsModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+                <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowLeadershipSectionsModal(false)}
+                    className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  <h3 className="font-serif font-bold text-lg text-[#020618] my-0">Leadership Sections</h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5 mb-4">
+                    Add new sections and arrange their display order on the Leadership page.
+                  </p>
+
+                  <div className="mb-4">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      ADD NEW LEADERSHIP SECTION
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={newLeadershipSectionName}
+                        onChange={(e) => setNewLeadershipSectionName(e.target.value)}
+                        placeholder="e.g. Advisory Board"
+                        className="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#c61830]"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!newLeadershipSectionName.trim()) return;
+                          await fetch('/api/admin/leadership', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ type: 'section', name: newLeadershipSectionName.trim() }),
+                          });
+                          setNewLeadershipSectionName('');
+                          loadLeadership();
+                        }}
+                        className="px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-bold uppercase cursor-pointer"
+                      >
+                        ADD
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                    <span>SECTION DISPLAY ORDER (WEBSITE LEADERSHIP PAGE)</span>
+                    <span className="normal-case font-normal">Drag or use arrows</span>
+                  </div>
+
+                  <div className="space-y-2 max-h-60 overflow-y-auto mb-5">
+                    {leadershipSections.map((sec, idx) => {
+                      const count = leadershipMembers.filter((m) => Number(m.section_id) === Number(sec.id)).length;
+                      return (
+                        <div
+                          key={sec.id}
+                          draggable
+                          onDragStart={() => setDraggedSectionId(sec.id)}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={async () => {
+                            if (draggedSectionId === null || draggedSectionId === sec.id) return;
+                            const list = [...leadershipSections];
+                            const fromIdx = list.findIndex((s) => s.id === draggedSectionId);
+                            const toIdx = list.findIndex((s) => s.id === sec.id);
+                            if (fromIdx === -1 || toIdx === -1) return;
+                            const [moved] = list.splice(fromIdx, 1);
+                            list.splice(toIdx, 0, moved);
+                            setLeadershipSections(list);
+                            setDraggedSectionId(null);
+                            await fetch('/api/admin/leadership', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ type: 'reorder_sections', orderedIds: list.map((s) => s.id) }),
+                            });
+                          }}
+                          className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-grab active:cursor-grabbing"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <GripVertical className="w-3.5 h-3.5 text-slate-300" />
+                            <span className="w-5 h-5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600 flex items-center justify-center">
+                              {idx + 1}
+                            </span>
+                            <div>
+                              <div className="text-xs font-semibold text-slate-900">{sec.name}</div>
+                              <div className="text-[10px] text-slate-400">
+                                {count} {count === 1 ? 'member' : 'members'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={async () => {
+                                const list = [...leadershipSections];
+                                const [moved] = list.splice(idx, 1);
+                                list.splice(idx - 1, 0, moved);
+                                setLeadershipSections(list);
+                                await fetch('/api/admin/leadership', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ type: 'reorder_sections', orderedIds: list.map((s) => s.id) }),
+                                });
+                              }}
+                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                            >
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === leadershipSections.length - 1}
+                              onClick={async () => {
+                                const list = [...leadershipSections];
+                                const [moved] = list.splice(idx, 1);
+                                list.splice(idx + 1, 0, moved);
+                                setLeadershipSections(list);
+                                await fetch('/api/admin/leadership', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ type: 'reorder_sections', orderedIds: list.map((s) => s.id) }),
+                                });
+                              }}
+                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                            >
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await fetch(`/api/admin/leadership?type=section&id=${sec.id}`, { method: 'DELETE' });
+                                loadLeadership();
+                              }}
+                              className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowLeadershipSectionsModal(false)}
+                      className="px-4 py-2 text-[11px] font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer"
+                    >
+                      CANCEL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowLeadershipSectionsModal(false);
+                        showToast('Leadership sections order saved.', 'success');
+                      }}
+                      className="px-4 py-2 rounded-lg bg-[#c61830] hover:bg-[#a61226] text-white text-[11px] font-bold uppercase cursor-pointer"
+                    >
+                      SAVE CHANGES
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Add / Edit Leadership Member Modal */}
+            {showLeadershipMemberModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+                <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-6 relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowLeadershipMemberModal(false)}
+                    className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  <h3 className="font-serif font-bold text-lg text-[#020618] my-0 mb-4">
+                    {editingLeadershipMember ? 'Edit Leadership Member' : 'Add Leadership Member'}
+                  </h3>
+
+                  <div className="space-y-4 text-xs">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        PORTRAIT IMAGE
+                      </label>
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                          {memberFormImageUrl ? (
+                            <img src={memberFormImageUrl} alt="Portrait" className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-[10px] text-slate-400">Photo</span>
+                          )}
+                        </div>
+                        <label className="flex-1 py-2.5 px-3 rounded-lg border border-blue-200 bg-blue-50/50 hover:bg-blue-50 text-[#1642D0] text-[11px] font-bold uppercase tracking-wider text-center cursor-pointer">
+                          <span>{isUploadingMemberPhoto ? 'UPLOADING...' : 'UPLOAD PORTRAIT PHOTO'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              setIsUploadingMemberPhoto(true);
+                              try {
+                                const formData = new FormData();
+                                formData.append('file', file);
+                                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                                const data = await res.json();
+                                if (res.ok && data?.url) setMemberFormImageUrl(data.url);
+                              } finally {
+                                setIsUploadingMemberPhoto(false);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                      <input
+                        type="text"
+                        value={memberFormImageUrl}
+                        onChange={(e) => setMemberFormImageUrl(e.target.value)}
+                        placeholder="Or paste image URL (https://...)"
+                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#c61830]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        NAME
+                      </label>
+                      <input
+                        type="text"
+                        value={memberFormName}
+                        onChange={(e) => setMemberFormName(e.target.value)}
+                        placeholder="e.g. Danielle Williams"
+                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#c61830]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        POSITION
+                      </label>
+                      <input
+                        type="text"
+                        value={memberFormPosition}
+                        onChange={(e) => setMemberFormPosition(e.target.value)}
+                        placeholder="e.g. Chief Financial Officer (CFO)"
+                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-[#c61830]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        LEADERSHIP SECTION
+                      </label>
+                      <select
+                        value={memberFormSectionId}
+                        onChange={(e) => setMemberFormSectionId(Number(e.target.value))}
+                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-[#c61830]"
+                      >
+                        {leadershipSections.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2.5 mt-6">
+                    <button
+                      type="button"
+                      onClick={() => setShowLeadershipMemberModal(false)}
+                      className="px-4 py-2 text-[11px] font-bold uppercase text-slate-600 hover:text-slate-900 cursor-pointer"
+                    >
+                      CANCEL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!memberFormName.trim() || !memberFormSectionId) return;
+                        if (editingLeadershipMember) {
+                          await fetch('/api/admin/leadership', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              type: 'member',
+                              id: editingLeadershipMember.id,
+                              name: memberFormName.trim(),
+                              position: memberFormPosition.trim(),
+                              section_id: memberFormSectionId,
+                              image_url: memberFormImageUrl.trim(),
+                            }),
+                          });
+                        } else {
+                          await fetch('/api/admin/leadership', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              type: 'member',
+                              name: memberFormName.trim(),
+                              position: memberFormPosition.trim(),
+                              section_id: memberFormSectionId,
+                              image_url: memberFormImageUrl.trim(),
+                            }),
+                          });
+                        }
+                        setShowLeadershipMemberModal(false);
+                        loadLeadership();
+                      }}
+                      className="px-4 py-2 rounded-lg bg-[#c61830] hover:bg-[#a61226] text-white text-[11px] font-bold uppercase cursor-pointer"
+                    >
+                      {editingLeadershipMember ? 'SAVE MEMBER' : 'ADD MEMBER'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
