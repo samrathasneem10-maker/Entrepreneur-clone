@@ -446,34 +446,38 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                     MOST READ IN {hoveredItem.label.toUpperCase()}
                   </div>
                   <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                    {(megaArticles[hoveredItem.label] || []).slice(0, 4).map((art: any) => (
-                      <Link
-                        key={art.id || art.slug}
-                        href={`/article/${art.slug || art.id}`}
-                        onClick={() => setHoveredCategory(null)}
-                        className="flex items-start gap-3.5 group no-underline"
-                      >
-                        <div className="w-20 h-14 bg-slate-100 rounded overflow-hidden shrink-0">
-                          {art.image ? (
-                            <img
-                              src={art.image}
-                              alt={art.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                            />
-                          ) : null}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#c61830] transition-colors line-clamp-2 leading-snug m-0">
-                            {art.title}
-                          </h4>
-                          {art.summary && (
-                            <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed mb-0">
-                              {art.summary}
-                            </p>
-                          )}
-                        </div>
-                      </Link>
-                    ))}
+                    {(megaArticles[hoveredItem.label] || []).slice(0, 4).map((art: any) => {
+                      const imgSrc = art.imageUrl || art.image_url || art.image || art.thumbnail || '';
+                      const desc = art.excerpt || art.summary || art.cardSummary || '';
+                      return (
+                        <Link
+                          key={art.id || art.slug}
+                          href={`/article/${art.slug || art.id}`}
+                          onClick={() => setHoveredCategory(null)}
+                          className="flex items-start gap-3.5 group no-underline"
+                        >
+                          <div className="w-20 h-14 bg-slate-100 rounded overflow-hidden shrink-0">
+                            {imgSrc ? (
+                              <img
+                                src={imgSrc}
+                                alt={art.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                              />
+                            ) : null}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#c61830] transition-colors line-clamp-2 leading-snug m-0">
+                              {art.title}
+                            </h4>
+                            {desc && (
+                              <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed mb-0">
+                                {desc}
+                              </p>
+                            )}
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
