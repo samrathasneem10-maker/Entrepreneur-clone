@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js & build outputs
+.next/
+**/.next/
+out/
+build/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# Environment & uploads
+.env
+.env.*
+uploads/
+
+# Large Database Dumps
+*.sql
+**/*.sql
+
+# Media & Binary Assets
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.mp4
+*.zip
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db

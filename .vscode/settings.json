@@ -17,7 +17,9 @@
     "**/*.webp": true,
     "**/*.gif": true,
     "**/*.mp4": true,
-    "**/*.zip": true
+    "**/*.zip": true,
+    "**/browser_evidence/**": true,
+    "**/scratch/**": true
   },
   "search.exclude": {
     "**/node_modules": true,
