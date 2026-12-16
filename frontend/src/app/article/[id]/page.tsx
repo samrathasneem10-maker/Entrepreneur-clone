@@ -703,7 +703,7 @@ export default function ArticleDetailPage() {
       )}
 
       {/* Main Article Container trimmed to match homepage layout */}
-      <main className="flex-1 w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 body-zoom-out">
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           

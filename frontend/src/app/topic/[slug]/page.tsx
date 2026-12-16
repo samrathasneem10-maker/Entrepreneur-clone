@@ -993,7 +993,7 @@ export default function DynamicTopicPage() {
       <Header />
 
       {/* Main Container Trimmed with side padding matching home and article pages */}
-      <main className="flex-1 w-full max-w-[1040px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
+      <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 body-zoom-out">
         {/* Breadcrumb Bar */}
         <div className="bg-white pt-4 sm:pt-5 pb-1 text-xs text-slate-600 font-sans">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
