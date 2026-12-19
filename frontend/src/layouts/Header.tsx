@@ -27,8 +27,43 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [megaArticles, setMegaArticles] = useState<Record<string, any[]>>({});
+  const [megaLoading, setMegaLoading] = useState<Record<string, boolean>>({});
+  const allPublishedCacheRef = useRef<any[] | null>(null);
   const megaCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const accountDropdownRef = useRef<HTMLDivElement>(null);
+
+  const pickCategoryArticles = (all: any[], label: string) => {
+    const navItem = NAVIGATION_STRUCTURE.primary.find((i) => i.label === label);
+    const terms = new Set<string>([
+      label.toLowerCase().trim(),
+      ...((navItem?.subcategories || []).map((s) => s.label.toLowerCase().trim())),
+    ]);
+
+    const matched = all.filter((a: any) => {
+      const cat = String(a.category || a.category_name || '').toLowerCase().trim();
+      if (terms.has(cat)) return true;
+      const rawSubs = a.subCategories || a.sub_categories || [];
+      const subsArr = Array.isArray(rawSubs)
+        ? rawSubs
+        : typeof rawSubs === 'string'
+        ? rawSubs.split(',').map((s: string) => s.trim())
+        : [];
+      return subsArr.some((s: string) => terms.has(String(s).toLowerCase().trim()));
+    });
+
+    if (matched.length >= 4) return matched.slice(0, 4);
+    const seen = new Set(matched.map((a: any) => a.id || a.slug));
+    const filled = [...matched];
+    for (const a of all) {
+      if (filled.length >= 4) break;
+      const key = a.id || a.slug;
+      if (!seen.has(key)) {
+        seen.add(key);
+        filled.push(a);
+      }
+    }
+    return filled.slice(0, 4);
+  };
 
   const handleCategoryEnter = (label: string) => {
     if (megaCloseTimerRef.current) {
@@ -36,15 +71,33 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
       megaCloseTimerRef.current = null;
     }
     setHoveredCategory(label);
-    if (!megaArticles[label]) {
-      fetch(`/api/articles?category=${encodeURIComponent(label)}&status=published&limit=4`)
+    if (megaArticles[label]) return;
+
+    if (allPublishedCacheRef.current) {
+      setMegaArticles((prev) => ({
+        ...prev,
+        [label]: pickCategoryArticles(allPublishedCacheRef.current!, label),
+      }));
+      return;
+    }
+
+    if (!megaLoading[label]) {
+      setMegaLoading((prev) => ({ ...prev, [label]: true }));
+      fetch('/api/articles?status=published&limit=100')
         .then((r) => r.json())
         .then((res) => {
-          const list = Array.isArray(res?.data) ? res.data.slice(0, 4) : [];
-          setMegaArticles((prev) => ({ ...prev, [label]: list }));
+          const all = Array.isArray(res?.data) ? res.data : [];
+          allPublishedCacheRef.current = all;
+          setMegaArticles((prev) => ({
+            ...prev,
+            [label]: pickCategoryArticles(all, label),
+          }));
         })
         .catch(() => {
           setMegaArticles((prev) => ({ ...prev, [label]: [] }));
+        })
+        .finally(() => {
+          setMegaLoading((prev) => ({ ...prev, [label]: false }));
         });
     }
   };
@@ -446,38 +499,52 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                     MOST READ IN {hoveredItem.label.toUpperCase()}
                   </div>
                   <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                    {(megaArticles[hoveredItem.label] || []).slice(0, 4).map((art: any) => {
-                      const imgSrc = art.imageUrl || art.image_url || art.image || art.thumbnail || '';
-                      const desc = art.excerpt || art.summary || art.cardSummary || '';
-                      return (
-                        <Link
-                          key={art.id || art.slug}
-                          href={`/article/${art.slug || art.id}`}
-                          onClick={() => setHoveredCategory(null)}
-                          className="flex items-start gap-3.5 group no-underline"
-                        >
-                          <div className="w-20 h-14 bg-slate-100 rounded overflow-hidden shrink-0">
-                            {imgSrc ? (
-                              <img
-                                src={imgSrc}
-                                alt={art.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                              />
-                            ) : null}
+                    {megaLoading[hoveredItem.label] || !megaArticles[hoveredItem.label] ? (
+                      [1, 2, 3, 4].map((n) => (
+                        <div key={n} className="flex items-start gap-3.5 animate-pulse">
+                          <div className="w-20 h-14 bg-slate-200 rounded shrink-0" />
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <div className="h-3.5 bg-slate-200 rounded w-11/12" />
+                            <div className="h-3.5 bg-slate-200 rounded w-3/4" />
+                            <div className="h-2.5 bg-slate-200 rounded w-full mt-1" />
+                            <div className="h-2.5 bg-slate-200 rounded w-4/5" />
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#c61830] transition-colors line-clamp-2 leading-snug m-0">
-                              {art.title}
-                            </h4>
-                            {desc && (
-                              <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed mb-0">
-                                {desc}
-                              </p>
-                            )}
-                          </div>
-                        </Link>
-                      );
-                    })}
+                        </div>
+                      ))
+                    ) : (
+                      (megaArticles[hoveredItem.label] || []).slice(0, 4).map((art: any) => {
+                        const imgSrc = art.imageUrl || art.image_url || art.image || art.thumbnail || '';
+                        const desc = art.excerpt || art.summary || art.cardSummary || '';
+                        return (
+                          <Link
+                            key={art.id || art.slug}
+                            href={`/article/${art.slug || art.id}`}
+                            onClick={() => setHoveredCategory(null)}
+                            className="flex items-start gap-3.5 group no-underline"
+                          >
+                            <div className="w-20 h-14 bg-slate-100 rounded overflow-hidden shrink-0">
+                              {imgSrc ? (
+                                <img
+                                  src={imgSrc}
+                                  alt={art.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                />
+                              ) : null}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#c61830] transition-colors line-clamp-2 leading-snug m-0">
+                                {art.title}
+                              </h4>
+                              {desc && (
+                                <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed mb-0">
+                                  {desc}
+                                </p>
+                              )}
+                            </div>
+                          </Link>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
               </div>

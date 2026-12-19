@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { MAIN_CATEGORIES } from '@/data/categoriesData';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 let columnEnsured = false;
 
@@ -97,8 +98,12 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    const rl = checkRateLimit(`newsletter:${getClientIp(request)}`, 20, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json({ success: false, error: 'Too many requests. Please try again later.' }, { status: 429 });
+    }
     await ensureNewslettersColumn();
     const body = await request.json();
     const { email, newsletters } = body;

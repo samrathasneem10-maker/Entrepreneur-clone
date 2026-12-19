@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { query } from '@/lib/db';
+import { requireAdminSession } from '@/lib/authSession';
 import { S3Client, PutObjectCommand, ListObjectsV2Command, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import fs from 'fs';
 import path from 'path';
@@ -36,6 +37,10 @@ function formatBytes(bytes: number) {
 
 export async function GET(req: NextRequest) {
   try {
+    const admin = await requireAdminSession(req);
+    if (!admin) {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const downloadFile = searchParams.get('download');
 
@@ -189,6 +194,10 @@ async function restoreBackupData(parsed: any) {
 
 export async function POST(req: NextRequest) {
   try {
+    const admin = await requireAdminSession(req);
+    if (!admin) {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     const contentType = req.headers.get('content-type') || '';
     if (contentType.includes('multipart/form-data')) {
       const formData = await req.formData();
@@ -332,6 +341,10 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const admin = await requireAdminSession(req);
+    if (!admin) {
+      return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const file = searchParams.get('file');
     if (!file) return NextResponse.json({ error: 'Missing file name.' }, { status: 400 });

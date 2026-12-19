@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
+import { sanitizeArticleHtml } from '@/lib/sanitizeHtml';
 import {
   Copy,
   Check,
@@ -669,7 +670,7 @@ export default function ArticleDetailPage() {
       {!isPreview && <Header showProgressBar={true} />}
 
       {/* Top Breadcrumb Bar (House Icon / CATEGORY) */}
-      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-3.5 pb-3">
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3 body-zoom-out">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
           <Link
             href="/"
@@ -897,7 +898,7 @@ export default function ArticleDetailPage() {
             {article.content && article.content.trim().length > 0 ? (
               <div
                 className="article-editor-content prose prose-slate max-w-none text-slate-800 text-base leading-relaxed break-words font-serif pt-4 space-y-4"
-                dangerouslySetInnerHTML={{ __html: article.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(article.content) }}
               />
             ) : (
               <>

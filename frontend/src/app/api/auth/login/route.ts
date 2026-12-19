@@ -1,6 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { query } from '@/lib/db';
+import { SESSION_COOKIE_NAME, signSessionToken } from '@/lib/authSession';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import {
   BLOCKED_ACCOUNT_MESSAGE,
   ensureWriterQuotaColumns,
@@ -11,8 +13,17 @@ import {
 } from '@/lib/writerQuota';
 import { runContributorWeeklySchedulerTick } from '@/lib/contributorAutomation';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request);
+    const rl = checkRateLimit(`login:${ip}`, 15, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Too many login attempts. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+      );
+    }
+
     await ensureWriterQuotaColumns();
     const body = await request.json();
     const { email, password } = body;
@@ -103,6 +114,7 @@ export async function POST(request: Request) {
         },
         { status: 403 }
       );
+      blockedRes.cookies.delete(SESSION_COOKIE_NAME);
       blockedRes.cookies.delete('user_role');
       blockedRes.cookies.delete('user_email');
       blockedRes.cookies.set('logged_out', 'true', {
@@ -146,7 +158,23 @@ export async function POST(request: Request) {
       redirectUrl,
     });
 
-    // Set secure HTTP-only cookie with role for session tracking
+    const sessionToken = await signSessionToken({
+      id: user.id,
+      email: user.email,
+      role: normalizedRole,
+      name: user.name,
+    });
+
+    // Set signed HTTP-only session cookie (authoritative server-side auth)
+    response.cookies.set(SESSION_COOKIE_NAME, sessionToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+
+    // Role & email cookies for UI convenience (server verifies ust_session)
     response.cookies.set('user_role', normalizedRole, {
       httpOnly: false,
       secure: process.env.NODE_ENV === 'production',

@@ -13,6 +13,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'No file uploaded.' }, { status: 400 });
     }
 
+    const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json({ success: false, error: 'File exceeds 10 MB size limit.' }, { status: 400 });
+    }
+
     const preserveFormat =
       String(data.get('preserveFormat') || '').toLowerCase() === 'true';
 
@@ -23,7 +28,10 @@ export async function POST(request: Request) {
     const timestamp = Date.now();
     const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
     const rawExt = path.extname(file.name || '').toLowerCase();
-    const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'];
+    const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+    if (rawExt && !allowedExts.includes(rawExt)) {
+      return NextResponse.json({ success: false, error: 'Unsupported image format.' }, { status: 400 });
+    }
     const ext = preserveFormat && allowedExts.includes(rawExt) ? rawExt : '.webp';
     const filename = `upload_${timestamp}_${cleanName}${ext}`;
 

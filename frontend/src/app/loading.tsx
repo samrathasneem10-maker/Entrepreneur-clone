@@ -6,7 +6,7 @@ export default function HomeLoading() {
       <Header />
 
       {/* 3-Column Hero Layout matching Homepage */}
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-6 animate-pulse">
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 body-zoom-out animate-pulse">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: Latest */}
           <div className="lg:col-span-3 space-y-5">

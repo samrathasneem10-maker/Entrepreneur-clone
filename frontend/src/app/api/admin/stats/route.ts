@@ -1,9 +1,14 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { requireAdminSession } from '@/lib/authSession';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const admin = await requireAdminSession(req);
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
+  }
   // Delegate directly to the backend service in the backend folder
   try {
     const res = await fetch(`${BACKEND_URL}/api/admin/stats`, { cache: 'no-store' });

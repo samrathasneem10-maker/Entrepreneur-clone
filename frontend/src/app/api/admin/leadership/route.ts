@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { requireAdminSession } from '@/lib/authSession';
 
 async function ensureLeadershipTables() {
   await query(`
@@ -56,6 +57,8 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const admin = await requireAdminSession(req);
+    if (!admin) return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
     await ensureLeadershipTables();
     const body = await req.json();
     const type = body?.type;
@@ -103,6 +106,8 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    const admin = await requireAdminSession(req);
+    if (!admin) return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
     await ensureLeadershipTables();
     const body = await req.json();
     const type = body?.type;
@@ -146,6 +151,8 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    const admin = await requireAdminSession(req);
+    if (!admin) return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 401 });
     await ensureLeadershipTables();
     const { searchParams } = new URL(req.url);
     const type = searchParams.get('type');

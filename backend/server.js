@@ -49,10 +49,47 @@ const upload = multer({
 });
 
 // Middleware
+const allowedOrigins = [
+  process.env.CLIENT_URL || 'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'https://entrepreneur-clone-topaz.vercel.app',
+];
 app.use(cors({
-  origin: [process.env.CLIENT_URL || 'http://localhost:3000', 'http://127.0.0.1:3000'],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true,
 }));
+app.use((req, res, next) => {
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
+const rateBuckets = new Map();
+const createRateLimiter = (limit, windowMs) => (req, res, next) => {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').toString().split(',')[0].trim();
+  const key = `${req.path}:${ip}`;
+  const now = Date.now();
+  const entry = rateBuckets.get(key);
+  if (!entry || entry.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return next();
+  }
+  if (entry.count >= limit) {
+    return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+  }
+  entry.count += 1;
+  return next();
+};
+app.use('/api/auth', createRateLimiter(20, 15 * 60 * 1000));
+app.use('/api/contact', createRateLimiter(15, 10 * 60 * 1000));
+app.use('/api/advertise-leads', createRateLimiter(15, 10 * 60 * 1000));
+app.use('/api/newsletter', createRateLimiter(20, 10 * 60 * 1000));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 

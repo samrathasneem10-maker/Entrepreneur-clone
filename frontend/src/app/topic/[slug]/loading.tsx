@@ -1,8 +1,10 @@
+import { Header } from '@/layouts/Header';
+
 export default function CategoryLoading() {
   return (
-    <div className="min-h-screen bg-white animate-pulse">
-      <div className="h-16 border-b border-slate-200 bg-white" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div className="min-h-screen bg-white">
+      <Header />
+      <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-10 body-zoom-out animate-pulse grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-6">
           <div className="h-8 bg-slate-200 rounded w-56" />
           {[1, 2, 3, 4].map((i) => (

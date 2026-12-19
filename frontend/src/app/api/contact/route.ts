@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 async function ensureContactTable() {
   await query(`
@@ -45,6 +46,10 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const rl = checkRateLimit(`contact:${getClientIp(req)}`, 15, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json({ error: 'Too many submissions. Please try again later.' }, { status: 429 });
+    }
     const body = await req.json();
     const name = String(body?.name || '').trim();
     const email = String(body?.email || '').trim();
