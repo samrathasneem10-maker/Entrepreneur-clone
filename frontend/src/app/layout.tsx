@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { SITE_NAME, getSiteUrl } from '@/lib/siteConfig';
+import { SITE_NAME, SITE_SUPPORT_EMAIL, getSiteUrl } from '@/lib/siteConfig';
 
 const siteUrl = getSiteUrl();
 
@@ -9,6 +9,23 @@ export const metadata: Metadata = {
   title: SITE_NAME,
   description: `Your ultimate resource for U.S. and global business news, markets, economy, technology, entrepreneurship, franchises, and leadership from ${SITE_NAME}.`,
   keywords: [SITE_NAME, 'Business News', 'US News', 'Markets', 'Economy', 'Technology', 'Startups', 'Leadership'],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  alternates: {
+    canonical: '/',
+    types: {
+      'application/rss+xml': '/rss.xml',
+    },
+  },
   icons: {
     icon: [
       { url: '/favicon.png', type: 'image/png' },
@@ -72,6 +89,50 @@ export default function RootLayout({
         className="min-h-full flex flex-col bg-white text-slate-900 font-sans tracking-normal leading-normal"
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              {
+                '@context': 'https://schema.org',
+                '@type': 'NewsMediaOrganization',
+                '@id': `${siteUrl}/#organization`,
+                name: SITE_NAME,
+                url: siteUrl,
+                logo: {
+                  '@type': 'ImageObject',
+                  url: `${siteUrl}/logo.png`,
+                },
+                publishingPrinciples: `${siteUrl}/about#who-we-are`,
+                correctionsPolicy: `${siteUrl}/terms#complaints-notices`,
+                diversityPolicy: `${siteUrl}/about`,
+                ethicsPolicy: `${siteUrl}/about`,
+                masthead: `${siteUrl}/leadership`,
+                contactPoint: {
+                  '@type': 'ContactPoint',
+                  contactType: 'editorial',
+                  email: SITE_SUPPORT_EMAIL,
+                  url: `${siteUrl}/contact-us`,
+                },
+              },
+              {
+                '@context': 'https://schema.org',
+                '@type': 'WebSite',
+                '@id': `${siteUrl}/#website`,
+                name: SITE_NAME,
+                url: siteUrl,
+                potentialAction: {
+                  '@type': 'SearchAction',
+                  target: {
+                    '@type': 'EntryPoint',
+                    urlTemplate: `${siteUrl}/search?q={search_term_string}`,
+                  },
+                  'query-input': 'required name=search_term_string',
+                },
+              },
+            ]),
+          }}
+        />
         <ClientProviders>{children}</ClientProviders>
       </body>
     </html>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from './AuthContext';
+import { signInWithGooglePopup } from '@/lib/googleAuthClient';
 
 export const LoginForm: React.FC = () => {
   const router = useRouter();
@@ -19,18 +20,22 @@ export const LoginForm: React.FC = () => {
   const [authError, setAuthError] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
 
-  const handleGoogleSignIn = () => {
-    const selectedUser = {
-      name: 'Samra Tasneem',
-      email: 'samrathasneem10@gmail.com',
-      role: 'reader' as const,
-      avatar: '/images/user-avatar-butterfly.png',
-    };
-    loginUser(selectedUser);
-    document.cookie = `user_email=${selectedUser.email}; path=/; max-age=604800`;
-    document.cookie = `user_role=${selectedUser.role}; path=/; max-age=604800`;
-    closeAuth();
-    router.push('/dashboard');
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    setAuthBlockedNotice('');
+    setIsLoading(true);
+    try {
+      const result = await signInWithGooglePopup();
+      if (!result.success || !result.user) {
+        setAuthError(result.error || 'Google Sign-In failed.');
+        return;
+      }
+      loginUser(result.user);
+      closeAuth();
+      router.push(result.redirectUrl || '/dashboard');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleForgotPassword = () => {

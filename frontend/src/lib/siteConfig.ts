@@ -17,5 +17,5 @@ export function getSiteUrl(): string {
   if (process.env.NODE_ENV === 'development') {
     return 'http://localhost:3000';
   }
-  return 'https://united-states-today.vercel.app';
+  return 'https://entrepreneur-clone-topaz.vercel.app';
 }

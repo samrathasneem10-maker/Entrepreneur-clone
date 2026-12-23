@@ -472,19 +472,29 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                 }
               }}
             >
-              <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex gap-8">
+              <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 flex gap-8 items-start">
                 {/* Left Column: SECTIONS */}
-                <div className="w-52 shrink-0 pr-6 border-r border-slate-200">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
+                <div
+                  className={`${
+                    (hoveredItem.subcategories || []).length > 5 ? 'w-80' : 'w-52'
+                  } shrink-0 pr-6 border-r border-slate-200`}
+                >
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
                     SECTIONS
                   </div>
-                  <ul className="space-y-2.5">
+                  <ul
+                    className={
+                      (hoveredItem.subcategories || []).length > 5
+                        ? 'grid grid-cols-2 gap-x-4 gap-y-1.5'
+                        : 'space-y-1.5'
+                    }
+                  >
                     {(hoveredItem.subcategories || []).map((sub) => (
                       <li key={sub.label}>
                         <Link
                           href={sub.href}
                           onClick={() => setHoveredCategory(null)}
-                          className="text-sm font-semibold text-slate-800 hover:text-[#c61830] transition-colors block no-underline"
+                          className="text-[13px] font-semibold text-slate-800 hover:text-[#c61830] transition-colors block no-underline leading-snug"
                         >
                           {sub.label}
                         </Link>
@@ -495,10 +505,10 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
 
                 {/* Right Area: MOST READ IN <CATEGORY> */}
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
                     MOST READ IN {hoveredItem.label.toUpperCase()}
                   </div>
-                  <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-4">
                     {megaLoading[hoveredItem.label] || !megaArticles[hoveredItem.label] ? (
                       [1, 2, 3, 4].map((n) => (
                         <div key={n} className="flex items-start gap-3.5 animate-pulse">

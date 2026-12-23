@@ -66,8 +66,8 @@ export const Footer: React.FC = () => {
     [
       { label: 'Terms of Use', href: '/terms' },
       { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Cookies Policy', href: '/cookies' },
-      { label: 'Accessibility Statement', href: '/accessibility' },
+      { label: 'Cookie Policy', href: '/cookies' },
+      { label: 'Accessibility', href: '/accessibility' },
       { label: 'Site Map', href: '/sitemap' },
       { label: 'Contact Us', href: '/contact-us' },
       { label: 'Cookie Management', href: '/cookie-management' },

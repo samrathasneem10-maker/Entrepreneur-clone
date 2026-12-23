@@ -159,7 +159,7 @@ export const ShortsReelsSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full my-6 sm:my-8 bg-[#fcf7f1] p-4 sm:p-6 lg:p-7 relative">
+    <section className="w-full my-6 sm:my-8 py-4 relative">
       {/* Header Tab matching Image 5 */}
       <div className="mb-4 sm:mb-5">
         <span className="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-sans font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-900 shadow-none">

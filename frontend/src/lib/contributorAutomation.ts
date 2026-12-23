@@ -9,6 +9,7 @@ import {
   countSubmittedArticlesInWindow,
   ensureWriterQuotaColumns,
   formatColomboDateTime,
+  getColomboParts,
   getColomboWeekWindow,
   getPreviousColomboWeekWindow,
   normalizeAccountStatus,
@@ -360,6 +361,9 @@ export async function runContributorWeeklySchedulerTick(options?: {
 }): Promise<ContributorTickResult> {
   await ensureWriterQuotaColumns();
   const now = options?.now || new Date();
+  const colomboNow = getColomboParts(now);
+  const isSundayColombo = colomboNow.dayOfWeek === 0;
+  const isMondayColombo = colomboNow.dayOfWeek === 1;
   const sendFn: EmailDispatcherFn = options?.sendEmailFn || dispatchSingleEmail;
   const currentWeek = getColomboWeekWindow(now);
   const prevWeek = getPreviousColomboWeekWindow(now);
@@ -403,10 +407,10 @@ export async function runContributorWeeklySchedulerTick(options?: {
     }
 
     // ------------------------------------------------------------------------
-    // 1. Check previous finished week (Monday 12:00 AM rollover evaluation)
+    // 1. Check previous finished week (ONLY on Monday 12:00 AM+ Asia/Colombo)
     // ------------------------------------------------------------------------
     let stillActive = true;
-    if (wasContributorTrackedInWeek(u, prevWeek)) {
+    if (isMondayColombo && wasContributorTrackedInWeek(u, prevWeek)) {
       const existingPrevRows = await query<any[]>(
         'SELECT id, auto_blocked_at FROM contributor_weekly_records WHERE user_id = ? AND week_key = ? LIMIT 1',
         [userId, prevWeek.weekKey]
@@ -548,6 +552,7 @@ export async function runContributorWeeklySchedulerTick(options?: {
     // 4. Sunday 12:00 AM (Asia/Colombo) Reminder Email
     // ------------------------------------------------------------------------
     if (
+      isSundayColombo &&
       now.getTime() >= currentWeek.sundayReminderStart.getTime() &&
       currentCount < WEEKLY_CONTRIBUTOR_QUOTA
     ) {
@@ -587,7 +592,7 @@ export async function runContributorWeeklySchedulerTick(options?: {
     // ------------------------------------------------------------------------
     // 5. Sunday 11:59 PM (Asia/Colombo) Final Deadline Eligibility Mark
     // ------------------------------------------------------------------------
-    if (now.getTime() >= currentWeek.sundayDeadlineCheck.getTime()) {
+    if (isSundayColombo && now.getTime() >= currentWeek.sundayDeadlineCheck.getTime()) {
       const eligible = currentCount < WEEKLY_CONTRIBUTOR_QUOTA ? 1 : 0;
       const dlRes: any = await query(
         `UPDATE contributor_weekly_records

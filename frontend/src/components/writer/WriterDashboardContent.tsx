@@ -589,10 +589,6 @@ function WriterDashboardInner() {
               <span className="text-xs text-slate-500 font-medium">{reasonModalArticle.date}</span>
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-3">
-              {reasonModalArticle.title}
-            </h3>
-
             <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/80 mb-5 space-y-2">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 {reasonModalArticle.status === 'rejected' ? 'Rejection Reason / Required Edits' : 'Review Information'}

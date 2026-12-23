@@ -1,13 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Check, X } from 'lucide-react';
 import { InputField } from './InputField';
 import { PasswordInput } from './PasswordInput';
 import { useAuth } from './AuthContext';
+import { signInWithGooglePopup } from '@/lib/googleAuthClient';
 
 export const SignupForm: React.FC = () => {
-  const { openLogin, loginUser } = useAuth();
+  const router = useRouter();
+  const { openLogin, loginUser, closeAuth } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,12 +53,15 @@ export const SignupForm: React.FC = () => {
   // Submit Enabled State
   const isFormValid = isNameValid && isEmailValid && passedRulesCount === 5 && isPasswordMatch;
 
-  const handleGoogleSignUp = () => {
-    loginUser({
-      name: 'Google User',
-      email: 'user@gmail.com',
-      role: 'reader',
-    });
+  const handleGoogleSignUp = async () => {
+    const result = await signInWithGooglePopup();
+    if (!result.success || !result.user) {
+      setEmailError(result.error || 'Google Sign-Up failed.');
+      return;
+    }
+    loginUser(result.user);
+    closeAuth();
+    router.push(result.redirectUrl || '/dashboard');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
