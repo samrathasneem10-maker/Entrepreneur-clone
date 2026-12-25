@@ -28,6 +28,7 @@ import {
   Check,
   AlertCircle,
   ExternalLink,
+  Loader2,
   LogOut,
   User,
   UserPlus,
@@ -3184,7 +3185,9 @@ export default function AdminDashboardContent() {
   // Switch tab helper
   const handleSelectTab = (tab: AdminTab) => {
     setActiveTab(tab);
-    router.replace(`/admin?tab=${tab}`);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `?tab=${tab}`);
+    }
     if (tab === 'newsletter') {
       fetchSubscribers();
       fetchNewsletterDeliveries();
@@ -4033,24 +4036,38 @@ export default function AdminDashboardContent() {
               <span>PREVIEW</span>
             </button>
 
-            <button
+              <button
               type="button"
               disabled={isSubmittingReview}
               onClick={handleReviewReject}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-70"
             >
-              <X className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>REJECT TO TRASH</span>
+              {isSubmittingReview && showRejectToTrashModal ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <X className="w-3.5 h-3.5 stroke-[2.5]" />
+              )}
+              <span>{isSubmittingReview && showRejectToTrashModal ? 'REJECTING...' : 'REJECT TO TRASH'}</span>
             </button>
 
             <button
               type="button"
               disabled={isSubmittingReview}
               onClick={handleReviewApprove}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-70"
             >
-              <Check className="w-4 h-4 stroke-[2.5]" />
-              <span>{selectedReviewArticle.status === 'published' ? 'UPDATE & PUBLISH' : 'APPROVE & PUBLISH'}</span>
+              {isSubmittingReview && !showRejectToTrashModal ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Check className="w-4 h-4 stroke-[2.5]" />
+              )}
+              <span>
+                {isSubmittingReview && !showRejectToTrashModal
+                  ? 'PUBLISHING...'
+                  : selectedReviewArticle.status === 'published'
+                  ? 'UPDATE & PUBLISH'
+                  : 'APPROVE & PUBLISH'}
+              </span>
             </button>
           </div>
         </header>
@@ -9401,9 +9418,10 @@ export default function AdminDashboardContent() {
                 type="button"
                 disabled={isSubmittingReview}
                 onClick={handleConfirmRejectToTrash}
-                className="px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-70"
               >
-                {isSubmittingReview ? 'Submitting...' : 'Submit'}
+                {isSubmittingReview && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{isSubmittingReview ? 'Rejecting...' : 'Submit'}</span>
               </button>
             </div>
           </div>

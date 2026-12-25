@@ -208,24 +208,13 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
           {/* 1. LEFT COLUMN: Latest (Mobile: order-2, Desktop: order-1) */}
           {/* ========================================================= */}
           <div className="order-2 lg:order-1 flex flex-col justify-between h-full pt-0">
-            {/* Header: Latest + See All [->] */}
+            {/* Header: Latest */}
             <div className="flex items-center justify-between pb-1.5 mb-1.5 flex-shrink-0">
               <h2 className="font-serif font-black text-[19px] md:text-[28px] lg:text-[30px] xl:text-[32px] text-[#020618] leading-none my-0 flex items-center">
-<Link href="/latest" className="no-underline hover:no-underline active:no-underline focus:no-underline">
+                <Link href="/latest" className="no-underline hover:no-underline active:no-underline focus:no-underline">
                   Latest
                 </Link>
               </h2>
-
-              <Link
-                href="/latest"
-                className="flex items-center gap-1.5 text-xs font-bold text-[#020618] hover:text-[#c61830] transition-colors group"
-                aria-label="See all latest articles"
-              >
-                <span>See All</span>
-                <div className="w-4.5 h-4.5 bg-[#c61830] group-hover:bg-[#a51226] text-white rounded-xs flex items-center justify-center transition-colors">
-                  <ArrowRight className="w-2.5 h-2.5 stroke-[2.5]" />
-                </div>
-              </Link>
             </div>
 
             {/* List of 5 Balanced Articles matching vertical height of center & right */}

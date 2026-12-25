@@ -3,6 +3,12 @@ const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
 
 const nextConfig = {
   serverExternalPackages: ['sharp'],
+  turbopack: {
+    root: import.meta.dirname,
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**" },

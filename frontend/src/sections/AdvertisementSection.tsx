@@ -24,13 +24,6 @@ export const AdvertisementSection: React.FC<AdvertisementSectionProps> = ({
       aria-label="Advertisement"
       className={`hidden md:flex w-full py-5 sm:py-6 flex-col items-center justify-center ${className}`}
     >
-      {/* 1. Top ADVERTISEMENT Label matching Image 4 */}
-      <div className="w-full text-center mb-2 sm:mb-2.5">
-        <span className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400">
-          {label}
-        </span>
-      </div>
-
       {/* 2. Banner Box: Light grey/blue style with compact container bounds */}
       <div className="w-full max-w-[820px] mx-auto px-4 flex justify-center">
         <AdSlotDisplay

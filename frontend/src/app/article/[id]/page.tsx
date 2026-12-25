@@ -20,12 +20,17 @@ import {
   AlertCircle,
   CheckCircle2,
   Home,
+  ChevronDown,
+  ChevronUp,
+  X,
+  AudioLines,
 } from 'lucide-react';
 import { Header } from '@/layouts/Header';
 import { Footer } from '@/layouts/Footer';
 import { ArticleCard } from '@/components/ArticleCard';
 import { AdSlotDisplay } from '@/components/common/AdSlotDisplay';
 import { useAuth } from '@/components/auth/AuthContext';
+import { useAudioPlayer } from '@/components/audio/AudioPlayerContext';
 import { getArticleById, getArticleSlug, slugifyTitle, ALL_ARTICLES, LATEST_ARTICLES } from '@/data/newsData';
 import { formatPublicationDate, formatPublicationDateOnly, WEBSITE_TIMEZONE } from '@/lib/dateUtils';
 import { resolveArticleAuthor } from '@/lib/authorUtils';
@@ -298,13 +303,16 @@ export default function ArticleDetailPage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Audio state (Listen to this post)
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [playbackTime, setPlaybackTime] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState(1);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  // Global persistent audio state (Listen to this post)
+  const {
+    isPlaying: globalIsPlaying,
+    isPaused: globalIsPaused,
+    currentSlug: playingSlug,
+    togglePlayArticle,
+  } = useAudioPlayer();
+  const currentArticleSlug = getArticleSlug(article);
+  const isPlaying = globalIsPlaying && playingSlug === currentArticleSlug;
+  const isPaused = isPlaying ? globalIsPaused : false;
   const commentTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Auth & Comments state
@@ -473,116 +481,24 @@ export default function ArticleDetailPage() {
     }
   };
 
-  // Audio: Listen to This Post functionality
+  // Audio: Listen to This Post functionality (Title + Subtitle + Full Description)
   const handleTogglePlay = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Speech synthesis is not supported in this browser.');
-      return;
-    }
+    const fullBody =
+      article.content && article.content.trim().length > 0
+        ? article.content
+        : is53SideHustle
+        ? 'Today we examine actionable ideas to make extra income in 2026. From freelance remote services to e-commerce and digital products. Key takeaway: Side hustles help accelerate debt payoff and build financial security.'
+        : isBossArticle
+        ? 'Not every boss deserves a thank you card. When your boss is a bully, do not normalize the behavior, document everything, and know your workplace rights.'
+        : article.excerpt || article.title;
 
-    // If currently playing and not paused, clicking pauses
-    if (isPlaying && !isPaused) {
-      window.speechSynthesis.pause();
-      setIsPaused(true);
-      if (timerRef.current) clearInterval(timerRef.current);
-      return;
-    }
-
-    // If currently paused, clicking resumes
-    if (isPlaying && isPaused) {
-      window.speechSynthesis.resume();
-      setIsPaused(false);
-      timerRef.current = setInterval(() => {
-        setPlaybackTime((t) => t + 1);
-      }, 1000);
-      return;
-    }
-
-    // Start fresh playback
-    window.speechSynthesis.cancel();
-    if (timerRef.current) clearInterval(timerRef.current);
-
-    const spokenIntro = `${article.title}. ${article.excerpt || ''}.`;
-    const spokenBody = is53SideHustle
-      ? 'Today we examine actionable ideas to make extra income in 2026. From freelance remote services to e-commerce and digital products. Key takeaway: Side hustles help accelerate debt payoff and build financial security.'
-      : isBossArticle
-      ? 'Not every boss deserves a thank you card. When your boss is a bully, do not normalize the behavior, document everything, and know your workplace rights.'
-      : `${article.excerpt || article.title}. Reported by ${article.author?.name || 'United States Today Staff'}.`;
-
-    const textToSpeak = `${spokenIntro} ${spokenBody}`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utteranceRef.current = utterance;
-    utterance.rate = playbackRate;
-    utterance.pitch = 1.0;
-    utterance.lang = 'en-US';
-
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(
-      (v) =>
-        v.lang.startsWith('en') &&
-        (v.name.includes('Natural') ||
-          v.name.includes('Google') ||
-          v.name.includes('Samantha') ||
-          v.name.includes('English'))
-    );
-    if (voice) {
-      utterance.voice = voice;
-    }
-
-    utterance.onend = () => {
-      setIsPlaying(false);
-      setIsPaused(false);
-      setPlaybackTime(0);
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-
-    utterance.onerror = () => {
-      setIsPlaying(false);
-      setIsPaused(false);
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-
-    window.speechSynthesis.speak(utterance);
-    setIsPlaying(true);
-    setIsPaused(false);
-    setPlaybackTime(0);
-
-    timerRef.current = setInterval(() => {
-      setPlaybackTime((t) => t + 1);
-    }, 1000);
+    togglePlayArticle({
+      slug: currentArticleSlug,
+      title: article.title,
+      subtitle: article.excerpt,
+      content: fullBody,
+    });
   };
-
-  const handleStopAudio = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-    setIsPlaying(false);
-    setIsPaused(false);
-    setPlaybackTime(0);
-    if (timerRef.current) clearInterval(timerRef.current);
-  };
-
-  const handleChangeSpeed = () => {
-    const speeds = [1, 1.25, 1.5, 2];
-    const nextIndex = (speeds.indexOf(playbackRate) + 1) % speeds.length;
-    const nextSpeed = speeds[nextIndex];
-    setPlaybackRate(nextSpeed);
-    if (isPlaying && utteranceRef.current) {
-      window.speechSynthesis.cancel();
-      utteranceRef.current.rate = nextSpeed;
-      window.speechSynthesis.speak(utteranceRef.current);
-    }
-  };
-
-  // Cleanup speech synthesis on unmount
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, []);
 
   const handleCommentIconClick = () => {
     const el = document.getElementById('comments-section');
@@ -818,57 +734,9 @@ export default function ArticleDetailPage() {
                 </button>
               </div>
 
-              {/* Active Audio Player Bar when listening */}
-              {isPlaying && (
-                <div className="w-full bg-[#f0f4f9] border border-[#dbe4ef] rounded-lg p-3 sm:p-3.5 mt-3 flex items-center justify-between gap-3 animate-in fade-in duration-200">
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={handleTogglePlay}
-                      className="w-8 h-8 rounded-full bg-[#c61830] hover:bg-[#a51226] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                      aria-label={isPaused ? 'Resume' : 'Pause'}
-                    >
-                      {isPaused ? <Play className="w-3.5 h-3.5 fill-white ml-0.5" /> : <Pause className="w-3.5 h-3.5 fill-white" />}
-                    </button>
-
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-[#c61830] uppercase tracking-wider font-sans">
-                          {isPaused ? 'Audio Paused' : 'Playing Article Audio'}
-                        </span>
-                        {!isPaused && (
-                          <span className="flex items-center gap-0.5 h-3">
-                            <span className="w-0.5 h-2.5 bg-[#c61830] animate-bounce" />
-                            <span className="w-0.5 h-1.5 bg-[#c61830] animate-pulse" />
-                            <span className="w-0.5 h-3 bg-[#c61830] animate-bounce delay-75" />
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-slate-500 font-sans mt-0.5">
-                        {formatTime(playbackTime)} elapsed
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={handleChangeSpeed}
-                      className="text-[11px] font-bold font-sans px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 hover:text-[#c61830] transition-colors cursor-pointer"
-                      title="Playback speed"
-                    >
-                      {playbackRate}x
-                    </button>
-                    <button
-                      onClick={handleStopAudio}
-                      className="text-xs font-semibold font-sans px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 transition-colors cursor-pointer"
-                    >
-                      Stop
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
 
-            {/* Featured Image: Only display at the top if the article body does not already contain an image */}
+      {/* Featured Image: Only display at the top if the article body does not already contain an image */}
             {Boolean(article.imageUrl && !article.imageUrl.includes('placeholder') && !(article.content || '').includes('<img')) && (
               <>
                 <div className="w-full my-4 overflow-hidden border border-slate-200">
@@ -1192,10 +1060,7 @@ export default function ArticleDetailPage() {
 
               {/* Horizontal In-Article Advertisement */}
               <div className="my-8 max-w-[760px] mx-auto w-full">
-                <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
-                  ADVERTISEMENT
-                </p>
-                <AdSlotDisplay
+<AdSlotDisplay
                   slotKey="article_slot_1"
                   fallbackSize="760 × 144 Banner"
                   className="w-full h-32 sm:h-36 bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
@@ -1339,10 +1204,7 @@ export default function ArticleDetailPage() {
           <aside className="lg:col-span-4 space-y-6 sticky top-24">
             {/* 1. Top Right Sidebar Advertisement matching Reference Image 2 style with Image 1 sidebar dimensions */}
             <div className="w-full max-w-[340px] mx-auto">
-              <p className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 text-center mb-2 my-0 select-none">
-                ADVERTISEMENT
-              </p>
-              <AdSlotDisplay
+<AdSlotDisplay
                 slotKey="article_slot_2"
                 fallbackSize="340 × 192 Banner"
                 className="w-full h-44 sm:h-48 bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"

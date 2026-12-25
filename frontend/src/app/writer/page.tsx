@@ -10,6 +10,7 @@ import {
   Eye,
   Save,
   Send,
+  Loader2,
   Undo2,
   Redo2,
   Bold,
@@ -534,6 +535,7 @@ function WriterEditorMain() {
   const [showImageModal, setShowImageModal] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [uploadedFileName, setUploadedFileName] = useState('');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [imageKeywords, setImageKeywords] = useState<string[]>([]);
   const [imageKeywordInput, setImageKeywordInput] = useState('');
   const [imageCaption, setImageCaption] = useState('');
@@ -2138,6 +2140,7 @@ function WriterEditorMain() {
       return;
     }
 
+    setIsUploadingImage(true);
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -2155,6 +2158,8 @@ function WriterEditorMain() {
       }
     } catch {
       showToast('Failed to upload image. Please try again.', 'error');
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -2846,7 +2851,11 @@ function WriterEditorMain() {
                           : 'bg-[#EA580C] hover:bg-[#C2410C] cursor-pointer disabled:opacity-50'
                       }`}
                     >
-                      <Send className="w-3.5 h-3.5" />
+                      {isSubmitting ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5" />
+                      )}
                       <span>
                         {isSubmitLocked
                           ? 'Account On Hold'
@@ -3905,18 +3914,24 @@ function WriterEditorMain() {
                 className="hidden"
               />
               <div
-                onClick={() => modalFileInputRef.current?.click()}
-                className="w-full py-1.5 px-3 border border-dashed border-slate-300 rounded-lg bg-slate-50/50 hover:bg-slate-50 hover:border-[#EA580C] cursor-pointer flex items-center justify-between text-xs text-slate-600 transition-colors"
+                onClick={() => !isUploadingImage && modalFileInputRef.current?.click()}
+                className={`w-full py-1.5 px-3 border border-dashed border-slate-300 rounded-lg bg-slate-50/50 hover:bg-slate-50 hover:border-[#EA580C] flex items-center justify-between text-xs text-slate-600 transition-colors ${
+                  isUploadingImage ? 'opacity-75 cursor-wait' : 'cursor-pointer'
+                }`}
               >
                 <div className="flex items-center gap-2 truncate">
                   <span className="font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 shadow-2xs shrink-0 text-xs">
-                    Choose file
+                    {isUploadingImage ? 'Uploading...' : 'Choose file'}
                   </span>
                   <span className="text-slate-500 truncate text-xs">
-                    {uploadedFileName || 'No file chosen'}
+                    {isUploadingImage ? 'Uploading image...' : uploadedFileName || 'No file chosen'}
                   </span>
                 </div>
-                <Upload className="w-4 h-4 text-slate-400 shrink-0" />
+                {isUploadingImage ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#EA580C] shrink-0" />
+                ) : (
+                  <Upload className="w-4 h-4 text-slate-400 shrink-0" />
+                )}
               </div>
             </div>
 
@@ -4008,11 +4023,21 @@ function WriterEditorMain() {
               <button
                 type="button"
                 data-testid="modal-submit-image-btn"
+                disabled={isUploadingImage}
                 onClick={handleInsertImageIntoEditor}
-                className="px-5 py-2 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-70"
               >
-                <span>+</span>
-                <span>{selectedImageFigure || editingImageFigureRef.current ? 'UPDATE IMAGE' : 'INSERT IMAGE'}</span>
+                {isUploadingImage ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>UPLOADING...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>+</span>
+                    <span>{selectedImageFigure || editingImageFigureRef.current ? 'UPDATE IMAGE' : 'INSERT IMAGE'}</span>
+                  </>
+                )}
               </button>
             </div>
 

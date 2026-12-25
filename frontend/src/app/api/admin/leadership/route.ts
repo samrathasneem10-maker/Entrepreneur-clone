@@ -17,11 +17,14 @@ async function ensureLeadershipTables() {
       name VARCHAR(255) NOT NULL,
       position VARCHAR(255) NOT NULL DEFAULT '',
       section_id INT NOT NULL,
-      image_url TEXT,
+      image_url LONGTEXT,
       display_order INT NOT NULL DEFAULT 1,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  try {
+    await query('ALTER TABLE leadership_members MODIFY COLUMN image_url LONGTEXT');
+  } catch {}
 
   const existing = await query<any[]>('SELECT id FROM leadership_sections LIMIT 1');
   if (!Array.isArray(existing) || existing.length === 0) {

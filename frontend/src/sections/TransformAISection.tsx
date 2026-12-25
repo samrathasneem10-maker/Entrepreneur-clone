@@ -138,9 +138,6 @@ export const TransformAISection: React.FC = () => {
 
         {/* Advertisement Banner matching Image 2 style with Image 1 dimensions */}
         <div className="mt-8 sm:mt-10 md:mt-12 w-full text-center">
-          <span className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 block mb-2">
-            ADVERTISEMENT
-          </span>
           <AdDimensionBox
             fallbackSize="1346 × 520 Banner"
             style={{ aspectRatio: '1346 / 520' }}

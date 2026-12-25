@@ -1243,35 +1243,28 @@ export default function DynamicTopicPage() {
               </div>
             </div>
 
-            {/* Right Column: Sidebar Advertisements */}
-            <div className="lg:col-span-5 flex flex-col h-full gap-6">
-              <div className="flex items-center justify-between mb-4 sm:mb-5 h-[32px]">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-sans my-0 leading-none">
-                  ADVERTISEMENT
-                </span>
-              </div>
+            {/* Right Column: Sidebar Advertisements (Half-Half Height, aligned with MORE NEWS box) */}
+            <div className="lg:col-span-5 flex flex-col h-full">
+              <div className="hidden lg:block mb-4 sm:mb-5 h-[32px] flex-shrink-0" aria-hidden="true" />
+              <div className="flex-1 flex flex-col gap-6">
+                <div className="w-full text-center flex flex-col flex-1 min-h-[400px]">
+                  <AdSlotDisplay
+                    slotKey="category_slot_1"
+                    fallbackSize="515 × 400 Banner"
+                    className="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+                    placeholderClassName="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
+                  />
+                </div>
 
-              <div className="w-full text-center flex-shrink-0">
-                <AdSlotDisplay
-                  slotKey="category_slot_1"
-                  fallbackSize="515 × 400 Banner"
-                  className="w-full h-[400px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
-                  placeholderClassName="w-full h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
-                />
+                <div className="w-full text-center flex flex-col flex-1 min-h-[400px]">
+                  <AdSlotDisplay
+                    slotKey="category_slot_2"
+                    fallbackSize="515 × 400 Banner"
+                    className="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
+                    placeholderClassName="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
+                  />
+                </div>
               </div>
-
-              <div className="w-full text-center flex flex-col flex-1 min-h-[1178px]">
-                <span className="text-[10px] sm:text-[11px] font-sans font-medium uppercase tracking-[0.2em] text-slate-400 block mb-2 flex-shrink-0">
-                  ADVERTISEMENT
-                </span>
-                <AdSlotDisplay
-                  slotKey="category_slot_2"
-                  fallbackSize="515 × 1178 Banner"
-                  className="w-full flex-1 min-h-[1178px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
-                  placeholderClassName="w-full flex-1 min-h-[1178px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
-                />
-              </div>
-
             </div>
 
           </div>

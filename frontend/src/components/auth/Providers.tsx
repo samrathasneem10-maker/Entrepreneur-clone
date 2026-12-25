@@ -5,6 +5,7 @@ import { AuthProvider } from './AuthContext';
 import { AuthModal } from './AuthModal';
 import { LoadingProvider } from '@/components/LoadingProvider';
 import { HomeSkeleton } from '@/components/skeletons/HomeSkeleton';
+import { AudioPlayerProvider } from '@/components/audio/AudioPlayerContext';
 
 export const ClientProviders: React.FC<{ children: ReactNode }> = ({ children }) => {
   useEffect(() => {
@@ -47,10 +48,12 @@ export const ClientProviders: React.FC<{ children: ReactNode }> = ({ children })
 
   return (
     <AuthProvider>
-      <Suspense fallback={<HomeSkeleton />}>
-        <LoadingProvider>{children}</LoadingProvider>
-      </Suspense>
-      <AuthModal />
+      <AudioPlayerProvider>
+        <Suspense fallback={<HomeSkeleton />}>
+          <LoadingProvider>{children}</LoadingProvider>
+        </Suspense>
+        <AuthModal />
+      </AudioPlayerProvider>
     </AuthProvider>
   );
 };

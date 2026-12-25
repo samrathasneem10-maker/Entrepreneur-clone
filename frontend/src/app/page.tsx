@@ -27,7 +27,6 @@ export default async function Home() {
   const [data, adSlots] = await Promise.all([
     getHomepageArticlesFromDb(),
     getAllAdSlotsFromDb(),
-    new Promise((resolve) => setTimeout(resolve, 5000)),
   ]);
   const adSlotMap = new Map(adSlots.map((s) => [s.slotKey, s]));
 
