@@ -140,7 +140,7 @@ export default function EditionPage() {
         </div>
 
         {/* Main 2-Column Articles Grid + Right Sidebar Ads */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left 8 Columns: 2-Column Article List + Pagination */}
           <div className="lg:col-span-8">
             {loading ? (
@@ -256,23 +256,23 @@ export default function EditionPage() {
             )}
           </div>
 
-          {/* Right 4 Columns: 2 Advertisement Slots (aligned with top of 1st article row) */}
-          <aside className="lg:col-span-4 flex flex-col gap-6">
-            <div className="w-full h-[320px] sm:h-[340px] overflow-hidden">
+          {/* Right 4 Columns: 2 Advertisement Slots (Half-Half Height matching Category Page) */}
+          <aside className="lg:col-span-4 flex flex-col h-full gap-6">
+            <div className="w-full text-center flex flex-col flex-1 min-h-0 overflow-hidden">
               <AdSlotDisplay
                 slotKey="category_slot_1"
-                fallbackSize="400 × 340 Banner"
-                className="w-full h-full bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center rounded-none overflow-hidden"
-                placeholderClassName="w-full h-full bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center rounded-none"
+                fallbackSize="515 × 400 Banner"
+                className="w-full flex-1 h-full bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none overflow-hidden"
+                placeholderClassName="w-full flex-1 h-full bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
               />
             </div>
 
-            <div className="w-full h-[320px] sm:h-[340px] overflow-hidden">
+            <div className="w-full text-center flex flex-col flex-1 min-h-0 overflow-hidden">
               <AdSlotDisplay
                 slotKey="category_slot_2"
-                fallbackSize="400 × 340 Banner"
-                className="w-full h-full bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center rounded-none overflow-hidden"
-                placeholderClassName="w-full h-full bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center rounded-none"
+                fallbackSize="515 × 400 Banner"
+                className="w-full flex-1 h-full bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none overflow-hidden"
+                placeholderClassName="w-full flex-1 h-full bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
               />
             </div>
           </aside>
