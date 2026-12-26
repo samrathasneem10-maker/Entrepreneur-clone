@@ -134,10 +134,10 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
   }, []);
 
   return (
-    <section className="bg-white pb-10 md:pb-12 w-full">
+    <section className="bg-white mt-4 sm:mt-5 pb-10 md:pb-12 w-full">
       <div className="w-full">
         {/* Top line with category heading matching Reference Images */}
-        <div className="border-t border-slate-200 pt-2.5 sm:pt-3 pb-2 mb-5">
+        <div className="border-t border-slate-200 pt-4 sm:pt-5 pb-2 mb-5">
           <div className="flex items-center justify-between">
             <h2 className="my-0 text-[#020618] font-bold text-[19px] md:text-3xl font-serif leading-none tracking-tight flex items-center">
 <Link

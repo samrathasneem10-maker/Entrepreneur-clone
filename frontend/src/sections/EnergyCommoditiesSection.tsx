@@ -262,14 +262,14 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
         </div>
 
         {/* Middle Column: Two Stacked Stories with Large Images matching Reference Image 3 */}
-        <div className="flex flex-col justify-between h-full gap-5 sm:gap-6">
+        <div className="flex flex-col justify-between h-full gap-4 sm:gap-5">
           {middle.map((item) => {
             const itemUrl = getArticleUrl(item);
             return (
               <article key={item.id} className="group flex-1 flex flex-col justify-between">
                 <Link href={itemUrl} className="flex flex-row-reverse gap-3.5 sm:gap-4 items-stretch h-full no-underline text-inherit cursor-pointer">
                   {/* Large Proportional Image */}
-                  <figure className="relative w-[48%] sm:w-[50%] aspect-[16/10.5] rounded-xs overflow-hidden flex-shrink-0 border-0 bg-transparent">
+                  <figure className="relative w-[48%] sm:w-[50%] min-h-[155px] h-full rounded-none overflow-hidden flex-shrink-0 border-0 bg-transparent m-0">
                     <img
                       src={item.imageUrl}
                       alt={item.title}
@@ -333,10 +333,10 @@ export const EnergyCommoditiesSection: React.FC<EnergySectionProps> = ({
           {right.map((item) => {
             const itemUrl = getArticleUrl(item);
             return (
-              <article key={item.id} className="group flex-1 flex items-stretch">
-                <Link href={itemUrl} className="flex items-center gap-3 sm:gap-3.5 w-full no-underline text-inherit cursor-pointer">
+              <article key={item.id} className="group flex items-start">
+                <Link href={itemUrl} className="flex items-start gap-3 sm:gap-3.5 w-full no-underline text-inherit cursor-pointer">
                   {/* Scaled Thumbnail matching Reference Image 3 */}
-                  <figure className="relative w-[34%] sm:w-[36%] max-w-[125px] aspect-[16/10] flex-shrink-0 overflow-hidden rounded-xs bg-transparent border-0">
+                  <figure className="relative w-[34%] sm:w-[36%] max-w-[125px] aspect-[16/10] flex-shrink-0 overflow-hidden rounded-none bg-transparent border-0 m-0">
                     <img
                       src={item.imageUrl}
                       alt={item.title}

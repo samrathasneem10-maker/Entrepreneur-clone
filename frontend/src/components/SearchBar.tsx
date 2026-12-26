@@ -341,7 +341,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search articles, authors, topics..."
-                className="w-full pl-12 pr-20 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#c61830] focus:ring-1 focus:ring-[#c61830] transition-all"
+                className="w-full pl-12 pr-20 py-3.5 rounded-none bg-slate-50 border border-slate-200 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#c61830] focus:ring-1 focus:ring-[#c61830] transition-all"
               />
               {query && (
                 <button
@@ -356,7 +356,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="absolute right-3 p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer rounded-lg hover:bg-slate-200/60 transition-colors"
+                className="absolute right-3 p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer rounded-none hover:bg-slate-200/60 transition-colors"
                 aria-label="Close search"
               >
                 <X className="w-5 h-5" />
@@ -372,7 +372,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                     key={tab}
                     type="button"
                     onClick={() => setEntityFilter(tab)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer select-none ${
+                    className={`px-4 py-1.5 rounded-none text-xs font-bold transition-all cursor-pointer select-none ${
                       isActive
                         ? 'bg-[#020618] text-white shadow-xs'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
@@ -391,25 +391,77 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
         {/* ========================================================= */}
         <div className="flex-1 overflow-y-auto w-full">
           <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-          {/* STATE 1: Empty Query -> Show 8 Trending Categories */}
+          {/* STATE 1: Empty Query -> Show Recent 6 Articles */}
           {!hasQuery && (
             <div className="space-y-3.5 pt-1">
               <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider font-sans">
-                <TrendingUp className="w-4 h-4 text-slate-400" />
-                <span>Trending Categories</span>
+                <FileText className="w-4 h-4 text-slate-400" />
+                <span>Recent Articles</span>
               </div>
-              <div className="flex flex-wrap gap-2 sm:gap-2.5">
-                {TOP_BAR_MAIN_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => handleCategoryClick(cat)}
-                    className="px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-xs font-medium text-slate-700 transition-colors cursor-pointer shadow-2xs"
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
+                {allPublishedArticles.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {allPublishedArticles.slice(0, 6).map((art) => {
+                      const articleUrl = getArticleUrl(art);
+                      const imageSrc =
+                        art.imageUrl ||
+                        (art as any).image ||
+                        '/images/topic-hero-leaders.jpg';
+                      const categoryName = art.category || 'General';
+                      const authorName =
+                        art.author?.name || (art as any).authorName || 'Staff';
+                      const dateStr =
+                        (art as any).publishedAt || art.date || 'Recent';
+
+                      return (
+                        <Link
+                          key={art.id}
+                          href={articleUrl}
+                          onClick={onClose}
+                          className="flex items-center gap-3.5 p-2.5 border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-colors group cursor-pointer rounded-none"
+                        >
+                          <div className="w-16 h-16 overflow-hidden bg-slate-100 shrink-0 border border-slate-200/80 rounded-none">
+                            <img
+                              src={imageSrc}
+                              alt={art.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).src =
+                                  '/images/topic-hero-leaders.jpg';
+                              }}
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <span className="inline-block bg-[#990000] text-white text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-none tracking-wide mb-1">
+                              {categoryName}
+                            </span>
+                            <h4 className="font-serif font-bold text-sm text-gray-900 group-hover:text-[#c61830] line-clamp-2 leading-snug transition-colors my-0">
+                              {art.title}
+                            </h4>
+                            <p className="text-xs text-slate-400 mt-1 truncate my-0">
+                              {authorName} · {dateStr}
+                            </p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <div
+                        key={n}
+                        className="flex items-center gap-3.5 p-2.5 border border-slate-100 animate-pulse"
+                      >
+                        <div className="w-16 h-16 bg-slate-200 shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-3 w-20 bg-slate-200" />
+                          <div className="h-4 w-full bg-slate-200" />
+                          <div className="h-3 w-1/2 bg-slate-100" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
             </div>
           )}
 

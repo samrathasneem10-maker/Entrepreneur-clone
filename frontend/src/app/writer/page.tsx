@@ -536,6 +536,7 @@ function WriterEditorMain() {
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [uploadedFileName, setUploadedFileName] = useState('');
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isInsertingImage, setIsInsertingImage] = useState(false);
   const [imageKeywords, setImageKeywords] = useState<string[]>([]);
   const [imageKeywordInput, setImageKeywordInput] = useState('');
   const [imageCaption, setImageCaption] = useState('');
@@ -553,6 +554,7 @@ function WriterEditorMain() {
   const [previewAudioPlaying, setPreviewAudioPlaying] = useState(false);
   const [previewBookmarked, setPreviewBookmarked] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittingAction, setSubmittingAction] = useState<'draft' | 'submit' | 'approve' | 'reject' | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' | 'warning' } | null>(null);
   const [editingArticleId, setEditingArticleId] = useState<string | number | null>(null);
   const [loadedArticleStatus, setLoadedArticleStatus] = useState<string>('');
@@ -2170,13 +2172,30 @@ function WriterEditorMain() {
       return;
     }
 
-    // Auto-convert non-webp data URLs into WebP
-    if (finalUrl.startsWith('data:image/') && !finalUrl.startsWith('data:image/webp')) {
-      try {
-        const { webpDataUrl } = await convertImageToWebP(finalUrl);
-        finalUrl = webpDataUrl;
-      } catch (_) {}
-    }
+    setIsInsertingImage(true);
+    try {
+      // Auto-convert non-webp data URLs into WebP
+      if (finalUrl.startsWith('data:image/') && !finalUrl.startsWith('data:image/webp')) {
+        try {
+          const { webpDataUrl } = await convertImageToWebP(finalUrl);
+          finalUrl = webpDataUrl;
+        } catch (_) {}
+      } else if (/^https?:\/\//i.test(finalUrl) || finalUrl.startsWith('/')) {
+        // Wait for remote/uploaded image to finish loading before closing the modal
+        await new Promise<void>((resolve) => {
+          const img = new window.Image();
+          const timer = setTimeout(resolve, 15000);
+          img.onload = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          img.onerror = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          img.src = finalUrl;
+        });
+      }
 
     let sizeClass = 'max-w-[450px] w-fit';
     if (imageSize === 'small') {
@@ -2319,8 +2338,11 @@ function WriterEditorMain() {
         });
         updateImageSelectionBounds(inserted);
       }
-    }, 60);
-    showToast('Image inserted into article body!', 'success');
+      }, 60);
+      showToast('Image inserted into article body!', 'success');
+    } finally {
+      setIsInsertingImage(false);
+    }
   };
 
   const handleAutoGenerateSEO = () => {
@@ -2363,6 +2385,7 @@ function WriterEditorMain() {
     }
 
     setIsSubmitting(true);
+    setSubmittingAction('draft');
     const currentHtml = editorRef.current ? editorRef.current.innerHTML : htmlContent;
     let contentImg = '';
     if (editorRef.current) {
@@ -2454,6 +2477,7 @@ function WriterEditorMain() {
       showToast('Network error while saving draft.', 'error');
     } finally {
       setIsSubmitting(false);
+      setSubmittingAction(null);
     }
   };
 
@@ -2513,6 +2537,7 @@ function WriterEditorMain() {
     }
 
     setIsSubmitting(true);
+    setSubmittingAction('submit');
     try {
       const payload: any = {
         title: title.trim(),
@@ -2569,6 +2594,7 @@ function WriterEditorMain() {
       showToast('Network error while submitting article.', 'error');
     } finally {
       setIsSubmitting(false);
+      setSubmittingAction(null);
     }
   };
 
@@ -2594,6 +2620,7 @@ function WriterEditorMain() {
     }
 
     setIsSubmitting(true);
+    setSubmittingAction('approve');
     try {
       const payload: any = {
         title: title.trim(),
@@ -2664,6 +2691,7 @@ function WriterEditorMain() {
       showToast('Network error while publishing article.', 'error');
     } finally {
       setIsSubmitting(false);
+      setSubmittingAction(null);
     }
   };
 
@@ -2680,6 +2708,7 @@ function WriterEditorMain() {
       return;
     }
     setIsSubmitting(true);
+    setSubmittingAction('reject');
     try {
       const trimmedReason = rejectReasonInput.trim();
       // Reject article and move to Writer Dashboard Rejected section
@@ -2708,6 +2737,7 @@ function WriterEditorMain() {
       showToast('Network error while processing article.', 'error');
     } finally {
       setIsSubmitting(false);
+      setSubmittingAction(null);
     }
   };
 
@@ -2804,8 +2834,12 @@ function WriterEditorMain() {
                   onClick={handleRejectToTrash}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>REJECT TO TRASH</span>
+                  {submittingAction === 'reject' ? (
+                    <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                  )}
+                  <span>{submittingAction === 'reject' ? 'Loading...' : 'REJECT TO TRASH'}</span>
                 </button>
 
                 {/* APPROVE & PUBLISH or UPDATE & PUBLISH (Green Button) */}
@@ -2815,8 +2849,18 @@ function WriterEditorMain() {
                   onClick={handleApproveAndPublish}
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <Check className="w-4 h-4 stroke-[2.5]" />
-                  <span>{loadedArticleStatus === 'published' ? 'UPDATE & PUBLISH' : 'APPROVE & PUBLISH'}</span>
+                  {submittingAction === 'approve' ? (
+                    <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4 stroke-[2.5]" />
+                  )}
+                  <span>
+                    {submittingAction === 'approve'
+                      ? 'Loading...'
+                      : loadedArticleStatus === 'published'
+                      ? 'UPDATE & PUBLISH'
+                      : 'APPROVE & PUBLISH'}
+                  </span>
                 </button>
               </>
             ) : mounted ? (
@@ -2828,8 +2872,14 @@ function WriterEditorMain() {
                   disabled={isSubmitting}
                   className="px-3 sm:px-3.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-700 disabled:opacity-50 shadow-2xs"
                 >
-                  <Save className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Save Draft</span>
+                  {submittingAction === 'draft' ? (
+                    <span className="w-3.5 h-3.5 border-2 border-slate-200 border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Save className="w-3.5 h-3.5" />
+                  )}
+                  <span className={submittingAction === 'draft' ? 'inline' : 'hidden sm:inline'}>
+                    {submittingAction === 'draft' ? 'Loading...' : 'Save Draft'}
+                  </span>
                 </button>
 
                 {/* SUBMIT FOR REVIEW (Bright Orange Button — locked if Contributor is on Hold) */}
@@ -2851,16 +2901,16 @@ function WriterEditorMain() {
                           : 'bg-[#EA580C] hover:bg-[#C2410C] cursor-pointer disabled:opacity-50'
                       }`}
                     >
-                      {isSubmitting ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      {submittingAction === 'submit' ? (
+                        <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       ) : (
                         <Send className="w-3.5 h-3.5" />
                       )}
                       <span>
                         {isSubmitLocked
                           ? 'Account On Hold'
-                          : isSubmitting
-                          ? 'Submitting...'
+                          : submittingAction === 'submit'
+                          ? 'Loading...'
                           : 'Submit for Review'}
                       </span>
                     </button>
@@ -4023,14 +4073,14 @@ function WriterEditorMain() {
               <button
                 type="button"
                 data-testid="modal-submit-image-btn"
-                disabled={isUploadingImage}
+                disabled={isUploadingImage || isInsertingImage}
                 onClick={handleInsertImageIntoEditor}
                 className="px-5 py-2 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-70"
               >
-                {isUploadingImage ? (
+                {isUploadingImage || isInsertingImage ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>UPLOADING...</span>
+                    <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Loading...</span>
                   </>
                 ) : (
                   <>
@@ -4861,9 +4911,12 @@ function WriterEditorMain() {
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleConfirmRejectToTrash}
-                className="px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
               >
-                {isSubmitting ? 'Submitting...' : 'Submit'}
+                {isSubmitting && (
+                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                )}
+                <span>{isSubmitting ? 'Loading...' : 'Submit'}</span>
               </button>
             </div>
           </div>

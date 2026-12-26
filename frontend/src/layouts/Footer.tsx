@@ -4,16 +4,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { MAIN_CATEGORIES } from '@/data/categoriesData';
 
-// Circular dashed divider line with light dots for black background matching reference
+// Thin solid divider line for dark footer background
 const CircleDashedDivider: React.FC = () => (
   <div
-    className="w-full h-2.5 my-3 sm:my-4"
-    style={{
-      backgroundImage: 'radial-gradient(circle, rgba(255, 255, 255, 0.35) 1.5px, transparent 1.8px)',
-      backgroundSize: '9px 8px',
-      backgroundRepeat: 'repeat-x',
-      backgroundPosition: 'center',
-    }}
+    className="w-full h-px bg-white/15 my-3 sm:my-4"
     aria-hidden="true"
   />
 );
@@ -76,14 +70,14 @@ export const Footer: React.FC = () => {
   ];
 
   const editions = [
-    { label: 'United States', href: '#' },
-    { label: 'Spanish', href: '#' },
-    { label: 'Georgia', href: '#' },
-    { label: 'India', href: '#' },
-    { label: 'Asia Pacific', href: '#' },
-    { label: 'Middle East', href: '#' },
-    { label: 'United Kingdom', href: '#' },
-    { label: 'Europe', href: '#' },
+    { label: 'United States', href: '/edition/united-states' },
+    { label: 'Spanish', href: '/edition/spanish' },
+    { label: 'Georgia', href: '/edition/georgia' },
+    { label: 'India', href: '/edition/india' },
+    { label: 'Asia Pacific', href: '/edition/asia-pacific' },
+    { label: 'Middle East', href: '/edition/middle-east' },
+    { label: 'United Kingdom', href: '/edition/united-kingdom' },
+    { label: 'Europe', href: '/edition/europe' },
   ];
 
   return (
@@ -103,11 +97,11 @@ export const Footer: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
               required
-              className="bg-[#111827] text-white placeholder:text-slate-400 border border-slate-700 px-4 h-10 rounded-[3px] text-xs sm:text-[13px] w-full sm:w-[240px] md:w-[280px] focus:outline-none focus:ring-1 focus:ring-[#c61830] shadow-2xs font-sans"
+              className="bg-[#111827] text-white placeholder:text-slate-400 border border-slate-700 px-4 h-10 rounded-none text-xs sm:text-[13px] w-full sm:w-[240px] md:w-[280px] focus:outline-none focus:ring-1 focus:ring-[#c61830] shadow-2xs font-sans"
             />
             <button
               type="submit"
-              className="bg-[#c61830] hover:bg-blue-600 text-white font-bold text-xs sm:text-[13px] px-6 h-10 rounded-[3px] transition-colors cursor-pointer whitespace-nowrap shadow-xs font-sans"
+              className="bg-[#c61830] hover:bg-blue-600 text-white font-bold text-xs sm:text-[13px] px-6 h-10 rounded-none transition-colors cursor-pointer whitespace-nowrap shadow-xs font-sans"
             >
               {subscribed ? 'Subscribed!' : 'Subscribe'}
             </button>
@@ -132,7 +126,7 @@ export const Footer: React.FC = () => {
               <Link
                 key={cat.slug}
                 href={`/topic/${cat.slug}`}
-                className="text-xs text-slate-200 hover:text-white bg-[#111827] hover:bg-[#c61830] px-3 py-1.5 rounded-sm border border-slate-800 transition-colors"
+                className="text-xs text-slate-200 hover:text-white bg-[#111827] hover:bg-[#c61830] px-3 py-1.5 rounded-none border border-slate-800 transition-colors"
               >
                 {cat.name}
               </Link>

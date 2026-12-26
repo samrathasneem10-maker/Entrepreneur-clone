@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Search, User, Mail, LogOut, LayoutDashboard, Settings } from 'lucide-react';
 import { SearchBar } from '@/components/SearchBar';
 import { NavDrawer } from '@/components/NavDrawer';
+import { MarketTicker } from '@/components/MarketTicker';
 import { NAVIGATION_STRUCTURE } from '@/data/newsData';
 import { useAuth } from '@/components/auth/AuthContext';
 import ProfileSettingsModal from '@/components/writer/ProfileSettingsModal';
@@ -204,6 +205,9 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
     <>
       {/* Sticky Main Navigation Container matching Reference Image 1 & 2 */}
       <header className={`sticky top-0 z-40 bg-white border-b border-slate-200 transition-shadow relative ${isScrolled ? 'shadow-md' : 'shadow-xs'}`}>
+
+        {/* Live Market Ticker Bar at very top (hides when scrolling down) */}
+        {!isScrolled && <MarketTicker variant="light" />}
 
         {/* Upper Header Bar: Logo (Left) and SEARCH, PROFILE/SIGN IN, NEWSLETTERS (Right) */}
         <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-3.5">
@@ -424,9 +428,9 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
           className="hidden md:block border-t border-slate-200 bg-white relative"
           onMouseLeave={handleCategoryLeave}
         >
-          <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-4 md:px-3 lg:px-4 xl:px-6 2xl:px-8">
+          <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             <nav className="overflow-x-auto no-scrollbar font-sans py-2 sm:py-2.5">
-              <ul className="flex items-center justify-between gap-1.5 sm:gap-2 md:gap-1 lg:gap-1.5 xl:gap-2 2xl:gap-3.5 whitespace-nowrap min-w-max md:min-w-0 w-full">
+              <ul className="flex items-center justify-between gap-1 lg:gap-1.5 xl:gap-2 2xl:gap-3 whitespace-nowrap min-w-max md:min-w-0 w-full">
                 {NAVIGATION_STRUCTURE.primary.map((item) => {
                   const isActive = activeCategory.toLowerCase() === item.label.toLowerCase();
                   const isHovered = hoveredCategory === item.label;
@@ -445,7 +449,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             sessionStorage.setItem('activeNavCategory', item.label);
                           } catch (_) {}
                         }}
-                        className={`relative pb-2.5 pt-1 text-[9px] sm:text-[9.5px] md:text-[9px] lg:text-[9.5px] xl:text-[10.5px] 2xl:text-[11px] font-bold uppercase tracking-tight md:tracking-tighter lg:tracking-tight xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline visited:text-[#020618] ${
+                        className={`relative pb-2.5 pt-1 text-[8.5px] lg:text-[9px] xl:text-[10px] 2xl:text-[11px] font-bold uppercase tracking-tighter xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
                           isActive || isHovered ? 'text-[#c61830]' : 'text-[#020618] hover:text-[#c61830]'
                         }`}
                       >
@@ -472,7 +476,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                 }
               }}
             >
-              <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 flex gap-8 items-start">
+              <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-4 flex gap-8 items-start">
                 {/* Left Column: SECTIONS */}
                 <div
                   className={`${
@@ -512,7 +516,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                     {megaLoading[hoveredItem.label] || !megaArticles[hoveredItem.label] ? (
                       [1, 2, 3, 4].map((n) => (
                         <div key={n} className="flex items-start gap-3.5 animate-pulse">
-                          <div className="w-20 h-14 bg-slate-200 rounded shrink-0" />
+                          <div className="w-20 h-14 bg-slate-200 rounded-none shrink-0" />
                           <div className="min-w-0 flex-1 space-y-2">
                             <div className="h-3.5 bg-slate-200 rounded w-11/12" />
                             <div className="h-3.5 bg-slate-200 rounded w-3/4" />
@@ -532,7 +536,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             onClick={() => setHoveredCategory(null)}
                             className="flex items-start gap-3.5 group no-underline"
                           >
-                            <div className="w-20 h-14 bg-slate-100 rounded overflow-hidden shrink-0">
+                            <div className="w-20 h-14 bg-slate-100 rounded-none overflow-hidden shrink-0">
                               {imgSrc ? (
                                 <img
                                   src={imgSrc}
@@ -564,11 +568,11 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
 
         {/* Red Growth Tool Newsletter Bar: Visible on homepage top section (all views), hidden when scrolling */}
         {!isScrolled && pathname === '/' && (
-          <div className="w-full bg-[#c61830] text-white py-0.5 select-none shadow-2xs transition-all duration-200 leading-tight">
-            <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center">
+          <div className="w-full bg-[#c61830] text-white py-1 select-none shadow-2xs transition-all duration-200 flex items-center justify-center">
+            <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-center text-center">
               <Link
                 href="/newsletters"
-                className="inline-block text-xs sm:text-[13px] font-sans font-bold text-white hover:text-white/90 underline decoration-white/60 hover:decoration-white underline-offset-2 transition-all tracking-wide"
+                className="inline-flex items-center justify-center text-[10.5px] sm:text-[11.5px] leading-tight font-sans font-bold text-white hover:text-white/90 underline decoration-white/60 hover:decoration-white underline-offset-2 transition-all tracking-wide"
               >
                 Turn Your Inbox Into a Growth Tool
               </Link>

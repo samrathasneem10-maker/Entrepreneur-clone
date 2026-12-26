@@ -4043,11 +4043,11 @@ export default function AdminDashboardContent() {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-70"
             >
               {isSubmittingReview && showRejectToTrashModal ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <X className="w-3.5 h-3.5 stroke-[2.5]" />
               )}
-              <span>{isSubmittingReview && showRejectToTrashModal ? 'REJECTING...' : 'REJECT TO TRASH'}</span>
+              <span>{isSubmittingReview && showRejectToTrashModal ? 'Loading...' : 'REJECT TO TRASH'}</span>
             </button>
 
             <button
@@ -4057,13 +4057,13 @@ export default function AdminDashboardContent() {
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer disabled:opacity-70"
             >
               {isSubmittingReview && !showRejectToTrashModal ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <Check className="w-4 h-4 stroke-[2.5]" />
               )}
               <span>
                 {isSubmittingReview && !showRejectToTrashModal
-                  ? 'PUBLISHING...'
+                  ? 'Loading...'
                   : selectedReviewArticle.status === 'published'
                   ? 'UPDATE & PUBLISH'
                   : 'APPROVE & PUBLISH'}
@@ -9420,8 +9420,10 @@ export default function AdminDashboardContent() {
                 onClick={handleConfirmRejectToTrash}
                 className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-70"
               >
-                {isSubmittingReview && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>{isSubmittingReview ? 'Rejecting...' : 'Submit'}</span>
+                {isSubmittingReview && (
+                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                )}
+                <span>{isSubmittingReview ? 'Loading...' : 'Submit'}</span>
               </button>
             </div>
           </div>

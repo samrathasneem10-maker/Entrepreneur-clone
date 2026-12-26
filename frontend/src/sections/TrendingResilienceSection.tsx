@@ -183,11 +183,6 @@ Trending News
                     className="flex items-center gap-2.5 sm:gap-3.5 w-full no-underline text-inherit cursor-pointer"
                     aria-label={item.title}
                   >
-                    {/* Rank Number on Left (01, 02, ...) */}
-                    <span className="text-xl sm:text-2xl lg:text-3xl font-serif text-slate-300 font-light select-none w-7 sm:w-8 flex-shrink-0">
-                      {`0${item.rank}`}
-                    </span>
-
                     {/* Balanced Thumbnail matching Image 3 */}
                     <figure className="relative w-32 sm:w-36 md:w-40 lg:w-40 xl:w-44 aspect-[16/9] rounded-none overflow-hidden flex-shrink-0 border-0 bg-transparent">
                       <img

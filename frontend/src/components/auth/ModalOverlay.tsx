@@ -43,21 +43,11 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
         className="relative bg-white w-full max-w-[440px] max-h-[92vh] flex flex-col rounded-none shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Header Bar with United States Today Logo centered and Close button with no vertical divider line */}
-        <div className="relative flex items-center justify-center h-14 border-b border-slate-200 bg-white flex-shrink-0 px-4">
-          {/* Logo Centered in Header */}
-          <div className="flex items-center justify-center select-none">
-            <img
-              src="/logo.png"
-              alt="United States Today"
-              className="h-9 sm:h-10 w-auto object-contain shrink-0"
-            />
-          </div>
-
-          {/* Close Button on Right (no vertical divider line) */}
+        {/* Top Close Row (no logo) */}
+        <div className="flex items-center justify-end pt-3 px-3 bg-white flex-shrink-0">
           <button
             onClick={onClose}
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="Close modal"
             title="Close modal"
           >
@@ -66,7 +56,7 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
         </div>
 
         {/* Scrollable Modal Body */}
-        <div className="overflow-y-auto px-6 py-6 sm:px-7 sm:py-7 no-scrollbar flex-1">
+        <div className="overflow-y-auto px-6 pb-6 pt-1 sm:px-7 sm:pb-7 sm:pt-1 no-scrollbar flex-1">
           {children}
         </div>
       </div>

@@ -969,7 +969,7 @@ function WriterDashboardInner() {
                             {activeTab === 'published' && (
                               <Link
                                 href={articleUrl}
-                                className="text-blue-600 hover:text-blue-800 text-xs font-semibold cursor-pointer"
+                                className="text-blue-600 hover:text-blue-800 text-xs font-semibold cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                               >
                                 View
                               </Link>
