@@ -585,6 +585,20 @@ export default function ArticleDetailPage() {
       {/* 1. Header with Sticky Reading Progress Bar */}
       {!isPreview && <Header showProgressBar={true} />}
 
+      {/* Full-Width Red Growth Tool Newsletter Bar right after Home Icon / Category */}
+      {!isPreview && (
+        <div className="w-full bg-[#c61830] text-white py-1 select-none shadow-2xs flex items-center justify-center">
+          <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-center text-center">
+            <Link
+              href="/newsletters"
+              className="inline-flex items-center justify-center text-[10.5px] sm:text-[11.5px] leading-tight font-sans font-bold text-white hover:text-white/90 underline decoration-white/60 hover:decoration-white underline-offset-2 transition-all tracking-wide"
+            >
+              Turn Your Inbox Into a Growth Tool
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Top Breadcrumb Bar (House Icon / CATEGORY) */}
       <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3 body-zoom-out">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-800 font-sans">
@@ -604,20 +618,6 @@ export default function ArticleDetailPage() {
           </Link>
         </div>
       </div>
-
-      {/* Full-Width Red Growth Tool Newsletter Bar right after Home Icon / Category */}
-      {!isPreview && (
-        <div className="w-full bg-[#c61830] text-white py-0.5 select-none shadow-2xs leading-tight">
-          <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 text-center">
-            <Link
-              href="/newsletters"
-              className="inline-block text-xs sm:text-[13px] font-sans font-bold text-white hover:text-white/90 underline decoration-white/60 hover:decoration-white underline-offset-2 transition-all tracking-wide"
-            >
-              Turn Your Inbox Into a Growth Tool
-            </Link>
-          </div>
-        </div>
-      )}
 
       {/* Main Article Container trimmed to match homepage layout */}
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 body-zoom-out">

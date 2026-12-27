@@ -206,8 +206,14 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
       {/* Sticky Main Navigation Container matching Reference Image 1 & 2 */}
       <header className={`sticky top-0 z-40 bg-white border-b border-slate-200 transition-shadow relative ${isScrolled ? 'shadow-md' : 'shadow-xs'}`}>
 
-        {/* Live Market Ticker Bar at very top (hides when scrolling down) */}
-        {!isScrolled && <MarketTicker variant="light" />}
+        {/* Live Market Ticker Bar at very top (glides away smoothly on scroll) */}
+        <div
+          className={`overflow-hidden transition-all duration-500 ease-in-out ${
+            isScrolled ? 'max-h-0 opacity-0 -translate-y-1' : 'max-h-12 opacity-100 translate-y-0'
+          }`}
+        >
+          <MarketTicker variant="light" />
+        </div>
 
         {/* Upper Header Bar: Logo (Left) and SEARCH, PROFILE/SIGN IN, NEWSLETTERS (Right) */}
         <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-3.5">
@@ -429,8 +435,8 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
           onMouseLeave={handleCategoryLeave}
         >
           <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
-            <nav className="overflow-x-auto no-scrollbar font-sans py-2 sm:py-2.5">
-              <ul className="flex items-center justify-between gap-1 lg:gap-1.5 xl:gap-2 2xl:gap-3 whitespace-nowrap min-w-max md:min-w-0 w-full">
+            <nav className="overflow-x-auto no-scrollbar font-sans py-1.5 sm:py-2 flex items-center">
+              <ul className="flex items-center justify-between gap-1 lg:gap-1.5 xl:gap-2 2xl:gap-3 whitespace-nowrap min-w-max md:min-w-0 w-full m-0">
                 {NAVIGATION_STRUCTURE.primary.map((item) => {
                   const isActive = activeCategory.toLowerCase() === item.label.toLowerCase();
                   const isHovered = hoveredCategory === item.label;
@@ -449,7 +455,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             sessionStorage.setItem('activeNavCategory', item.label);
                           } catch (_) {}
                         }}
-                        className={`relative pb-2.5 pt-1 text-[8.5px] lg:text-[9px] xl:text-[10px] 2xl:text-[11px] font-bold uppercase tracking-tighter xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
+                        className={`relative py-2 text-[8.5px] lg:text-[9px] xl:text-[10px] 2xl:text-[11px] font-bold uppercase tracking-tighter xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
                           isActive || isHovered ? 'text-[#c61830]' : 'text-[#020618] hover:text-[#c61830]'
                         }`}
                       >
@@ -566,16 +572,22 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
           )}
         </div>
 
-        {/* Red Growth Tool Newsletter Bar: Visible on homepage top section (all views), hidden when scrolling */}
-        {!isScrolled && pathname === '/' && (
-          <div className="w-full bg-[#c61830] text-white py-1 select-none shadow-2xs transition-all duration-200 flex items-center justify-center">
-            <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-center text-center">
-              <Link
-                href="/newsletters"
-                className="inline-flex items-center justify-center text-[10.5px] sm:text-[11.5px] leading-tight font-sans font-bold text-white hover:text-white/90 underline decoration-white/60 hover:decoration-white underline-offset-2 transition-all tracking-wide"
-              >
-                Turn Your Inbox Into a Growth Tool
-              </Link>
+        {/* Red Growth Tool Newsletter Bar: Visible on homepage top section (all views), glides smoothly when scrolling */}
+        {pathname === '/' && (
+          <div
+            className={`overflow-hidden transition-all duration-500 ease-in-out ${
+              isScrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'
+            }`}
+          >
+            <div className="w-full bg-[#c61830] text-white py-1 select-none shadow-2xs flex items-center justify-center">
+              <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-center text-center">
+                <Link
+                  href="/newsletters"
+                  className="inline-flex items-center justify-center text-[10.5px] sm:text-[11.5px] leading-tight font-sans font-bold text-white hover:text-white/90 underline decoration-white/60 hover:decoration-white underline-offset-2 transition-all tracking-wide"
+                >
+                  Turn Your Inbox Into a Growth Tool
+                </Link>
+              </div>
             </div>
           </div>
         )}

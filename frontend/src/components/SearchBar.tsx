@@ -417,13 +417,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                           key={art.id}
                           href={articleUrl}
                           onClick={onClose}
-                          className="flex items-center gap-3.5 p-2.5 border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-colors group cursor-pointer rounded-none"
+                          className="flex items-stretch gap-3.5 p-2.5 border border-slate-100 hover:border-slate-200 hover:bg-slate-50/80 transition-colors group cursor-pointer rounded-none"
                         >
-                          <div className="w-16 h-16 overflow-hidden bg-slate-100 shrink-0 border border-slate-200/80 rounded-none">
+                          <div className="relative w-24 sm:w-28 self-stretch min-h-[76px] overflow-hidden bg-slate-100 shrink-0 border border-slate-200/80 rounded-none">
                             <img
                               src={imageSrc}
                               alt={art.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                               onError={(e) => {
                                 (e.currentTarget as HTMLImageElement).src =
                                   '/images/topic-hero-leaders.jpg';
@@ -450,9 +450,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <div
                         key={n}
-                        className="flex items-center gap-3.5 p-2.5 border border-slate-100 animate-pulse"
+                        className="flex items-stretch gap-3.5 p-2.5 border border-slate-100 animate-pulse"
                       >
-                        <div className="w-16 h-16 bg-slate-200 shrink-0" />
+                        <div className="w-24 sm:w-28 self-stretch min-h-[76px] bg-slate-200 shrink-0" />
                         <div className="flex-1 space-y-2">
                           <div className="h-3 w-20 bg-slate-200" />
                           <div className="h-4 w-full bg-slate-200" />
