@@ -1,6 +1,15 @@
 import type { Metadata } from 'next';
+import { Poppins } from 'next/font/google';
 import './globals.css';
 import { SITE_NAME, SITE_SUPPORT_EMAIL, getSiteUrl } from '@/lib/siteConfig';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  style: ['normal', 'italic'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
 
 const siteUrl = getSiteUrl();
 
@@ -69,7 +78,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-US"
-      className="h-full antialiased"
+      className={`h-full antialiased ${poppins.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -86,7 +95,7 @@ export default function RootLayout({
         <meta name="twitter:image" content="/Thumbail.jpg" />
       </head>
       <body
-        className="min-h-full flex flex-col bg-white text-slate-900 font-sans tracking-normal leading-normal"
+        className={`min-h-full flex flex-col bg-white text-slate-900 font-sans tracking-normal leading-normal ${poppins.className}`}
         suppressHydrationWarning
       >
         <script
