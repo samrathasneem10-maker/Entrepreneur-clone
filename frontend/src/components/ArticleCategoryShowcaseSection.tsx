@@ -281,22 +281,26 @@ export const ArticleCategoryShowcaseSection: React.FC<ArticleCategoryShowcaseSec
         }
 
         // In 'subcategories' mode: ONLY show exact subcategory items (never main category labels).
-        // In 'main' mode: prioritize main category items first, then fallback to this main category's topicFallback.
+        // In 'main' mode: ONLY show main category items (never subcategory items).
         const sourcePool =
           context.mode === 'subcategories'
             ? [...primaryMatches, ...matchingBaseline, ...topicFallback]
-            : [...primaryMatches, ...secondaryMatches, ...matchingBaseline, ...topicFallback];
+            : [...primaryMatches, ...matchingBaseline, ...topicFallback];
 
         const combined: Article[] = [];
         const seen = new Set<string>();
+        const seenTitles = new Set<string>();
         for (const art of sourcePool) {
           const key = String(art.slug || art.id);
+          const titleKey = normalizeText(art.title || '');
           if (
             !seen.has(key) &&
+            (!titleKey || !seenTitles.has(titleKey)) &&
             key !== String(currentArticleSlug || '') &&
             key !== String(currentArticleId || '')
           ) {
             seen.add(key);
+            if (titleKey) seenTitles.add(titleKey);
             combined.push(art);
           }
           if (combined.length >= 7) break;
