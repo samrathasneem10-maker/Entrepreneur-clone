@@ -118,6 +118,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
     if (pathname === '/') {
       try {
         sessionStorage.removeItem('activeNavCategory');
+        sessionStorage.removeItem('lastTopicContext');
       } catch (_) {}
       setActiveCategory('');
       return;
@@ -455,7 +456,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             sessionStorage.setItem('activeNavCategory', item.label);
                           } catch (_) {}
                         }}
-                        className={`relative py-2 text-[8.5px] lg:text-[9px] xl:text-[10px] 2xl:text-[11px] font-bold uppercase tracking-tighter xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
+                        className={`relative py-2 text-[8px] lg:text-[8.5px] xl:text-[9.5px] 2xl:text-[10.5px] font-bold uppercase tracking-tighter xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
                           isActive || isHovered ? 'text-[#c61830]' : 'text-[#020618] hover:text-[#c61830]'
                         }`}
                       >
@@ -539,7 +540,12 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                           <Link
                             key={art.id || art.slug}
                             href={`/article/${art.slug || art.id}`}
-                            onClick={() => setHoveredCategory(null)}
+                            onClick={() => {
+                              setHoveredCategory(null);
+                              try {
+                                sessionStorage.removeItem('lastTopicContext');
+                              } catch (_) {}
+                            }}
                             className="flex items-start gap-3.5 group no-underline"
                           >
                             <div className="w-20 h-14 bg-slate-100 rounded-none overflow-hidden shrink-0">

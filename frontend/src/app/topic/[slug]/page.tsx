@@ -874,7 +874,7 @@ export default function DynamicTopicPage() {
   const params = useParams();
   const rawSlug = typeof params?.slug === 'string' ? params.slug : 'thought-leaders';
   const topicData = getTopicDataBySlug(rawSlug);
-  const displayTitle = rawSlug === 'business' ? 'Business' : rawSlug === 'breaking-news' ? 'Breaking News' : rawSlug === 'breaking-business-news' ? 'Breaking Business News' : topicData.title;
+  const displayTitle = rawSlug === 'business' ? 'Business' : rawSlug === 'breaking-news' ? 'Breaking News' : rawSlug === 'breaking-business-news' ? 'Breaking News' : topicData.title;
 
   const [currentPage, setCurrentPage] = useState(1);
   const ARTICLES_PER_PAGE = 10;
@@ -911,6 +911,9 @@ export default function DynamicTopicPage() {
   const [allCategoryArticles, setAllCategoryArticles] = useState<any[]>(buildFallbackArticles);
 
   useEffect(() => {
+    try {
+      sessionStorage.setItem('lastTopicContext', JSON.stringify({ slug: rawSlug, ts: Date.now() }));
+    } catch {}
     setCurrentPage(1);
     const fallbackList = buildFallbackArticles();
 

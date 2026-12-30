@@ -40,7 +40,7 @@ const LATEST_SIDEBAR_ARTICLES = [
   {
     id: 'latest-side-1',
     title: 'Apple, Amazon and Microsoft Want These New AI Gadgets on Your Holiday Wish List',
-    category: 'Breaking Business News',
+    category: 'Breaking News',
     categoryHref: '/topic/breaking-business-news',
     time: '3 hours ago',
     link: '/article/apple-amazon-and-microsoft-want-these-new-ai-gadgets',

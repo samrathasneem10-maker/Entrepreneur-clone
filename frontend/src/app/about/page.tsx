@@ -39,7 +39,7 @@ const COVERAGE_TOPICS = [
   },
   {
     num: '05',
-    title: 'Technology & AI',
+    title: 'Technology & Super Intelligence',
     href: '/topic/technology-ai',
     image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=300&q=80',
   },

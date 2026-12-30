@@ -759,7 +759,7 @@ export const TRENDING_RESILIENCE_SECTION = {
       id: 'trending-elon-musk-ai',
       slug: 'elon-musk-hints-at-next-gen-ai-model-to-power-teslas-future',
       title: "Elon Musk Hints at Next-Gen AI Model to Power Tesla's Future",
-      category: 'TECHNOLOGY & AI',
+      category: 'TECHNOLOGY & SUPER INTELLIGENCE',
       date: '2 hours ago',
       readTime: '5 min read',
       imageUrl: '/images/trending-news/thumb-elon-musk.png',
@@ -1506,7 +1506,7 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    label: 'Technology & AI',
+    label: 'Technology & Super Intelligence',
     href: '/topic/technology-ai',
     subcategories: [
       { label: 'Artificial Intelligence', href: '/topic/artificial-intelligence' },
@@ -1799,7 +1799,7 @@ export const CATEGORY_TOPICS_DATA: Record<string, { title: string; description: 
   },
 
   'breaking-business-news': {
-    title: 'Breaking Business News',
+    title: 'Breaking News',
     description: 'Breaking news, market updates, regulatory shifts, and major corporate developments.',
     articles: [
       {
@@ -2381,7 +2381,7 @@ export const CATEGORY_TOPICS_DATA: Record<string, { title: string; description: 
   },
 
   'technology-ai': {
-    title: 'Technology & AI',
+    title: 'Technology & Super Intelligence',
     description: 'Artificial Intelligence, enterprise software, cloud infrastructure, cybersecurity, robotics, and automation.',
     articles: [
       {
@@ -3545,7 +3545,7 @@ export const CATEGORY_TOPICS_DATA: Record<string, { title: string; description: 
   },
 
   'technology-and-ai': {
-    title: 'Technology & AI',
+    title: 'Technology & Super Intelligence',
     description: 'Artificial intelligence, autonomous reasoning agents, advanced semiconductor architecture, cloud infrastructure, and enterprise software.',
     articles: [
       {
@@ -4198,7 +4198,7 @@ export const ARTICLE_PAGE_FEATURED_ARTICLES: Article[] = [
     id: 'apple-amazon-and-microsoft-want-these-new-ai-gadgets',
     slug: 'apple-amazon-and-microsoft-want-these-new-ai-gadgets',
     title: 'Apple, Amazon and Microsoft Want These New AI Gadgets',
-    category: 'Breaking Business News',
+    category: 'Breaking News',
     author: {
       name: 'Sherin Shibu',
       title: 'United States Today Staff',

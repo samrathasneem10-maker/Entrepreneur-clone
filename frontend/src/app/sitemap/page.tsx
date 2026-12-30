@@ -45,7 +45,7 @@ const SITEMAP_SECTIONS = [
   {
     title: 'Tech & Leadership',
     links: [
-      { label: 'Technology & AI', href: '/topic/technology-ai' },
+      { label: 'Technology & Super Intelligence', href: '/topic/technology-ai' },
       { label: 'Leadership', href: '/leadership' },
       { label: 'Interviews & Opinions', href: '/topic/interviews-opinions' },
       { label: 'Sustainability & ESG', href: '/topic/sustainability-esg' },

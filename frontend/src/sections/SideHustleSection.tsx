@@ -19,13 +19,13 @@ export const SideHustleSection: React.FC = () => {
   };
 
   const newsletterOptions = [
-    { id: 'breaking-business-news', title: 'Breaking Business News' },
+    { id: 'breaking-business-news', title: 'Breaking News' },
     { id: 'markets-investing', title: 'Markets & Investing' },
     { id: 'economy', title: 'Economy' },
     { id: 'corporate-news', title: 'Corporate News' },
     { id: 'startups-entrepreneurship', title: 'Startups & Entrepreneurship' },
     { id: 'banking-finance', title: 'Banking & Finance' },
-    { id: 'technology-ai', title: 'Technology & AI' },
+    { id: 'technology-ai', title: 'Technology & Super Intelligence' },
     { id: 'real-estate', title: 'Real Estate' },
     { id: 'international-business', title: 'International Business' },
     { id: 'leadership', title: 'Leadership' },

@@ -17,7 +17,7 @@ const TRENDING_TOPICS = [
   'Corporate News',
   'Startups & Entrepreneurship',
   'Banking & Finance',
-  'Technology & AI',
+  'Technology & Super Intelligence',
   'Real Estate & Property',
 ];
 

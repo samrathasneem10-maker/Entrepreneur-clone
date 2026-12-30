@@ -28,7 +28,7 @@ export const TOP_BAR_MAIN_CATEGORIES = [
   'Corporate News',
   'Startups & Entrepreneurship',
   'Banking & Finance',
-  'Technology & AI',
+  'Technology & Super Intelligence',
   'Real Estate & Property',
 ];
 
