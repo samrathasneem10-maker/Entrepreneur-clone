@@ -122,8 +122,10 @@ export function getColomboWeekWindow(referenceDate: Date = new Date()): ColomboW
   const weekStart = new Date(mondayColomboMs - COLOMBO_OFFSET_MS);
   const weekEndExclusive = new Date(weekStart.getTime() + QUOTA_WEEK_MS);
   const weekEndDisplay = new Date(weekEndExclusive.getTime() - 1000);
-  const sundayReminderStart = new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
-  const sundayDeadlineCheck = new Date(sundayReminderStart.getTime() + (23 * 60 + 59) * 60 * 1000);
+  // Saturday 11:59 PM IST (1 minute before Sunday 12:00 AM IST)
+  const sundayReminderStart = new Date(weekStart.getTime() + (5 * 24 * 60 + 23 * 60 + 59) * 60 * 1000);
+  // Sunday 11:59 PM IST
+  const sundayDeadlineCheck = new Date(weekStart.getTime() + (6 * 24 * 60 + 23 * 60 + 59) * 60 * 1000);
 
   const weekKey = getColomboParts(weekStart).dateStr;
   const label = `${formatColomboShortDate(weekStart)} – ${formatColomboShortDate(weekEndDisplay)}`;

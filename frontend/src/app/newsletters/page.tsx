@@ -105,15 +105,17 @@ export default function NewslettersPage() {
       const data = await res.json();
       if (res.ok && data.success) {
         setIsSubscribed(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (res.status === 409 || data?.alreadySubscribed) {
+        setErrorMsg(data?.error || 'You already signed up!');
       } else {
-        setIsSubscribed(true);
+        setErrorMsg(data?.error || 'Failed to subscribe. Please try again.');
       }
     } catch (err) {
       console.warn('Subscription submission note:', err);
-      setIsSubscribed(true);
+      setErrorMsg('Failed to subscribe. Please try again.');
     } finally {
       setIsSubmitting(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 

@@ -2133,8 +2133,8 @@ function WriterEditorMain() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select a valid image file (JPG, PNG, WebP, etc.).', 'error');
+    if (!file.type.startsWith('image/') && !/\.(jpg|jpeg|png|webp|gif|avif|jfif|bmp|tiff?|heic|heif|ico)$/i.test(file.name)) {
+      showToast('Please select a valid image file (JPG, PNG, WebP, AVIF, etc.).', 'error');
       return;
     }
     if (file.size > 20 * 1024 * 1024) {

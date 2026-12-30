@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { sanitizeArticleHtml } from '@/lib/sanitizeHtml';
+import { ArticleCategoryShowcaseSection } from '@/components/ArticleCategoryShowcaseSection';
 import {
   Copy,
   Check,
@@ -1299,6 +1300,13 @@ export default function ArticleDetailPage() {
             ))}
           </div>
         </section>
+
+        {/* Main <-> Subcategory Latest News Composite Section */}
+        <ArticleCategoryShowcaseSection
+          currentCategory={article.category}
+          currentArticleId={article.id}
+          currentArticleSlug={article.slug}
+        />
 
       </main>
 

@@ -486,25 +486,25 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                 {/* Left Column: SECTIONS */}
                 <div
                   className={`${
-                    (hoveredItem.subcategories || []).length > 5 ? 'w-80' : 'w-52'
+                    (hoveredItem.subcategories || []).length > 5 ? 'w-max min-w-[360px] max-w-[460px]' : 'w-56'
                   } shrink-0 pr-6 border-r border-slate-200`}
                 >
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
                     SECTIONS
                   </div>
                   <ul
                     className={
                       (hoveredItem.subcategories || []).length > 5
-                        ? 'grid grid-cols-2 gap-x-4 gap-y-1.5'
-                        : 'space-y-1.5'
+                        ? 'grid grid-cols-2 gap-x-6 gap-y-1 m-0 p-0 list-none'
+                        : 'space-y-1 m-0 p-0 list-none'
                     }
                   >
                     {(hoveredItem.subcategories || []).map((sub) => (
-                      <li key={sub.label}>
+                      <li key={sub.label} className="m-0 p-0">
                         <Link
                           href={sub.href}
                           onClick={() => setHoveredCategory(null)}
-                          className="text-[13px] font-semibold text-slate-800 hover:text-[#c61830] transition-colors block no-underline leading-snug"
+                          className="text-[12.5px] font-semibold text-slate-800 hover:text-[#c61830] transition-colors block no-underline leading-snug whitespace-nowrap py-0.5"
                         >
                           {sub.label}
                         </Link>

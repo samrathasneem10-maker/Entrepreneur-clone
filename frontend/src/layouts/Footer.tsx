@@ -15,13 +15,38 @@ const CircleDashedDivider: React.FC = () => (
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribeFeedback, setSubscribeFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      setSubscribed(true);
-      setTimeout(() => setSubscribed(false), 4000);
-      setEmail('');
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return;
+    setSubscribeFeedback(null);
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409 || data?.alreadySubscribed) {
+        setSubscribeFeedback({ text: data?.error || 'You already signed up!', isError: true });
+        setTimeout(() => setSubscribeFeedback(null), 4000);
+        return;
+      }
+      if (res.ok && data?.success) {
+        setSubscribed(true);
+        setSubscribeFeedback({ text: 'Subscribed successfully!' });
+        setTimeout(() => {
+          setSubscribed(false);
+          setSubscribeFeedback(null);
+        }, 4000);
+        setEmail('');
+      } else {
+        setSubscribeFeedback({ text: data?.error || 'Failed to subscribe.', isError: true });
+      }
+    } catch {
+      setSubscribeFeedback({ text: 'Network error. Please try again.', isError: true });
     }
   };
 
@@ -90,22 +115,32 @@ export const Footer: React.FC = () => {
             We&apos;ll be in your inbox every morning Monday-Saturday with all the day&apos;s top business news, inspiring stories, best advice and exclusive reporting from United States Today.
           </p>
 
-          <form onSubmit={handleSubscribe} className="flex items-center gap-3.5 w-full sm:w-auto shrink-0 justify-start sm:justify-end">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-              className="bg-[#111827] text-white placeholder:text-slate-400 border border-slate-700 px-4 h-10 rounded-none text-xs sm:text-[13px] w-full sm:w-[240px] md:w-[280px] focus:outline-none focus:ring-1 focus:ring-[#c61830] shadow-2xs font-sans"
-            />
-            <button
-              type="submit"
-              className="bg-[#c61830] hover:bg-blue-600 text-white font-bold text-xs sm:text-[13px] px-6 h-10 rounded-none transition-colors cursor-pointer whitespace-nowrap shadow-xs font-sans"
-            >
-              {subscribed ? 'Subscribed!' : 'Subscribe'}
-            </button>
-          </form>
+          <div className="flex flex-col items-stretch sm:items-end gap-1.5 w-full sm:w-auto shrink-0">
+            <form onSubmit={handleSubscribe} className="flex items-center gap-3.5 w-full sm:w-auto shrink-0 justify-start sm:justify-end">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (subscribeFeedback) setSubscribeFeedback(null);
+                }}
+                placeholder="Enter your email"
+                required
+                className="bg-[#111827] text-white placeholder:text-slate-400 border border-slate-700 px-4 h-10 rounded-none text-xs sm:text-[13px] w-full sm:w-[240px] md:w-[280px] focus:outline-none focus:ring-1 focus:ring-[#c61830] shadow-2xs font-sans"
+              />
+              <button
+                type="submit"
+                className="bg-[#c61830] hover:bg-blue-600 text-white font-bold text-xs sm:text-[13px] px-6 h-10 rounded-none transition-colors cursor-pointer whitespace-nowrap shadow-xs font-sans"
+              >
+                {subscribed ? 'Subscribed!' : 'Subscribe'}
+              </button>
+            </form>
+            {subscribeFeedback && (
+              <p className={`text-xs font-medium m-0 ${subscribeFeedback.isError ? 'text-amber-400' : 'text-emerald-400'}`}>
+                {subscribeFeedback.text}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* 1st DASHED LINE (Circle Dots) */}

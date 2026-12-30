@@ -6,6 +6,7 @@ import { Mail, CheckCircle2, ShieldCheck } from 'lucide-react';
 export const NewsletterSection: React.FC = () => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [selectedTopics, setSelectedTopics] = useState<string[]>([
     'United States Today Daily',
     'Money Makers',
@@ -22,15 +23,26 @@ export const NewsletterSection: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (email) {
-      setSubscribed(true);
+      setErrorMessage('');
       try {
-        await fetch('/api/newsletter', {
+        const res = await fetch('/api/newsletter', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, newsletters: selectedTopics }),
         });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 409 || data?.alreadySubscribed) {
+          setErrorMessage(data?.error || 'You already signed up!');
+          return;
+        }
+        if (res.ok && data?.success) {
+          setSubscribed(true);
+        } else {
+          setErrorMessage(data?.error || 'Failed to subscribe. Please try again.');
+        }
       } catch (err) {
         console.warn('Failed to save newsletter subscriber to MySQL:', err);
+        setErrorMessage('Failed to subscribe. Please try again.');
       }
     }
   };
@@ -62,6 +74,11 @@ export const NewsletterSection: React.FC = () => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-6">
+            {errorMessage && (
+              <p className="text-xs sm:text-sm font-semibold text-amber-400 m-0">
+                {errorMessage}
+              </p>
+            )}
             
             {/* Topic Selection Pill Checkboxes */}
             <div className="flex flex-wrap justify-center gap-2.5">

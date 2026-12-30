@@ -13,9 +13,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'No file uploaded.' }, { status: 400 });
     }
 
-    const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+    const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
     if (file.size > MAX_UPLOAD_BYTES) {
-      return NextResponse.json({ success: false, error: 'File exceeds 10 MB size limit.' }, { status: 400 });
+      return NextResponse.json({ success: false, error: 'File exceeds 20 MB size limit.' }, { status: 400 });
     }
 
     const preserveFormat =
@@ -24,15 +24,22 @@ export async function POST(request: Request) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Generate safe unique filename, preserving original image format when requested (e.g. ad banners)
+    // Generate safe unique filename, blocking SVG (XSS risk) while allowing all standard raster image formats
     const timestamp = Date.now();
     const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
     const rawExt = path.extname(file.name || '').toLowerCase();
-    const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
-    if (rawExt && !allowedExts.includes(rawExt)) {
+    const mimeType = (file.type || '').toLowerCase();
+    if (rawExt === '.svg' || mimeType === 'image/svg+xml') {
+      return NextResponse.json({ success: false, error: 'SVG images are not allowed.' }, { status: 400 });
+    }
+    const allowedExts = [
+      '.jpg', '.jpeg', '.png', '.webp', '.gif',
+      '.avif', '.jfif', '.bmp', '.tiff', '.tif', '.heic', '.heif', '.ico',
+    ];
+    if (rawExt && !allowedExts.includes(rawExt) && !mimeType.startsWith('image/')) {
       return NextResponse.json({ success: false, error: 'Unsupported image format.' }, { status: 400 });
     }
-    const ext = preserveFormat && allowedExts.includes(rawExt) ? rawExt : '.webp';
+    const ext = allowedExts.includes(rawExt) ? rawExt : '.webp';
     const filename = `upload_${timestamp}_${cleanName}${ext}`;
 
     const b2KeyId = process.env.B2_KEY_ID;

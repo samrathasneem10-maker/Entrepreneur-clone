@@ -150,13 +150,24 @@ export const SideHustleSection: React.FC = () => {
                     const selectedTitles = newsletterOptions
                       .filter((opt) => checkedItems[opt.id])
                       .map((opt) => opt.title);
-                    await fetch('/api/newsletter', {
+                    const res = await fetch('/api/newsletter', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ email: emailVal, newsletters: selectedTitles }),
                     });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.status === 409 || data?.alreadySubscribed) {
+                      alert(data?.error || 'You already signed up!');
+                      return;
+                    }
+                    if (!res.ok || !data?.success) {
+                      alert(data?.error || 'Failed to subscribe. Please try again.');
+                      return;
+                    }
                   } catch (err) {
                     console.warn('Failed to save to database:', err);
+                    alert('Failed to subscribe. Please try again.');
+                    return;
                   }
                   alert(`Subscribed successfully to ${selectedCount} newsletters!`);
                   form.reset();

@@ -363,7 +363,6 @@ export async function runContributorWeeklySchedulerTick(options?: {
   const now = options?.now || new Date();
   const colomboNow = getColomboParts(now);
   const isSundayColombo = colomboNow.dayOfWeek === 0;
-  const isMondayColombo = colomboNow.dayOfWeek === 1;
   const sendFn: EmailDispatcherFn = options?.sendEmailFn || dispatchSingleEmail;
   const currentWeek = getColomboWeekWindow(now);
   const prevWeek = getPreviousColomboWeekWindow(now);
@@ -401,16 +400,63 @@ export async function runContributorWeeklySchedulerTick(options?: {
 
     const currentStatus = normalizeAccountStatus(u.account_status);
 
-    // Blocked accounts MUST stay blocked across week rollovers until manually unblocked by Admin.
+    // If already blocked by system-weekly-quota for prevWeek but blocking_email_sent_at is still NULL, catch up the email.
     if (currentStatus === 'blocked') {
+      if (String(u.blocked_by || '') === 'system-weekly-quota') {
+        const pendingEmailRows = await query<any[]>(
+          `SELECT submitted_count, blocking_email_sent_at
+           FROM contributor_weekly_records
+           WHERE user_id = ? AND week_key = ? LIMIT 1`,
+          [userId, prevWeek.weekKey]
+        );
+        const rec = pendingEmailRows?.[0];
+        if (rec && !rec.blocking_email_sent_at) {
+          const catchUpClaim: any = await query(
+            `UPDATE contributor_weekly_records
+             SET blocking_email_sent_at = ?
+             WHERE user_id = ? AND week_key = ? AND blocking_email_sent_at IS NULL`,
+            [now, userId, prevWeek.weekKey]
+          );
+          if (catchUpClaim && Number(catchUpClaim.affectedRows || 0) > 0) {
+            const countForMail = Number(rec.submitted_count ?? u.last_week_submitted_count ?? 0);
+            const blockMail = buildAccountBlockedEmail(
+              countForMail,
+              WEEKLY_CONTRIBUTOR_QUOTA,
+              prevWeek.label,
+              u.blocked_at ? new Date(u.blocked_at) : now
+            );
+            const sendRes = await sendFn(emailConfig, {
+              to: email,
+              subject: blockMail.subject,
+              html: blockMail.html,
+              text: blockMail.text,
+            });
+            if (sendRes.success) {
+              blockingEmailsSent += 1;
+            } else {
+              await query(
+                `UPDATE contributor_weekly_records
+                 SET blocking_email_sent_at = NULL
+                 WHERE user_id = ? AND week_key = ? AND blocking_email_sent_at = ?`,
+                [userId, prevWeek.weekKey, now]
+              );
+              emailErrors.push({
+                email,
+                type: 'blocked_notification',
+                error: sendRes.error || 'Failed to send blocking notification email',
+              });
+            }
+          }
+        }
+      }
       continue;
     }
 
     // ------------------------------------------------------------------------
-    // 1. Check previous finished week (ONLY on Monday 12:00 AM+ Asia/Colombo)
+    // 1. Check previous finished week (runs on Monday 12:00 AM+ or any later day if missed)
     // ------------------------------------------------------------------------
     let stillActive = true;
-    if (isMondayColombo && wasContributorTrackedInWeek(u, prevWeek)) {
+    if (wasContributorTrackedInWeek(u, prevWeek)) {
       const existingPrevRows = await query<any[]>(
         'SELECT id, auto_blocked_at FROM contributor_weekly_records WHERE user_id = ? AND week_key = ? LIMIT 1',
         [userId, prevWeek.weekKey]
@@ -549,10 +595,9 @@ export async function runContributorWeeklySchedulerTick(options?: {
     }
 
     // ------------------------------------------------------------------------
-    // 4. Sunday 12:00 AM (Asia/Colombo) Reminder Email
+    // 4. Saturday 11:59 PM (Asia/Colombo) Weekly Reminder Email
     // ------------------------------------------------------------------------
     if (
-      isSundayColombo &&
       now.getTime() >= currentWeek.sundayReminderStart.getTime() &&
       currentCount < WEEKLY_CONTRIBUTOR_QUOTA
     ) {
@@ -590,7 +635,7 @@ export async function runContributorWeeklySchedulerTick(options?: {
     }
 
     // ------------------------------------------------------------------------
-    // 5. Sunday 11:59 PM (Asia/Colombo) Final Deadline Eligibility Mark
+    // 5. Sunday 11:59 PM (Asia/Colombo) Final Deadline: Auto-block & send blocking email on Sunday
     // ------------------------------------------------------------------------
     if (isSundayColombo && now.getTime() >= currentWeek.sundayDeadlineCheck.getTime()) {
       const eligible = currentCount < WEEKLY_CONTRIBUTOR_QUOTA ? 1 : 0;
@@ -611,6 +656,67 @@ export async function runContributorWeeklySchedulerTick(options?: {
            WHERE user_id = ? AND week_key = ?`,
           [eligible, currentCount, userId, currentWeek.weekKey]
         );
+      }
+
+      if (currentCount < WEEKLY_CONTRIBUTOR_QUOTA && wasContributorTrackedInWeek(u, currentWeek)) {
+        const reason = `Weekly requirement not completed (${currentCount}/${WEEKLY_CONTRIBUTOR_QUOTA} articles submitted for ${currentWeek.label})`;
+        const blockClaim: any = await query(
+          `UPDATE contributor_weekly_records
+           SET auto_blocked_at = ?, block_eligible = 1, blocking_reason = ?
+           WHERE user_id = ? AND week_key = ? AND auto_blocked_at IS NULL`,
+          [now, reason, userId, currentWeek.weekKey]
+        );
+
+        if (blockClaim && Number(blockClaim.affectedRows || 0) > 0) {
+          await query(
+            `UPDATE users
+             SET account_status = 'blocked',
+                 account_hold = 1,
+                 blocked_at = ?,
+                 blocked_by = 'system-weekly-quota',
+                 blocking_reason = ?,
+                 last_week_submitted_count = ?
+             WHERE id = ? AND LOWER(COALESCE(account_status, 'active')) != 'blocked'`,
+            [now, reason, currentCount, userId]
+          );
+          accountsAutoBlocked += 1;
+
+          const emailClaim: any = await query(
+            `UPDATE contributor_weekly_records
+             SET blocking_email_sent_at = ?
+             WHERE user_id = ? AND week_key = ? AND blocking_email_sent_at IS NULL`,
+            [now, userId, currentWeek.weekKey]
+          );
+          if (emailClaim && Number(emailClaim.affectedRows || 0) > 0) {
+            const blockMail = buildAccountBlockedEmail(
+              currentCount,
+              WEEKLY_CONTRIBUTOR_QUOTA,
+              currentWeek.label,
+              now
+            );
+            const sendRes = await sendFn(emailConfig, {
+              to: email,
+              subject: blockMail.subject,
+              html: blockMail.html,
+              text: blockMail.text,
+            });
+            if (sendRes.success) {
+              blockingEmailsSent += 1;
+            } else {
+              await query(
+                `UPDATE contributor_weekly_records
+                 SET blocking_email_sent_at = NULL
+                 WHERE user_id = ? AND week_key = ? AND blocking_email_sent_at = ?`,
+                [userId, currentWeek.weekKey, now]
+              );
+              emailErrors.push({
+                email,
+                type: 'blocked_notification',
+                error: sendRes.error || 'Failed to send blocking notification email',
+              });
+            }
+          }
+        }
       }
     }
   }

@@ -115,6 +115,26 @@ export async function POST(request: NextRequest) {
       }, { status: 400 });
     }
 
+    const cleanEmail = email.trim().toLowerCase();
+    const existingRows = await query<any[]>(
+      'SELECT id, status FROM subscribers WHERE LOWER(email) = ? LIMIT 1',
+      [cleanEmail]
+    );
+    if (
+      Array.isArray(existingRows) &&
+      existingRows.length > 0 &&
+      String(existingRows[0].status || 'active').toLowerCase() === 'active'
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          alreadySubscribed: true,
+          error: 'You already signed up!',
+        },
+        { status: 409 }
+      );
+    }
+
     const normalizedList = normalizeNewslettersInput(newsletters);
     const newslettersJson = normalizedList.length > 0 ? JSON.stringify(normalizedList) : null;
 
@@ -125,7 +145,7 @@ export async function POST(request: NextRequest) {
          status = 'active',
          newsletters = COALESCE(VALUES(newsletters), newsletters),
          subscribed_at = CURRENT_TIMESTAMP`,
-      [email.trim().toLowerCase(), newslettersJson]
+      [cleanEmail, newslettersJson]
     );
 
     return NextResponse.json({
