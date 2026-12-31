@@ -1422,145 +1422,69 @@ export interface NavItem {
   subcategories?: { label: string; href: string }[];
 }
 
+const getSubcategoriesForMain = (mainSlug: string): { label: string; href: string }[] => {
+  const main = MAIN_CATEGORIES.find((cat) => cat.slug === mainSlug);
+  return (main?.subcategories || []).map((sub) => ({
+    label: sub.name,
+    href: `/topic/${sub.slug}`,
+  }));
+};
+
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
     label: 'Breaking News',
     href: '/topic/breaking-news',
-    subcategories: [
-      { label: 'Breaking Headlines', href: '/topic/breaking-headlines' },
-      { label: 'Business Alerts', href: '/topic/business-alerts' },
-      { label: 'Major Announcements', href: '/topic/major-announcements' },
-      { label: 'Business Crises', href: '/topic/business-crises' },
-    ],
+    subcategories: getSubcategoriesForMain('breaking-news'),
   },
   {
     label: 'Markets & Investing',
     href: '/topic/markets-investing',
-    subcategories: [
-      { label: 'Stock Market', href: '/topic/stock-market' },
-      { label: 'Global Market Indices', href: '/topic/global-market-indices' },
-      { label: 'Bonds & Fixed Income', href: '/topic/bonds-fixed-income' },
-      { label: 'Forex & Currency', href: '/topic/forex-currency' },
-      { label: 'Commodities & Gold', href: '/topic/commodities-gold' },
-      { label: 'Cryptocurrency', href: '/topic/cryptocurrency' },
-      { label: 'Investment Strategies', href: '/topic/investment-strategies' },
-      { label: 'Portfolio Management', href: '/topic/portfolio-management' },
-      { label: 'Market Analysis', href: '/topic/market-analysis' },
-    ],
+    subcategories: getSubcategoriesForMain('markets-investing'),
   },
   {
     label: 'Economy & Policy',
     href: '/topic/economy-policy',
-    subcategories: [
-      { label: 'Global Economy', href: '/topic/global-economy' },
-      { label: 'National Economies', href: '/topic/national-economies' },
-      { label: 'Inflation & Cost of Living', href: '/topic/inflation-cost-of-living' },
-      { label: 'Interest Rates', href: '/topic/interest-rates' },
-      { label: 'Monetary Policy', href: '/topic/monetary-policy' },
-      { label: 'Fiscal Policy & Taxation', href: '/topic/fiscal-policy-taxation' },
-      { label: 'Employment & Labour Markets', href: '/topic/employment-labour-markets' },
-      { label: 'International Trade', href: '/topic/international-trade' },
-      { label: 'Economic Growth', href: '/topic/economic-growth' },
-      { label: 'Economic Forecasts', href: '/topic/economic-forecasts' },
-    ],
+    subcategories: getSubcategoriesForMain('economy-policy'),
   },
   {
     label: 'Corporate News',
     href: '/topic/corporate-news',
-    subcategories: [
-      { label: 'Corporate Earnings', href: '/topic/corporate-earnings' },
-      { label: 'Quarterly Results', href: '/topic/quarterly-results' },
-      { label: 'Annual Reports', href: '/topic/annual-reports' },
-      { label: 'Mergers & Acquisitions', href: '/topic/mergers-acquisitions' },
-      { label: 'Business Expansion', href: '/topic/business-expansion' },
-      { label: 'Corporate Restructuring', href: '/topic/corporate-restructuring' },
-      { label: 'Corporate Governance', href: '/topic/corporate-governance' },
-      { label: 'Company Partnerships', href: '/topic/company-partnerships' },
-      { label: 'Corporate Strategy', href: '/topic/corporate-strategy' },
-    ],
+    subcategories: getSubcategoriesForMain('corporate-news'),
   },
   {
     label: 'Startups & Entrepreneurship',
     href: '/topic/startups-entrepreneurship',
-    subcategories: [
-      { label: 'Startup News', href: '/topic/startup-news' },
-      { label: 'Founder Stories', href: '/topic/founder-stories' },
-      { label: 'Startup Funding', href: '/topic/startup-funding' },
-      { label: 'Venture Capital', href: '/topic/venture-capital' },
-      { label: 'Startup Strategies', href: '/topic/startup-strategies' },
-    ],
+    subcategories: getSubcategoriesForMain('startups-entrepreneurship'),
   },
   {
     label: 'Banking & Finance',
     href: '/topic/banking-finance',
-    subcategories: [
-      { label: 'Banking News', href: '/topic/banking-news' },
-      { label: 'Central Banks', href: '/topic/central-banks' },
-      { label: 'Digital Banking', href: '/topic/digital-banking' },
-      { label: 'Fintech', href: '/topic/fintech' },
-      { label: 'Digital Payments', href: '/topic/digital-payments' },
-      { label: 'Loans & Credit', href: '/topic/loans-credit' },
-      { label: 'Insurance', href: '/topic/insurance' },
-      { label: 'Wealth Management', href: '/topic/wealth-management' },
-      { label: 'Financial Regulation', href: '/topic/financial-regulation' },
-    ],
+    subcategories: getSubcategoriesForMain('banking-finance'),
   },
   {
     label: 'Technology & Super Intelligence',
     href: '/topic/technology-ai',
-    subcategories: [
-      { label: 'Artificial Intelligence', href: '/topic/artificial-intelligence' },
-      { label: 'Super Intelligence', href: '/topic/super-intelligence' },
-      { label: 'AI Startups', href: '/topic/ai-startups' },
-      { label: 'Enterprise Technology', href: '/topic/enterprise-technology' },
-      { label: 'Software & SaaS', href: '/topic/software-saas' },
-      { label: 'Cybersecurity', href: '/topic/cybersecurity' },
-      { label: 'Cloud Computing', href: '/topic/cloud-computing' },
-      { label: 'Semiconductors & Chips', href: '/topic/semiconductors-chips' },
-      { label: 'Robotics & Automation', href: '/topic/robotics-automation' },
-      { label: 'Consumer Electronics', href: '/topic/consumer-electronics' },
-      { label: 'Tech Policy & Regulation', href: '/topic/tech-policy-regulation' },
-    ],
+    subcategories: getSubcategoriesForMain('technology-super-intelligence'),
   },
   {
     label: 'Real Estate & Property',
     href: '/topic/real-estate-property',
-    subcategories: [
-      { label: 'Residential Real Estate', href: '/topic/residential-real-estate' },
-      { label: 'Commercial Real Estate', href: '/topic/commercial-real-estate' },
-      { label: 'Real Estate Finance', href: '/topic/real-estate-finance' },
-      { label: 'Property Technology', href: '/topic/property-technology' },
-    ],
+    subcategories: getSubcategoriesForMain('real-estate-property'),
   },
   {
     label: 'Global Business',
     href: '/topic/global-business',
-    subcategories: [
-      { label: 'International Markets', href: '/topic/global-business' },
-      { label: 'World Business', href: '/topic/global-business' },
-      { label: 'Cross-Border Commerce', href: '/topic/global-business' },
-      { label: 'Emerging Markets', href: '/topic/global-business' },
-    ],
+    subcategories: getSubcategoriesForMain('global-business'),
   },
   {
     label: 'Marketing & Branding',
     href: '/topic/marketing-branding',
-    subcategories: [
-      { label: 'Brand Strategy', href: '/topic/marketing-branding' },
-      { label: 'Social Media Marketing', href: '/topic/marketing-branding' },
-      { label: 'Growth Marketing', href: '/topic/marketing-branding' },
-      { label: 'Packaging & Design', href: '/topic/marketing-branding' },
-    ],
+    subcategories: getSubcategoriesForMain('marketing-branding'),
   },
   {
     label: 'Sustainability & ESG',
     href: '/topic/sustainability-esg',
-    subcategories: [
-      { label: 'Clean Energy', href: '/topic/sustainability-esg' },
-      { label: 'Climate Policy', href: '/topic/sustainability-esg' },
-      { label: 'Corporate Governance', href: '/topic/sustainability-esg' },
-      { label: 'Green Supply Chain', href: '/topic/sustainability-esg' },
-    ],
+    subcategories: getSubcategoriesForMain('sustainability-esg'),
   },
 ];
 
