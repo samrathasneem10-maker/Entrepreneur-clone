@@ -1,19 +1,19 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MARKET_TICKERS } from '@/data/newsData';
 
-const HEADER_LIVE_TICKERS = [
-  { symbol: 'NIKKEI', name: 'Nikkei', price: '60,245.04', changePercent: '-0.61%', isPositive: false },
-  { symbol: 'HSI', name: 'Hang Seng', price: '22,697.41', changePercent: '+0.46%', isPositive: true },
-  { symbol: 'SSE', name: 'Shanghai', price: '3,557.74', changePercent: '-0.72%', isPositive: false },
-  { symbol: 'SPX', name: 'S&P 500', price: '7,430.93', changePercent: '+0.71%', isPositive: true },
-  { symbol: 'IXIC', name: 'NASDAQ', price: '25,187.15', changePercent: '+0.63%', isPositive: true },
-  { symbol: 'SENSEX', name: 'BSE Sensex', price: '82,141.19', changePercent: '-0.99%', isPositive: false },
-  { symbol: 'GOLD', name: 'Gold', price: '2,321.10', changePercent: '+0.54%', isPositive: true },
-  { symbol: 'OIL', name: 'Crude Oil', price: '80.73', changePercent: '-0.69%', isPositive: false },
-  { symbol: 'DOW', name: 'Dow Jones', price: '39,150.33', changePercent: '-0.12%', isPositive: false },
+const INITIAL_HEADER_LIVE_TICKERS = [
+  { symbol: 'NIKKEI', name: 'Nikkei', price: '61,060.46', changePercent: '+0.50%', isPositive: true },
+  { symbol: 'HSI', name: 'Hang Seng', price: '22,773.48', changePercent: '+1.23%', isPositive: true },
+  { symbol: 'SSE', name: 'Shanghai', price: '3,610.97', changePercent: '+1.36%', isPositive: true },
+  { symbol: 'SPX', name: 'S&P 500', price: '7,299.07', changePercent: '-0.44%', isPositive: false },
+  { symbol: 'IXIC', name: 'NASDAQ', price: '24,586.24', changePercent: '-0.58%', isPositive: false },
+  { symbol: 'SENSEX', name: 'BSE Sensex', price: '82,115.24', changePercent: '-0.08%', isPositive: false },
+  { symbol: 'GOLD', name: 'Gold', price: '3,583.60', changePercent: '+1.41%', isPositive: true },
+  { symbol: 'OIL', name: 'Crude Oil', price: '80.39', changePercent: '+5.28%', isPositive: true },
+  { symbol: 'DOW', name: 'Dow Jones', price: '49,710.79', changePercent: '-0.50%', isPositive: false },
 ];
 
 interface MarketTickerProps {
@@ -22,6 +22,50 @@ interface MarketTickerProps {
 
 export const MarketTicker: React.FC<MarketTickerProps> = ({ variant = 'dark' }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [headerTickers, setHeaderTickers] = useState(INITIAL_HEADER_LIVE_TICKERS);
+  const [darkTickers, setDarkTickers] = useState(MARKET_TICKERS);
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchLiveMarkets = async () => {
+      try {
+        const res = await fetch('/api/markets', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active || !data?.success) return;
+        if (Array.isArray(data.headerTickers) && data.headerTickers.length > 0) {
+          setHeaderTickers(data.headerTickers);
+        }
+        if (Array.isArray(data.darkTickers) && data.darkTickers.length > 0) {
+          setDarkTickers(data.darkTickers);
+        }
+      } catch {
+        // Keep current/initial tickers if offline
+      }
+    };
+
+    fetchLiveMarkets();
+
+    const interval = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        fetchLiveMarkets();
+      }
+    }, 15 * 1000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLiveMarkets();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   const scrollByAmount = (delta: number) => {
     scrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
@@ -44,7 +88,7 @@ export const MarketTicker: React.FC<MarketTickerProps> = ({ variant = 'dark' }) 
             ref={scrollRef}
             className="flex-1 min-w-0 flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar"
           >
-            {HEADER_LIVE_TICKERS.map((item) => (
+            {headerTickers.map((item) => (
               <div
                 key={item.symbol}
                 className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-sans shrink-0"
@@ -95,7 +139,7 @@ export const MarketTicker: React.FC<MarketTickerProps> = ({ variant = 'dark' }) 
         </div>
 
         <div className="flex items-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar">
-          {MARKET_TICKERS.map((item) => (
+          {darkTickers.map((item) => (
             <div key={item.symbol} className="flex items-center gap-2.5 whitespace-nowrap">
               <span className="font-semibold text-slate-300">{item.name}</span>
               <span className="font-mono text-slate-100">{item.price}</span>

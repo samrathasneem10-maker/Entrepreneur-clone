@@ -456,7 +456,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             sessionStorage.setItem('activeNavCategory', item.label);
                           } catch (_) {}
                         }}
-                        className={`relative py-2 text-[10px] lg:text-[10.5px] xl:text-[11.5px] 2xl:text-[13px] font-bold tracking-tight xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
+                        className={`relative py-2 text-[10px] lg:text-[10.5px] xl:text-[11.5px] 2xl:text-[13px] font-normal tracking-tight xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
                           isActive || isHovered ? 'text-[#c61830]' : 'text-[#020618] hover:text-[#c61830]'
                         }`}
                       >
