@@ -4,6 +4,16 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthContext';
+
+async function safeJson<T = any>(res: Response): Promise<T | null> {
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) return null;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
 import {
   FileText,
   Mail,
@@ -781,10 +791,10 @@ export default function AdminDashboardContent() {
   const [activeUserRoleTab, setActiveUserRoleTab] = useState<UserRoleTab>('all');
   const [userSearchQuery, setUserSearchQuery] = useState('');
 
-  // Stats Counters (cached from localStorage, synced live with MySQL)
-  const [activeReviewsCount, setActiveReviewsCount] = useState<number>(() => getCachedStat('activeReviews', 0));
-  const [completedReleasesCount, setCompletedReleasesCount] = useState<number>(() => getCachedStat('completedReleases', 0));
-  const [newsletterSubsCount, setNewsletterSubsCount] = useState<number>(() => getCachedStat('newsletterSubs', 0));
+  // Stats Counters (initialized consistently for SSR/client hydration, then synced from cache & MySQL)
+  const [activeReviewsCount, setActiveReviewsCount] = useState<number>(0);
+  const [completedReleasesCount, setCompletedReleasesCount] = useState<number>(0);
+  const [newsletterSubsCount, setNewsletterSubsCount] = useState<number>(0);
   const [isLoadingStats, setIsLoadingStats] = useState(true);
 
   // Users Desk Data
@@ -849,17 +859,20 @@ export default function AdminDashboardContent() {
 
   // Pending Articles List (Overview Tab)
   const [isLoadingPending, setIsLoadingPending] = useState(true);
-  const [pendingArticles, setPendingArticles] = useState<PendingArticle[]>(() => {
-    if (typeof window === 'undefined') return [];
+  const [pendingArticles, setPendingArticles] = useState<PendingArticle[]>([]);
+
+  useEffect(() => {
+    setActiveReviewsCount(getCachedStat('activeReviews', 0));
+    setCompletedReleasesCount(getCachedStat('completedReleases', 0));
+    setNewsletterSubsCount(getCachedStat('newsletterSubs', 0));
     try {
       const cached = localStorage.getItem('ust_admin_pending_articles');
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) setPendingArticles(parsed);
       }
     } catch {}
-    return [];
-  });
+  }, []);
   const [selectedReviewArticle, setSelectedReviewArticle] = useState<PendingArticle | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [showRejectInput, setShowRejectInput] = useState(false);
@@ -1151,12 +1164,11 @@ export default function AdminDashboardContent() {
     setIsLoadingShorts(true);
     try {
       const res = await fetch('/api/shorts');
-      const data = await res.json();
-      if (data.success && Array.isArray(data.data)) {
+      const data = await safeJson(res);
+      if (data?.success && Array.isArray(data.data)) {
         setShortsList(data.data);
       }
-    } catch (err) {
-      console.error('Failed to fetch shorts:', err);
+    } catch {
     } finally {
       setIsLoadingShorts(false);
     }
@@ -1211,7 +1223,7 @@ export default function AdminDashboardContent() {
     // Call server metadata auto-fetch API for title, high-res thumbnail, duration
     try {
       const res = await fetch(`/api/shorts/metadata?url=${encodeURIComponent(raw)}`);
-      const data = await res.json();
+      const data = await safeJson(res);
       if (data?.success) {
         if (data.title) setShortTitle(data.title);
         if (data.thumbnail) setShortThumbnail(data.thumbnail);
@@ -1256,7 +1268,7 @@ export default function AdminDashboardContent() {
         method: 'POST',
         body: formData,
       });
-      const data = await res.json();
+      const data = await safeJson(res);
       if (data?.success && data?.url) {
         setShortThumbnail(data.url);
         showToast('Custom thumbnail uploaded successfully', 'success');
@@ -1298,8 +1310,8 @@ export default function AdminDashboardContent() {
           status: shortStatus,
         }),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await safeJson(res);
+      if (data?.success) {
         showToast(data.message || `Saved to Slot #${shortSlot}`, 'success');
         setEditingSlotNumber(null);
         setShortVideoUrl('');
@@ -1309,7 +1321,7 @@ export default function AdminDashboardContent() {
         setShortDuration('0:45');
         fetchShorts();
       } else {
-        alert(data.error || 'Failed to save');
+        alert(data?.error || 'Failed to save');
       }
     } catch (err: any) {
       alert(err?.message || 'Error saving short');
@@ -1322,13 +1334,12 @@ export default function AdminDashboardContent() {
     if (!confirm(`Are you sure you want to remove the video from Slot #${slotNumber}?`)) return;
     try {
       const res = await fetch(`/api/shorts?slot=${slotNumber}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
+      const data = await safeJson(res);
+      if (data?.success) {
         showToast(`Slot #${slotNumber} removed`, 'success');
         fetchShorts();
       }
-    } catch (err) {
-      console.error('Failed to delete short:', err);
+    } catch {
     }
   };
 
@@ -2949,7 +2960,7 @@ export default function AdminDashboardContent() {
 
     try {
       const resArticles = await fetch('/api/articles?status=pending_review&limit=200');
-      const dataArticles = await resArticles.json();
+      const dataArticles = await safeJson(resArticles);
       if (dataArticles?.success && Array.isArray(dataArticles.data)) {
         const mapped: PendingArticle[] = dataArticles.data.map((a: any) => {
           const authName =
@@ -2999,7 +3010,7 @@ export default function AdminDashboardContent() {
     setIsLoadingPublished(true);
     try {
       const res = await fetch('/api/articles?status=published&limit=200');
-      const data = await res.json();
+      const data = await safeJson(res);
       if (data?.success && Array.isArray(data.data)) {
         setPublishedArticles(data.data);
       }
@@ -3024,8 +3035,8 @@ export default function AdminDashboardContent() {
     setIsPingingDb(true);
     try {
       const res = await fetch('/api/db-status');
-      const data = await res.json();
-      setDbStatus(data);
+      const data = await safeJson(res);
+      if (data) setDbStatus(data);
     } catch {
       setDbStatus({
         connected: false,

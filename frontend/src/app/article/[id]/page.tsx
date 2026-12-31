@@ -629,13 +629,13 @@ export default function ArticleDetailPage() {
           <article className="lg:col-span-8 space-y-4">
 
             {/* Main Headline (H1): Bold, Colored Text */}
-            <h1 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[36px] font-serif font-bold text-black leading-[1.14] tracking-tight my-0">
+            <h1 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[36px] font-serif font-normal text-black leading-[1.14] tracking-tight my-0">
               {article.title}
             </h1>
 
             {/* Subtitle / Excerpt: Bold, Colored Text */}
             {article.excerpt && (
-              <p className="text-black text-base sm:text-lg lg:text-[18.5px] font-serif font-bold leading-relaxed my-0 pt-1">
+              <p className="text-black text-base sm:text-lg lg:text-[18.5px] font-serif font-normal leading-relaxed my-0 pt-1">
                 {article.excerpt}
               </p>
             )}
@@ -644,11 +644,11 @@ export default function ArticleDetailPage() {
             <div className="border-t border-slate-200 mt-4 mb-3" />
 
             {/* Part 1: BY AUTHOR | EDITED BY EDITOR | DATE & Bookmark */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-slate-800 py-0.5">
-              <span className="text-slate-600 font-bold">BY</span>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-[13px] font-sans font-normal uppercase tracking-wider text-slate-800 py-0.5">
+              <span className="text-slate-600 font-normal">BY</span>
               <Link
                 href={`/author/${(article.author?.name || 'sherin-shibu').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                className="text-[#c61830] hover:underline font-bold"
+                className="text-[#c61830] hover:underline font-normal"
               >
                 {article.author?.name || 'SHERIN SHIBU'}
               </Link>
@@ -1227,7 +1227,7 @@ export default function ArticleDetailPage() {
                   <article key={art.id} className="relative group cursor-pointer">
                     {/* Stretched link for full card clickability */}
                     <Link href={art.link} className="absolute inset-0 z-0" aria-label={art.title} />
-                    <h4 className="text-[16px] sm:text-[17px] font-serif font-bold text-[#020618] leading-[1.3] my-0 relative z-10 pointer-events-none">
+                    <h4 className="text-[16px] sm:text-[17px] font-serif font-normal text-[#020618] leading-[1.3] my-0 relative z-10 pointer-events-none">
                       <span className="text-[#020618] group-hover:text-[#c61830] group-hover:underline transition-colors">
                         {art.title}
                       </span>
@@ -1235,7 +1235,7 @@ export default function ArticleDetailPage() {
                     <div className="flex items-center justify-between gap-3 text-xs sm:text-[12px] font-sans mt-2.5 relative z-10">
                       <Link
                         href={art.categoryHref || `/topic/${slugifyTitle(art.category)}`}
-                        className="font-bold text-[#c61830] hover:underline transition-colors tracking-wide truncate"
+                        className="font-normal text-[#c61830] hover:underline transition-colors tracking-wide truncate"
                       >
                         {art.category}
                       </Link>
@@ -1277,20 +1277,20 @@ export default function ArticleDetailPage() {
                 <div className="pt-3.5 flex flex-col flex-1 relative z-10">
                   <Link
                     href={`/topic/${item.category.toLowerCase().replace(/\s+/g, '-')}`}
-                    className="text-xs font-sans font-bold uppercase tracking-wider text-[#c61830] hover:underline mb-2 block w-fit"
+                    className="text-xs font-sans font-normal uppercase tracking-wider text-[#c61830] hover:underline mb-2 block w-fit"
                   >
                     {item.category}
                   </Link>
 
-                  <h3 className="text-[17.5px] sm:text-[18.5px] font-serif font-bold text-[#020618] leading-[1.3] group-hover:text-[#c61830] group-hover:underline transition-colors mb-2.5 pointer-events-none">
+                  <h3 className="text-[17.5px] sm:text-[18.5px] font-serif font-normal text-[#020618] leading-[1.3] group-hover:text-[#c61830] group-hover:underline transition-colors mb-2.5 pointer-events-none">
                     {item.title}
                   </h3>
 
-                  <div className="mt-auto text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
-                    <span className="text-slate-400 font-semibold pointer-events-none">BY </span>
+                  <div className="mt-auto text-xs font-sans uppercase tracking-wider text-slate-500 font-normal">
+                    <span className="text-slate-400 font-normal pointer-events-none">BY </span>
                     <Link
                       href={`/author/${item.author.toLowerCase().replace(/\s+/g, '-')}`}
-                      className="text-[#c61830] font-bold hover:underline"
+                      className="text-[#c61830] font-normal hover:underline"
                     >
                       {item.author}
                     </Link>

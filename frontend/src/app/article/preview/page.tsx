@@ -215,7 +215,7 @@ export default function ArticlePreviewPage() {
             
             {/* Category Heading */}
             <div className="mb-2">
-              <span className="text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-[#1642D0]">
+              <span className="text-xs sm:text-[13px] font-sans font-normal uppercase tracking-wider text-[#1642D0]">
                 {category}
                 {subCategories.length > 0 && (
                   <span className="text-slate-400 font-normal"> &bull; {subCategories.join(', ')}</span>
@@ -224,13 +224,13 @@ export default function ArticlePreviewPage() {
             </div>
 
             {/* Headline H1 */}
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-serif font-bold text-[#1642D0] leading-[1.14] tracking-tight my-0">
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-serif font-normal text-[#1642D0] leading-[1.14] tracking-tight my-0">
               {title}
             </h1>
 
             {/* Subtitle / Excerpt */}
             {subtitle && (
-              <p className="text-[#0f2b82] text-base sm:text-lg lg:text-[18.5px] font-serif font-bold leading-relaxed my-0 pt-1">
+              <p className="text-[#0f2b82] text-base sm:text-lg lg:text-[18.5px] font-serif font-normal leading-relaxed my-0 pt-1">
                 {subtitle}
               </p>
             )}
@@ -239,9 +239,9 @@ export default function ArticlePreviewPage() {
             <div className="border-t border-slate-200 mt-4 mb-3" />
 
             {/* Byline */}
-            <div className="flex items-center gap-2.5 text-xs sm:text-[13px] font-sans font-bold uppercase tracking-wider text-slate-800 py-0.5">
-              <span className="text-slate-600 font-bold">BY</span>
-              <span className="text-[#1642D0] font-bold">
+            <div className="flex items-center gap-2.5 text-xs sm:text-[13px] font-sans font-normal uppercase tracking-wider text-slate-800 py-0.5">
+              <span className="text-slate-600 font-normal">BY</span>
+              <span className="text-[#1642D0] font-normal">
                 {authorName.toUpperCase()}
               </span>
               <a
@@ -528,13 +528,13 @@ export default function ArticlePreviewPage() {
               <div className="space-y-6 sm:space-y-7">
                 {PREVIEW_SIDEBAR_ARTICLES.map((art) => (
                   <article key={art.id} className="relative group cursor-pointer">
-                    <h4 className="text-[16px] sm:text-[17px] font-serif font-bold text-[#020618] leading-[1.3] my-0">
+                    <h4 className="text-[16px] sm:text-[17px] font-serif font-normal text-[#020618] leading-[1.3] my-0">
                       <span className="text-[#020618] group-hover:text-[#1642D0] group-hover:underline transition-colors">
                         {art.title}
                       </span>
                     </h4>
                     <div className="flex items-center justify-between gap-3 text-xs sm:text-[12px] font-sans mt-2.5">
-                      <span className="font-bold text-[#1642D0] tracking-wide truncate">
+                      <span className="font-normal text-[#1642D0] tracking-wide truncate">
                         {art.category}
                       </span>
                       <span className="text-slate-500 font-medium text-[11px] sm:text-[11.5px] whitespace-nowrap shrink-0">
@@ -569,17 +569,17 @@ export default function ArticlePreviewPage() {
                 </div>
 
                 <div className="pt-3.5 flex flex-col flex-1">
-                  <span className="text-xs font-sans font-bold uppercase tracking-wider text-[#1642D0] mb-2 block w-fit">
+                  <span className="text-xs font-sans font-normal uppercase tracking-wider text-[#1642D0] mb-2 block w-fit">
                     {item.category}
                   </span>
 
-                  <h3 className="text-[17.5px] sm:text-[18.5px] font-serif font-bold text-[#020618] leading-[1.3] group-hover:text-[#1642D0] group-hover:underline transition-colors mb-2.5">
+                  <h3 className="text-[17.5px] sm:text-[18.5px] font-serif font-normal text-[#020618] leading-[1.3] group-hover:text-[#1642D0] group-hover:underline transition-colors mb-2.5">
                     {item.title}
                   </h3>
 
-                  <div className="mt-auto text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
-                    <span className="text-slate-400 font-semibold">BY </span>
-                    <span className="text-[#1642D0] font-bold">
+                  <div className="mt-auto text-xs font-sans uppercase tracking-wider text-slate-500 font-normal">
+                    <span className="text-slate-400 font-normal">BY </span>
+                    <span className="text-[#1642D0] font-normal">
                       {item.author}
                     </span>
                   </div>

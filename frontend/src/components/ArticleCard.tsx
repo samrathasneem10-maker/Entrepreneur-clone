@@ -41,9 +41,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
     return (
       <div className={`group bg-white rounded-2xl p-5 sm:p-7 shadow-[0_4px_25px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.03)] border border-slate-100/60 hover:shadow-[0_6px_30px_rgba(0,0,0,0.08)] transition-all w-full h-full flex flex-col justify-between ${className}`}>
         <div className="flex flex-col items-center text-center">
-          <Badge className="text-sm sm:text-base font-sans font-extrabold uppercase tracking-widest text-[#193CB8] mb-2">{category}</Badge>
+          <Badge className="text-sm sm:text-base font-sans font-normal uppercase tracking-widest text-[#193CB8] mb-2">{category}</Badge>
           
-          <h2 className="text-3xl sm:text-4xl lg:text-[38px] xl:text-[42px] font-serif font-bold text-[#020618] leading-[1.18] tracking-tight mb-3.5">
+          <h2 className="text-3xl sm:text-4xl lg:text-[38px] xl:text-[42px] font-serif font-normal text-[#020618] leading-[1.18] tracking-tight mb-3.5">
             <Link
               href={getArticleUrl(article)}
               className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[5px] transition-all"
@@ -53,11 +53,11 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           </h2>
 
           {showAuthor && article.author?.name ? (
-            <div className="flex items-center justify-center gap-1.5 text-sm sm:text-[15px] text-slate-900 font-sans font-bold uppercase tracking-wider mb-4">
-              <span className="text-slate-600 font-medium">BY</span>
+            <div className="flex items-center justify-center gap-1.5 text-sm sm:text-[15px] text-slate-900 font-sans font-normal uppercase tracking-wider mb-4">
+              <span className="text-slate-600 font-normal">BY</span>
               <Link
                 href={`/author/${article.author.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                className="text-[#193CB8] underline decoration-[#193CB8] underline-offset-2 hover:text-[#143094] transition-colors font-extrabold"
+                className="text-[#193CB8] underline decoration-[#193CB8] underline-offset-2 hover:text-[#143094] transition-colors font-normal"
               >
                 {article.author.name}
               </Link>
@@ -118,9 +118,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         )}
 
         <div className="flex flex-col flex-1 items-start text-left">
-          <Badge className="mb-1 text-[#193CB8] font-bold text-xs uppercase tracking-wider">{category}</Badge>
+          <Badge className="mb-1 text-[#193CB8] font-normal text-xs uppercase tracking-wider">{category}</Badge>
           
-          <h3 className="text-base sm:text-lg font-serif font-bold text-[#020618] leading-snug tracking-tight mb-2">
+          <h3 className="text-base sm:text-lg font-serif font-normal text-[#020618] leading-snug tracking-tight mb-2">
             <Link
               href={getArticleUrl(article)}
               className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[3px] transition-all"
@@ -152,9 +152,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         />
         
         <div className="relative z-10 pointer-events-none">
-          <Badge className="mb-1 text-[#193CB8] font-bold text-xs sm:text-[13px] uppercase tracking-wider">{category}</Badge>
+          <Badge className="mb-1 text-[#193CB8] font-normal text-xs sm:text-[13px] uppercase tracking-wider">{category}</Badge>
           
-          <h3 className="text-base sm:text-[17px] xl:text-[17.5px] font-serif font-bold text-[#020618] leading-[1.32] tracking-tight">
+          <h3 className="text-base sm:text-[17px] xl:text-[17.5px] font-serif font-normal text-[#020618] leading-[1.32] tracking-tight">
             <span className="text-[#020618] group-hover:underline decoration-[#020618] decoration-1 underline-offset-[3px] transition-all">
               {title}
             </span>
@@ -184,8 +184,8 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           </figure>
         )}
         <div className="flex flex-col">
-          <Badge className="text-[11px] text-[#193CB8] mb-1">{category}</Badge>
-          <h4 className="text-sm font-bold font-serif text-[#020618] leading-tight mb-1">
+          <Badge className="text-[11px] font-normal text-[#193CB8] mb-1">{category}</Badge>
+          <h4 className="text-sm font-normal font-serif text-[#020618] leading-tight mb-1">
             <Link
               href={getArticleUrl(article)}
               className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[2px] transition-all"
@@ -237,9 +237,9 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
       )}
 
       <div className={`flex flex-col ${isCenter ? 'items-center text-center' : 'items-start text-left'} flex-1`}>
-        <Badge className={`mb-1.5 text-[#193CB8] font-bold text-xs uppercase tracking-wider ${isCenter ? 'mx-auto' : ''}`}>{category}</Badge>
+        <Badge className={`mb-1.5 text-[#193CB8] font-normal text-xs uppercase tracking-wider ${isCenter ? 'mx-auto' : ''}`}>{category}</Badge>
 
-        <h3 className={`${isCenter ? 'text-xl sm:text-[22px] max-w-sm' : 'text-lg sm:text-[18.5px] xl:text-[19px]'} font-serif font-bold text-[#020618] leading-[1.3] tracking-tight mb-2`}>
+        <h3 className={`${isCenter ? 'text-xl sm:text-[22px] max-w-sm' : 'text-lg sm:text-[18.5px] xl:text-[19px]'} font-serif font-normal text-[#020618] leading-[1.3] tracking-tight mb-2`}>
           <Link
             href={getArticleUrl(article)}
             className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[3px] transition-all"
@@ -255,11 +255,11 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
         )}
 
         {showAuthor && article.author?.name ? (
-          <div className={`flex items-center ${isCenter ? 'justify-center' : 'justify-start'} gap-1.5 text-xs text-slate-900 font-sans font-bold uppercase tracking-wider mt-auto pt-1`}>
-            <span className="text-slate-600 font-medium">BY</span>
+          <div className={`flex items-center ${isCenter ? 'justify-center' : 'justify-start'} gap-1.5 text-xs text-slate-900 font-sans font-normal uppercase tracking-wider mt-auto pt-1`}>
+            <span className="text-slate-600 font-normal">BY</span>
             <Link
               href={`/author/${article.author.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-              className="text-[#193CB8] underline decoration-[#193CB8] underline-offset-2 hover:text-[#143094] transition-colors font-extrabold"
+              className="text-[#193CB8] underline decoration-[#193CB8] underline-offset-2 hover:text-[#143094] transition-colors font-normal"
             >
               {article.author.name}
             </Link>

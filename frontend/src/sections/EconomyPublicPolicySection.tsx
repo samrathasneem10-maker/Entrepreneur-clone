@@ -144,13 +144,13 @@ export const EconomyPublicPolicySection: React.FC<EconomySectionProps> = ({ init
                 <div className="relative flex-1 flex flex-col justify-between min-w-0">
                   <div className="flex-1 flex flex-col">
                     {/* Category Badge */}
-                    <span className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-1.5 block truncate h-4 leading-4 text-left">
+                    <span className="text-[10px] sm:text-[11px] font-sans font-normal uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-1.5 block truncate h-4 leading-4 text-left">
                       {article.category}
                     </span>
 
                     {/* Title - Line clamp 2 */}
                     <h3
-                      className="text-[16px] sm:text-[17px] lg:text-[18px] font-serif font-bold text-slate-900 leading-[1.28] tracking-tight mb-2 text-left group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-2"
+                      className="text-[16px] sm:text-[17px] lg:text-[18px] font-serif font-normal text-slate-900 leading-[1.28] tracking-tight mb-2 text-left group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-2"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 2,

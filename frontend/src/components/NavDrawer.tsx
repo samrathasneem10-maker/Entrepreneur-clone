@@ -14,12 +14,37 @@ interface NavDrawerProps {
 
 export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
   const [mounted, setMounted] = useState(false);
+  const [isRendered, setIsRendered] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Record<number, boolean>>({});
   const [filterQuery, setFilterQuery] = useState('');
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (isOpen) {
+      setIsRendered(true);
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setIsVisible(true);
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+
+    setIsVisible(false);
+    const timer = setTimeout(() => {
+      setIsRendered(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [isOpen, mounted]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -64,15 +89,23 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
     }).filter(Boolean) as typeof MAIN_CATEGORIES;
   }, [filterQuery]);
 
-  if (!isOpen || !mounted) return null;
+  if (!isRendered || !mounted) return null;
 
   const drawerContent = (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
+    <div
+      className={`fixed inset-0 z-50 flex justify-end bg-slate-900/70 backdrop-blur-xs transition-opacity duration-500 ease-out ${
+        isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+      }`}
+    >
       {/* Click backdrop to close */}
       <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
 
       {/* Drawer Container: pinned to right side, compact width, full viewport height */}
-      <div className="relative bg-white w-full max-w-[290px] sm:max-w-[310px] h-full max-h-screen flex flex-col shadow-2xl border-l border-slate-200 z-10 animate-in slide-in-from-right duration-300">
+      <div
+        className={`relative bg-white w-full max-w-[290px] sm:max-w-[310px] h-full max-h-screen flex flex-col shadow-2xl border-l border-slate-200 z-10 transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isVisible ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
         
         {/* Header inside Drawer: Close button only (no logo) */}
         <div className="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-end shrink-0 bg-white">
@@ -132,19 +165,27 @@ export const NavDrawer: React.FC<NavDrawerProps> = ({ isOpen, onClose }) => {
                   </div>
 
                   {/* Expandable Subcategory List */}
-                  {isExpanded && main.subcategories && main.subcategories.length > 0 && (
-                    <div className="pl-3.5 pr-1 py-1.5 my-1 bg-slate-50/70 border-l-2 border-[#c61830] rounded-r-md space-y-1 animate-in fade-in duration-150">
-                      {main.subcategories.map((sub) => (
-                        <Link
-                          key={sub.slug}
-                          href={`/topic/${sub.slug}`}
-                          onClick={onClose}
-                          className="flex items-center justify-between py-1.5 px-2 text-xs font-semibold text-slate-600 hover:text-[#c61830] hover:bg-white rounded transition-colors"
-                        >
-                          <span>{sub.name}</span>
-                          <ChevronRight className="w-3 h-3 text-slate-300" />
-                        </Link>
-                      ))}
+                  {main.subcategories && main.subcategories.length > 0 && (
+                    <div
+                      className={`grid transition-all duration-300 ease-out ${
+                        isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="pl-3.5 pr-1 py-1.5 my-1 bg-slate-50/70 border-l-2 border-[#c61830] rounded-r-md space-y-1">
+                          {main.subcategories.map((sub) => (
+                            <Link
+                              key={sub.slug}
+                              href={`/topic/${sub.slug}`}
+                              onClick={onClose}
+                              className="flex items-center justify-between py-1.5 px-2 text-xs font-semibold text-slate-600 hover:text-[#c61830] hover:bg-white rounded transition-colors"
+                            >
+                              <span>{sub.name}</span>
+                              <ChevronRight className="w-3 h-3 text-slate-300" />
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

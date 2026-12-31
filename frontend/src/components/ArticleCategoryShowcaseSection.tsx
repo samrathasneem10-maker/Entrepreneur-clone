@@ -382,11 +382,11 @@ export const ArticleCategoryShowcaseSection: React.FC<ArticleCategoryShowcaseSec
                   />
                 </figure>
 
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#c61830] mb-1.5 block truncate">
+                <span className="text-[11px] font-normal uppercase tracking-wider text-[#c61830] mb-1.5 block truncate">
                   {lead.category}
                 </span>
 
-                <h3 className="text-[17px] sm:text-[18px] lg:text-[18.5px] xl:text-[19.5px] font-bold text-slate-900 leading-[1.24] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
+                <h3 className="text-[17px] sm:text-[18px] lg:text-[18.5px] xl:text-[19.5px] font-normal text-slate-900 leading-[1.24] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
                   {lead.title}
                 </h3>
 
@@ -429,10 +429,10 @@ export const ArticleCategoryShowcaseSection: React.FC<ArticleCategoryShowcaseSec
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between py-0">
                     <div>
-                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#c61830] mb-1 block truncate">
+                      <span className="text-[10px] sm:text-[11px] font-normal uppercase tracking-wider text-[#c61830] mb-1 block truncate">
                         {item.category}
                       </span>
-                      <h3 className="text-[13.5px] sm:text-[14.5px] xl:text-[15.5px] font-bold text-slate-900 leading-[1.26] tracking-tight mb-1.5 group-hover:underline underline-offset-2 transition-all line-clamp-3">
+                      <h3 className="text-[13.5px] sm:text-[14.5px] xl:text-[15.5px] font-normal text-slate-900 leading-[1.26] tracking-tight mb-1.5 group-hover:underline underline-offset-2 transition-all line-clamp-3">
                         {item.title}
                       </h3>
                       {item.excerpt && (
@@ -477,10 +477,10 @@ export const ArticleCategoryShowcaseSection: React.FC<ArticleCategoryShowcaseSec
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between py-0">
                     <div>
-                      <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-[#c61830] mb-0.5 block truncate">
+                      <span className="text-[10px] sm:text-[10.5px] font-normal uppercase tracking-wider text-[#c61830] mb-0.5 block truncate">
                         {item.category}
                       </span>
-                      <h4 className="text-[12px] sm:text-[12.5px] xl:text-[13px] font-bold text-slate-900 leading-[1.24] group-hover:underline underline-offset-2 transition-all line-clamp-2 m-0">
+                      <h4 className="text-[12px] sm:text-[12.5px] xl:text-[13px] font-normal text-slate-900 leading-[1.24] group-hover:underline underline-offset-2 transition-all line-clamp-2 m-0">
                         {item.title}
                       </h4>
                     </div>

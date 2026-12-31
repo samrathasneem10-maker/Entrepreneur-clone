@@ -166,13 +166,13 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
               {/* Text Overlay: 100% Real Selectable Vector Typography */}
               <div className="relative z-10 p-5 sm:p-7 flex flex-col justify-end">
                 {/* Category Badge */}
-                <span className="inline-block bg-transparent border-[1.5px] border-[#c61830] rounded-none text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 mb-2.5 w-fit font-sans">
+                <span className="inline-block bg-transparent border-[1.5px] border-[#c61830] rounded-none text-white text-[10px] sm:text-[11px] font-normal uppercase tracking-wider px-2.5 py-1 mb-2.5 w-fit font-sans">
                   {featured.category}
                 </span>
 
                 {/* Lead Headline as Real HTML Text - Line clamp 3 */}
                 <h3
-                  className="font-serif font-bold text-2xl sm:text-3xl lg:text-[28px] xl:text-[32px] leading-[1.2] tracking-tight text-white my-1.5 line-clamp-3"
+                  className="font-serif font-normal text-2xl sm:text-3xl lg:text-[28px] xl:text-[32px] leading-[1.2] tracking-tight text-white my-1.5 line-clamp-3"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -210,7 +210,7 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                       className="w-5 h-5 rounded-full object-cover border border-slate-500 flex-shrink-0 mr-1"
                     />
                   )}
-                  <span className="font-bold text-white uppercase tracking-wider block">
+                  <span className="font-normal text-white uppercase tracking-wider block">
                     BY {featured.author?.name}
                   </span>
                   <span className="text-slate-400 text-xs">•</span>
@@ -242,11 +242,11 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
                         className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300 rounded-none"
                       />
                     </figure>
-                    <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
+                    <span className="text-[10px] sm:text-[10.5px] font-sans font-normal uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
                       {card.category}
                     </span>
                     <h4
-                      className="text-[14px] sm:text-[15px] xl:text-[15.5px] font-serif font-bold text-slate-900 leading-snug tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-2"
+                      className="text-[14px] sm:text-[15px] xl:text-[15.5px] font-serif font-normal text-slate-900 leading-snug tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-2"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
@@ -287,11 +287,11 @@ export const GlobalBusinessSection: React.FC<GlobalBusinessSectionProps> = ({
 
                   {/* Text Details */}
                   <div className="flex-1 min-w-0 pr-2">
-                    <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
+                    <span className="text-[10px] sm:text-[10.5px] font-sans font-normal uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
                       {item.category}
                     </span>
                     <h5
-                      className="text-[13.5px] sm:text-[14.5px] lg:text-[15px] font-serif font-bold text-slate-900 leading-snug tracking-tight line-clamp-2 mb-0.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2"
+                      className="text-[13.5px] sm:text-[14.5px] lg:text-[15px] font-serif font-normal text-slate-900 leading-snug tracking-tight line-clamp-2 mb-0.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 2,

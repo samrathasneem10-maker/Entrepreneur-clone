@@ -178,10 +178,10 @@ export default function EditionPage() {
                       >
                         <div className="flex-1 min-w-0 flex flex-col justify-between">
                           <div>
-                            <span className="text-[11px] font-sans font-bold text-[#c61830] mb-1 block">
+                            <span className="text-[11px] font-sans font-normal text-[#c61830] mb-1 block">
                               {art.category}
                             </span>
-                            <h2 className="font-serif font-bold text-[15px] sm:text-base text-slate-900 group-hover:text-[#c61830] leading-snug line-clamp-3 transition-colors m-0 mb-1.5">
+                            <h2 className="font-serif font-normal text-[15px] sm:text-base text-slate-900 group-hover:text-[#c61830] leading-snug line-clamp-3 transition-colors m-0 mb-1.5">
                               {art.title}
                             </h2>
                             {art.excerpt && (

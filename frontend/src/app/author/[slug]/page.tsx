@@ -1043,12 +1043,12 @@ export default function AuthorProfilePage() {
               <div className="flex-1 flex flex-col justify-between w-full">
                 <div>
                   {/* Card Category */}
-                  <span className="text-xs font-bold text-[#1642D0] uppercase tracking-wider font-sans mb-1.5 block relative z-10 pointer-events-none">
+                  <span className="text-xs font-normal text-[#1642D0] uppercase tracking-wider font-sans mb-1.5 block relative z-10 pointer-events-none">
                     {art.category}
                   </span>
 
                   {/* Card Title: Heading Line-clamp 3 */}
-                  <h3 className="font-serif font-bold text-base sm:text-[18px] text-[#020618] leading-snug group-hover:underline decoration-1 underline-offset-2 my-0 line-clamp-3 relative z-10 pointer-events-none">
+                  <h3 className="font-serif font-normal text-base sm:text-[18px] text-[#020618] leading-snug group-hover:underline decoration-1 underline-offset-2 my-0 line-clamp-3 relative z-10 pointer-events-none">
                     {art.title}
                   </h3>
 

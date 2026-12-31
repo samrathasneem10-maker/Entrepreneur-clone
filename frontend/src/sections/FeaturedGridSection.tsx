@@ -101,13 +101,13 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
                   <div className="flex flex-col justify-between flex-1 min-w-0 text-center px-1">
                     <div>
                       {/* Category Badge - Centered */}
-                      <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1.5 text-center block no-underline hover:no-underline active:no-underline focus:no-underline truncate h-4 leading-4">
+                      <span className="text-[11px] font-sans font-normal uppercase tracking-wider text-[#c61830] mb-1.5 text-center block no-underline hover:no-underline active:no-underline focus:no-underline truncate h-4 leading-4">
                         {article.category}
                       </span>
 
-                      {/* Title - Line clamp 3, font-serif bold matching Reference Image 2 */}
+                      {/* Title - Line clamp 3 */}
                       <h3
-                        className="text-[16px] sm:text-[17px] font-serif font-bold text-[#020618] leading-[1.26] tracking-tight mb-2 text-center group-hover:underline decoration-[#020618] decoration-1 underline-offset-2 transition-all line-clamp-3 px-1"
+                        className="text-[16px] sm:text-[17px] font-serif font-normal text-[#020618] leading-[1.26] tracking-tight mb-2 text-center group-hover:underline decoration-[#020618] decoration-1 underline-offset-2 transition-all line-clamp-3 px-1"
                         style={{
                           display: '-webkit-box',
                           WebkitLineClamp: 3,
@@ -135,10 +135,10 @@ export const FeaturedGridSection: React.FC<FeaturedGridSectionProps> = ({ initia
 
                       {/* Author Line: BY AUTHOR NAME immediately below description */}
                       <div className="pt-0.5 flex items-center justify-center gap-1 text-[11px] font-sans uppercase tracking-wider text-center">
-                        <span className="text-slate-500 font-medium">BY</span>
+                        <span className="text-slate-500 font-normal">BY</span>
                         <Link
                           href={`/author/${authorSlug}`}
-                          className="text-[#c61830] font-bold hover:underline underline-offset-2 transition-colors truncate"
+                          className="text-[#c61830] font-normal hover:underline underline-offset-2 transition-colors truncate"
                         >
                           {article.author?.name || 'Sherin Shibu'}
                         </Link>

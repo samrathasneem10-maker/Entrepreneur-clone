@@ -167,11 +167,11 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                   />
                 </figure>
                 <div className="flex-1 min-w-0">
-                  <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-0.5 block">
+                  <span className="text-[10px] font-sans font-normal uppercase tracking-wider text-[#c61830] mb-0.5 block">
                     {item.category}
                   </span>
                   <h4
-                    className="text-[12.5px] sm:text-[13px] lg:text-[13.5px] font-serif font-bold text-slate-900 leading-snug tracking-tight line-clamp-2 mb-0.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2"
+                    className="text-[12.5px] sm:text-[13px] lg:text-[13.5px] font-serif font-normal text-slate-900 leading-snug tracking-tight line-clamp-2 mb-0.5 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
@@ -211,12 +211,12 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                 </figure>
 
                 {/* Content Placed Separately Below the Image */}
-                <span className="text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-1 block">
+                <span className="text-[10px] sm:text-[11px] font-sans font-normal uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-1 block">
                   {featured.category}
                 </span>
 
                 <h3
-                  className="text-xl sm:text-2xl lg:text-[25px] xl:text-[27px] font-serif font-bold text-slate-900 leading-[1.22] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-3"
+                  className="text-xl sm:text-2xl lg:text-[25px] xl:text-[27px] font-serif font-normal text-slate-900 leading-[1.22] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all line-clamp-3"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -248,8 +248,8 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                       className="w-5 h-5 rounded-full object-cover border border-slate-200 flex-shrink-0 mr-1"
                     />
                   )}
-                  <span className="text-slate-500 font-medium">By</span>
-                  <span className="text-[#c61830] font-bold group-hover:underline">
+                  <span className="text-slate-500 font-normal">By</span>
+                  <span className="text-[#c61830] font-normal group-hover:underline">
                     {featured.author?.name}
                   </span>
                   <span className="text-slate-300">•</span>
@@ -285,12 +285,12 @@ export const TechnologySuperIntelligenceSection: React.FC<TechSectionProps> = ({
                   </figure>
 
                   {/* Content Placed Separately Below the Image */}
-                  <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-0.5 block">
+                  <span className="text-[10px] sm:text-[10.5px] font-sans font-normal uppercase tracking-wider text-[#c61830] mb-0.5 block">
                     {card.category}
                   </span>
 
                   <h4
-                    className="text-[13.5px] sm:text-[14px] xl:text-[15px] font-serif font-bold text-slate-900 leading-snug tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-2"
+                    className="text-[13.5px] sm:text-[14px] xl:text-[15px] font-serif font-normal text-slate-900 leading-snug tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 line-clamp-2"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 2,

@@ -192,11 +192,11 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
 
               {/* Lead Story Details: identical typography & spacing */}
               <div className="pt-3.5 space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#c61830] font-sans block">
+                <span className="text-xs font-normal uppercase tracking-wider text-[#c61830] font-sans block">
                   {featured.category}
                 </span>
 
-                <h3 className="text-lg sm:text-[21px] lg:text-[22px] font-serif font-bold text-[#020618] leading-[1.3] tracking-tight">
+                <h3 className="text-lg sm:text-[21px] lg:text-[22px] font-serif font-normal text-[#020618] leading-[1.3] tracking-tight">
                   <Link
                     href={getArticleUrl(featured)}
                     className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[3px] transition-all"
@@ -214,8 +214,8 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
 
             {/* Byline ending at the exact same horizontal line as the right column */}
             <div className="text-xs font-sans uppercase tracking-wider pt-4 pb-1 flex items-center gap-1">
-              <span className="text-slate-500 font-semibold">BY</span>
-              <span className="text-[#c61830] font-bold underline decoration-[#c61830] underline-offset-2 hover:text-red-800 transition-colors">
+              <span className="text-slate-500 font-normal">BY</span>
+              <span className="text-[#c61830] font-normal underline decoration-[#c61830] underline-offset-2 hover:text-red-800 transition-colors">
                 {featured.author?.name || (typeof featured.author === 'string' ? featured.author : 'Ruthann Peace Brown')}
               </span>
             </div>
@@ -233,11 +233,11 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
                 >
                   {/* Left Text Block */}
                   <div className="flex-1 space-y-1.5 pr-1 sm:pr-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#c61830] font-sans block">
+                    <span className="text-xs font-normal uppercase tracking-wider text-[#c61830] font-sans block">
                       {item.category}
                     </span>
 
-                    <h3 className="text-lg sm:text-[19px] lg:text-[20px] font-serif font-bold text-[#020618] leading-[1.3] sm:leading-[1.35] tracking-tight">
+                    <h3 className="text-lg sm:text-[19px] lg:text-[20px] font-serif font-normal text-[#020618] leading-[1.3] sm:leading-[1.35] tracking-tight">
                       <Link
                         href={itemUrl}
                         className="text-[#020618] no-underline hover:underline decoration-[#020618] decoration-1 underline-offset-[3px] transition-all"
@@ -248,8 +248,8 @@ export const StartupsEntrepreneurshipSection: React.FC<StartupsSectionProps> = (
 
                     {/* Byline */}
                     <div className="text-xs font-sans uppercase tracking-wider pt-1 flex items-center gap-1">
-                      <span className="text-slate-500 font-semibold">BY</span>
-                      <span className="text-[#c61830] font-bold underline decoration-[#c61830] underline-offset-2 hover:text-red-800 transition-colors">
+                      <span className="text-slate-500 font-normal">BY</span>
+                      <span className="text-[#c61830] font-normal underline decoration-[#c61830] underline-offset-2 hover:text-red-800 transition-colors">
                         {item.author?.name || (typeof item.author === 'string' ? item.author : 'Staff Contributor')}
                       </span>
                     </div>

@@ -514,7 +514,7 @@ function SearchContent() {
                       {/* Left: Article Details */}
                       <div className="flex-1 min-w-0 pr-1 flex flex-col justify-between self-stretch">
                         <div>
-                          <h3 className="font-serif font-bold text-sm sm:text-base text-[#020618] group-hover:text-[#c61830] transition-colors leading-snug line-clamp-3 my-0">
+                          <h3 className="font-serif font-normal text-sm sm:text-base text-[#020618] group-hover:text-[#c61830] transition-colors leading-snug line-clamp-3 my-0">
                             {art.title}
                           </h3>
                           {art.excerpt && (
@@ -525,7 +525,7 @@ function SearchContent() {
                         </div>
 
                         <div className="mt-3">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#c61830] block">
+                          <span className="text-[11px] font-normal uppercase tracking-wider text-[#c61830] block">
                             {art.category}
                           </span>
                           <div className="text-[11px] text-slate-400 font-sans mt-0.5 flex items-center gap-1.5">

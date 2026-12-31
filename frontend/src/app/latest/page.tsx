@@ -185,14 +185,14 @@ export default function LatestArticlesPage() {
                       }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-3 left-3 bg-[#c61830] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded shadow-xs font-sans">
+                    <div className="absolute top-3 left-3 bg-[#c61830] text-white text-[10px] font-normal uppercase tracking-wider px-2.5 py-1 rounded shadow-xs font-sans">
                       {art.category}
                     </div>
                   </Link>
 
                   {/* Card Content */}
                   <div className="p-5 flex flex-col gap-2.5">
-                    <h2 className="font-serif font-bold text-lg sm:text-xl text-slate-900 leading-snug group-hover:text-[#c61830] transition-colors line-clamp-2">
+                    <h2 className="font-serif font-normal text-lg sm:text-xl text-slate-900 leading-snug group-hover:text-[#c61830] transition-colors line-clamp-2">
                       <Link href={`/article/${art.slug || art.id}`}>
                         {art.title}
                       </Link>
@@ -214,7 +214,7 @@ export default function LatestArticlesPage() {
                       alt={art.author?.name || 'Staff Contributor'}
                       className="w-6 h-6 rounded-full object-cover border border-slate-200"
                     />
-                    <span className="font-semibold text-slate-800 truncate text-[11px]">
+                    <span className="font-normal text-slate-800 truncate text-[11px]">
                       {art.author?.name || 'Staff Contributor'}
                     </span>
                   </div>

@@ -124,8 +124,10 @@ export const ShortsReelsSection: React.FC = () => {
     async function loadShorts() {
       try {
         const res = await fetch('/api/shorts', { cache: 'no-store' });
-        const data = await res.json();
-        if (isMounted && data.success && Array.isArray(data.data) && data.data.length > 0) {
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) return;
+        const data = await res.json().catch(() => null);
+        if (isMounted && data?.success && Array.isArray(data.data) && data.data.length > 0) {
           const activeOnly = data.data
             .filter((item: any) => item.status === 'active')
             .map((item: any) => ({
@@ -141,8 +143,8 @@ export const ShortsReelsSection: React.FC = () => {
             setReels(activeOnly);
           }
         }
-      } catch (err) {
-        console.error('Failed to fetch shorts for homepage feed:', err);
+      } catch {
+        // Fallback silently to DEFAULT_REELS
       }
     }
     loadShorts();
@@ -242,7 +244,7 @@ SHORTS &amp; REELS
 
                         {/* Bottom Details: Title and Duration */}
                         <div className="absolute bottom-0 inset-x-0 p-3 z-10 flex flex-col justify-end">
-                          <h4 className="font-sans font-bold text-[11.5px] sm:text-[12.5px] leading-snug text-white line-clamp-3 mb-2 group-hover:text-amber-300 transition-colors my-0">
+                          <h4 className="font-sans font-normal text-[11.5px] sm:text-[12.5px] leading-snug text-white line-clamp-3 mb-2 group-hover:text-amber-300 transition-colors my-0">
                             {reel.title}
                           </h4>
 

@@ -1042,11 +1042,11 @@ export default function DynamicTopicPage() {
                     />
                   </Link>
                 </div>
-                <span className="text-[11px] font-bold text-[#c61830] uppercase tracking-wider font-sans mb-1 block">
+                <span className="text-[11px] font-normal text-[#c61830] uppercase tracking-wider font-sans mb-1 block">
                   {heroFeatured.category}
                 </span>
                 <h2
-                  className="font-serif font-bold text-xl sm:text-2xl lg:text-[22px] tracking-tight text-[#020618] leading-[1.25] group-hover:underline decoration-1 underline-offset-2 my-0.5 lg:my-1 line-clamp-2"
+                  className="font-serif font-normal text-xl sm:text-2xl lg:text-[22px] tracking-tight text-[#020618] leading-[1.25] group-hover:underline decoration-1 underline-offset-2 my-0.5 lg:my-1 line-clamp-2"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
@@ -1087,11 +1087,11 @@ export default function DynamicTopicPage() {
                   </Link>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span className="text-[11px] font-bold text-[#c61830] uppercase tracking-wider font-sans mb-1 block leading-tight">
+                  <span className="text-[11px] font-normal text-[#c61830] uppercase tracking-wider font-sans mb-1 block leading-tight">
                     {heroSub1.category}
                   </span>
                   <h3
-                    className="font-serif font-bold text-[15px] sm:text-[16px] tracking-tight text-[#020618] leading-snug group-hover:underline decoration-1 underline-offset-2 my-0.5 line-clamp-3"
+                    className="font-serif font-normal text-[15px] sm:text-[16px] tracking-tight text-[#020618] leading-snug group-hover:underline decoration-1 underline-offset-2 my-0.5 line-clamp-3"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 3,
@@ -1121,11 +1121,11 @@ export default function DynamicTopicPage() {
                   </Link>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span className="text-[11px] font-bold text-[#c61830] uppercase tracking-wider font-sans mb-1 block leading-tight">
+                  <span className="text-[11px] font-normal text-[#c61830] uppercase tracking-wider font-sans mb-1 block leading-tight">
                     {heroSub2.category}
                   </span>
                   <h3
-                    className="font-serif font-bold text-[15px] sm:text-[16px] tracking-tight text-[#020618] leading-snug group-hover:underline decoration-1 underline-offset-2 my-0.5 line-clamp-3"
+                    className="font-serif font-normal text-[15px] sm:text-[16px] tracking-tight text-[#020618] leading-snug group-hover:underline decoration-1 underline-offset-2 my-0.5 line-clamp-3"
                     style={{
                       display: '-webkit-box',
                       WebkitLineClamp: 3,
@@ -1179,10 +1179,10 @@ export default function DynamicTopicPage() {
                         />
                       </Link>
                       <div className="flex-1 min-w-0">
-                        <span className="text-[11px] font-bold text-[#c61830] uppercase tracking-wider font-sans block mb-1">
+                        <span className="text-[11px] font-normal text-[#c61830] uppercase tracking-wider font-sans block mb-1">
                           {art.category || displayTitle.toUpperCase()}
                         </span>
-                        <h3 className="font-serif font-bold text-sm sm:text-base text-[#020618] leading-snug hover:underline my-1">
+                        <h3 className="font-serif font-normal text-sm sm:text-base text-[#020618] leading-snug hover:underline my-1">
                           <Link href={art.link || `/article/${art.id}`} className="hover:text-[#c61830]">
                             {art.title}
                           </Link>
@@ -1253,7 +1253,7 @@ export default function DynamicTopicPage() {
                 <div className="w-full text-center flex flex-col flex-1 min-h-[400px]">
                   <AdSlotDisplay
                     slotKey="category_slot_1"
-                    fallbackSize="515 × 400 Banner"
+                    fallbackSize="463 × 726 Banner"
                     className="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
                     placeholderClassName="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
                   />
@@ -1262,7 +1262,7 @@ export default function DynamicTopicPage() {
                 <div className="w-full text-center flex flex-col flex-1 min-h-[400px]">
                   <AdSlotDisplay
                     slotKey="category_slot_2"
-                    fallbackSize="515 × 400 Banner"
+                    fallbackSize="463 × 726 Banner"
                     className="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex items-center justify-center text-center shadow-2xs rounded-none"
                     placeholderClassName="w-full flex-1 h-full min-h-[400px] bg-[#edf2f7] border border-slate-300 flex flex-col items-center justify-center p-6 text-center shadow-2xs rounded-none"
                   />

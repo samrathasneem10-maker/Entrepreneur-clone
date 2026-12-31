@@ -431,10 +431,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <span className="inline-block bg-[#990000] text-white text-[9.5px] font-bold uppercase px-2 py-0.5 rounded-none tracking-wide mb-1">
+                            <span className="inline-block bg-[#990000] text-white text-[9.5px] font-normal uppercase px-2 py-0.5 rounded-none tracking-wide mb-1">
                               {categoryName}
                             </span>
-                            <h4 className="font-serif font-bold text-sm text-gray-900 group-hover:text-[#c61830] line-clamp-2 leading-snug transition-colors my-0">
+                            <h4 className="font-serif font-normal text-sm text-gray-900 group-hover:text-[#c61830] line-clamp-2 leading-snug transition-colors my-0">
                               {art.title}
                             </h4>
                             <p className="text-xs text-slate-400 mt-1 truncate my-0">
@@ -518,12 +518,12 @@ export const SearchBar: React.FC<SearchBarProps> = ({ isOpen, onClose }) => {
                             {/* Article Info */}
                             <div className="flex-1 min-w-0 pr-2">
                               {/* Dark Red Category Pill Badge */}
-                              <span className="inline-block bg-[#990000] text-white text-[9.5px] font-bold uppercase px-2 py-0.5 rounded tracking-wide mb-1">
+                              <span className="inline-block bg-[#990000] text-white text-[9.5px] font-normal uppercase px-2 py-0.5 rounded tracking-wide mb-1">
                                 {categoryName}
                               </span>
 
                               {/* Headline */}
-                              <h4 className="font-serif font-bold text-sm sm:text-[15px] text-gray-900 group-hover:text-[#c61830] line-clamp-2 leading-snug transition-colors my-0">
+                              <h4 className="font-serif font-normal text-sm sm:text-[15px] text-gray-900 group-hover:text-[#c61830] line-clamp-2 leading-snug transition-colors my-0">
                                 {art.title}
                               </h4>
 

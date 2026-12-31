@@ -225,11 +225,11 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                   className="py-3 first:pt-1.5 last:pb-1.5 md:py-1.5 md:first:pt-0.5 md:last:pb-0 lg:py-1 xl:py-1.5 2xl:py-2.5 flex items-center justify-between gap-3 xl:gap-4 group"
                 >
                   <div className="flex-1 min-w-0 pr-1">
-                    <span className="text-[9.5px] sm:text-[10px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">
+                    <span className="text-[9.5px] sm:text-[10px] font-normal text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">
                       {art.category}
                     </span>
                     <h3
-                      className="font-serif font-bold text-[13px] sm:text-[13.5px] 2xl:text-[14.5px] leading-snug text-[#020618] group-hover:underline line-clamp-3 my-0"
+                      className="font-serif font-normal text-[13px] sm:text-[13.5px] 2xl:text-[14.5px] leading-snug text-[#020618] group-hover:underline line-clamp-3 my-0"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 3,
@@ -273,14 +273,14 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 {/* Category Link */}
                 <Link
                   href="/topic/startups-entrepreneurship"
-                  className="text-[11px] sm:text-[12px] font-sans font-bold uppercase tracking-wider text-[#c61830] hover:underline mb-1 inline-block text-center"
+                  className="text-[11px] sm:text-[12px] font-sans font-normal uppercase tracking-wider text-[#c61830] hover:underline mb-1 inline-block text-center"
                 >
                   {currentHero.category}
                 </Link>
 
                 {/* Main Headline: Exactly matches font-serif, bold, leading, tracking and spacing of Reference Image */}
                 <h1
-                  className="font-serif font-bold text-2xl sm:text-[28px] lg:text-[32px] xl:text-[35px] leading-[1.15] tracking-tight text-[#020618] my-1 group-hover:underline text-center line-clamp-3 max-w-[98%] mx-auto"
+                  className="font-serif font-normal text-2xl sm:text-[28px] lg:text-[32px] xl:text-[35px] leading-[1.15] tracking-tight text-[#020618] my-1 group-hover:underline text-center line-clamp-3 max-w-[98%] mx-auto"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 3,
@@ -297,9 +297,9 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 </h1>
 
                 {/* Author Byline: BY AUTHOR NAME */}
-                <div className="text-center mt-1 mb-1 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-medium">
-                  <span className="text-slate-500 font-medium">BY </span>
-                  <span className="text-[#c61830] font-bold hover:underline">
+                <div className="text-center mt-1 mb-1 text-[11px] sm:text-xs font-sans uppercase tracking-wider text-slate-500 font-normal">
+                  <span className="text-slate-500 font-normal">BY </span>
+                  <span className="text-[#c61830] font-normal hover:underline">
                     {currentHero.author?.name || 'Sherin Shibu'}
                   </span>
                 </div>
@@ -361,11 +361,11 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                 ) : null}
               </Link>
               <div className="px-0 pt-2 pb-1">
-                <span className="text-[10px] sm:text-[10.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline">
+                <span className="text-[10px] sm:text-[10.5px] font-normal text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline">
                   {rightCard.category}
                 </span>
                 <h3
-                  className="font-serif font-bold text-[14.5px] sm:text-[15.5px] 2xl:text-[17px] leading-snug text-[#020618] group-hover:underline mt-0.5 my-0 line-clamp-2"
+                  className="font-serif font-normal text-[14.5px] sm:text-[15.5px] 2xl:text-[17px] leading-snug text-[#020618] group-hover:underline mt-0.5 my-0 line-clamp-2"
                   style={{
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
@@ -391,11 +391,11 @@ export const HeroNewsSection: React.FC<HeroNewsSectionProps> = ({
                   className="py-1.5 first:pt-0 last:pb-0 lg:py-2 xl:py-2.5 2xl:py-3.5 flex items-center justify-between gap-3 xl:gap-4 group"
                 >
                   <div className="flex-1 min-w-0 pr-1">
-                    <span className="text-[9.5px] font-bold text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">
+                    <span className="text-[9.5px] font-normal text-[#c61830] uppercase tracking-wider block font-sans mb-0.5 no-underline hover:no-underline active:no-underline focus:no-underline">
                       {art.category}
                     </span>
                     <h4
-                      className="font-serif font-bold text-[12.5px] sm:text-[13px] 2xl:text-[14px] leading-snug text-[#020618] group-hover:underline line-clamp-3 my-0"
+                      className="font-serif font-normal text-[12.5px] sm:text-[13px] 2xl:text-[14px] leading-snug text-[#020618] group-hover:underline line-clamp-3 my-0"
                       style={{
                         display: '-webkit-box',
                         WebkitLineClamp: 3,

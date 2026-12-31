@@ -131,12 +131,12 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
                 </figure>
 
                 {/* Red Category Badge */}
-                <span className="text-[10.5px] sm:text-[11px] font-sans font-bold uppercase tracking-wider text-[#c61830] mb-1.5 block">
+                <span className="text-[10.5px] sm:text-[11px] font-sans font-normal uppercase tracking-wider text-[#c61830] mb-1.5 block">
                   {featured.category}
                 </span>
 
                 {/* Lead Headline */}
-                <h3 className="text-xl sm:text-2xl lg:text-[26px] xl:text-[28px] font-serif font-bold text-slate-900 leading-[1.22] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
+                <h3 className="text-xl sm:text-2xl lg:text-[26px] xl:text-[28px] font-serif font-normal text-slate-900 leading-[1.22] tracking-tight mb-2 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2 transition-all">
                   {featured.title}
                 </h3>
 
@@ -149,8 +149,8 @@ export const TrendingResilienceSection: React.FC<TrendingSectionProps> = ({
 
                 {/* Author Byline immediately below description */}
                 <div className="pt-0.5 flex items-center text-xs font-sans text-slate-500">
-                  <span className="text-slate-500 font-medium mr-1.5">BY</span>
-                  <span className="text-[#c61830] font-bold uppercase group-hover:underline mr-2">
+                  <span className="text-slate-500 font-normal mr-1.5">BY</span>
+                  <span className="text-[#c61830] font-normal uppercase group-hover:underline mr-2">
                     {featured.author?.name}
                   </span>
                   <span className="text-slate-300 mr-2">•</span>
@@ -194,10 +194,10 @@ Trending News
 
                     {/* Title & Details */}
                     <div className="flex-1 min-w-0 pr-1">
-                      <span className="text-[10px] sm:text-[10.5px] font-sans font-bold uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
+                      <span className="text-[10px] sm:text-[10.5px] font-sans font-normal uppercase tracking-wider text-[#c61830] no-underline hover:no-underline active:no-underline focus:no-underline mb-0.5 block">
                         {item.category}
                       </span>
-                      <h4 className="text-[13px] sm:text-[14px] lg:text-[14.5px] xl:text-[15.5px] font-serif font-bold text-slate-900 leading-[1.26] tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2">
+                      <h4 className="text-[13px] sm:text-[14px] lg:text-[14.5px] xl:text-[15.5px] font-serif font-normal text-slate-900 leading-[1.26] tracking-tight mb-1 group-hover:underline decoration-slate-900 decoration-1 underline-offset-2">
                         {titleLines ? (
                           <>
                             <span className="block">{titleLines.line1}</span>

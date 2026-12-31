@@ -437,7 +437,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
         >
           <div className="w-full max-w-[1840px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
             <nav className="overflow-x-auto no-scrollbar font-sans py-1.5 sm:py-2 flex items-center">
-              <ul className="flex items-center justify-between gap-1 lg:gap-1.5 xl:gap-2 2xl:gap-3 whitespace-nowrap min-w-max md:min-w-0 w-full m-0">
+              <ul className="flex items-center justify-between gap-1 lg:gap-1 xl:gap-1.5 2xl:gap-2.5 whitespace-nowrap min-w-max md:min-w-0 w-full m-0">
                 {NAVIGATION_STRUCTURE.primary.map((item) => {
                   const isActive = activeCategory.toLowerCase() === item.label.toLowerCase();
                   const isHovered = hoveredCategory === item.label;
@@ -456,7 +456,7 @@ export const Header: React.FC<HeaderProps> = ({ showProgressBar = false }) => {
                             sessionStorage.setItem('activeNavCategory', item.label);
                           } catch (_) {}
                         }}
-                        className={`relative py-2 text-[8px] lg:text-[8.5px] xl:text-[9.5px] 2xl:text-[10.5px] font-bold uppercase tracking-tighter xl:tracking-tight 2xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
+                        className={`relative py-2 text-[10px] lg:text-[10.5px] xl:text-[11.5px] 2xl:text-[13px] font-bold tracking-tight xl:tracking-normal transition-colors flex items-center gap-1 whitespace-nowrap no-underline hover:no-underline active:no-underline focus:no-underline ${
                           isActive || isHovered ? 'text-[#c61830]' : 'text-[#020618] hover:text-[#c61830]'
                         }`}
                       >

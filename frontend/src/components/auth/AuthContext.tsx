@@ -57,7 +57,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const syncSessionWithServer = () => {
       fetch('/api/auth/me', { cache: 'no-store' })
-        .then((res) => res.json())
+        .then((res) => {
+          const ct = res.headers.get('content-type') || '';
+          return ct.includes('application/json') ? res.json() : null;
+        })
         .then((data) => {
           if (data?.authenticated && data?.user) {
             setUser(data.user);

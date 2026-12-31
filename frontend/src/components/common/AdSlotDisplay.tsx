@@ -33,7 +33,10 @@ export const AdSlotDisplay: React.FC<AdSlotDisplayProps> = ({
   useEffect(() => {
     let active = true;
     fetch('/api/ads', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => {
+        const ct = r.headers.get('content-type') || '';
+        return ct.includes('application/json') ? r.json() : null;
+      })
       .then((data) => {
         if (!active) return;
         if (data?.success && Array.isArray(data.slots)) {
